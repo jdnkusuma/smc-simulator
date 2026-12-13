@@ -1,37 +1,116 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Santa Monica College • Campus Explorer</title>
+<title>SMC Simulator | Explore Santa Monica College in 3D</title>
+<meta name="description" content="Play SMC Simulator, a free, unofficial Santa Monica College campus game. Walk the Quad, explore classrooms and visit Bodega in 3D on your phone or computer.">
+<meta name="theme-color" content="#082855">
+<link rel="canonical" href="https://smc-simulator.vercel.app/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://smc-simulator.vercel.app/">
+<meta property="og:title" content="SMC Simulator | Santa Monica College in 3D">
+<meta property="og:description" content="Walk the Quad, explore campus buildings and find your favorite spot in this free, unofficial browser game.">
+<meta property="og:image" content="https://smc-simulator.vercel.app/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SMC Simulator player overlooking the Quad fountain and library">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"SMC Simulator","url":"https://smc-simulator.vercel.app/","image":"https://smc-simulator.vercel.app/share.jpg","description":"An unofficial 3D exploration game set on Santa Monica College’s main campus.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"WebGL 2 and JavaScript","playMode":"SinglePlayer","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#102744;color:white;font:500 14px Arial,sans-serif;overflow:hidden;user-select:none}button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;font-weight:bold}button:hover{filter:brightness(1.2)}#world,#labels,#intro,#loading{position:absolute;inset:0;touch-action:none}#labels{pointer-events:none}.tag{position:absolute;transform:translate(-50%,-100%);text-align:center;white-space:nowrap;text-shadow:0 1px 4px black;font-size:12px;font-weight:bold}.tag span{background:#102139aa;border-radius:18px;padding:4px 9px}.tag b{display:block;background:white;color:#162c44;text-shadow:none;padding:9px 13px;border-radius:14px;margin-bottom:9px;max-width:220px;white-space:normal;overflow-wrap:anywhere}
-#intro{background:linear-gradient(90deg,#041932df,rgba(5,22,47,.57) 29%,transparent 67%),linear-gradient(0deg,#04193288,transparent 24%);padding:5vw;display:flex;align-items:center}
-.brand{position:absolute;top:6%;display:flex;align-items:center;gap:15px;font-size:17px;letter-spacing:-.5px;font-weight:bold}.brand i{font:bold italic 30px Arial;letter-spacing:-2px;border-bottom:4px solid #ffce39;padding-right:4px}.brand span{border-left:1px solid #ffffff66;padding:6px 0 6px 16px}
-small{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:2.4px;font-weight:700;text-transform:uppercase}small:before{content:"";width:38px;height:3px;background:#ffd34d}h1{font-size:clamp(52px,7.5vw,146px);letter-spacing:-.067em;line-height:.92;margin:24px 0 40px}em{font-style:normal;color:#ffce39}#start{border-radius:40px;background:#ffcf42;color:#081f40;padding:18px 26px;font-size:16px;display:flex;align-items:center;gap:30px;box-shadow:0 6px 30px #07142230}#start:hover{transform:translateY(-2px);filter:brightness(1.06)}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:middle;stroke-linecap:round;stroke-linejoin:round}
-footer{position:absolute;bottom:5%;left:5vw;right:5vw;display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:10px}a{color:inherit;opacity:.78;font-size:11px}
-#loading{display:grid;place-content:center;background:#092650;text-align:center;font-size:18px}progress{accent-color:#ffd340;margin:18px auto}
-[hidden]{display:none!important}.glass,#directory,#quality,#chat,#help{border:1px solid #ffffff36;background:#0b2039cf;backdrop-filter:blur(16px);border-radius:18px;box-shadow:0 5px 24px #001c3922}
-#hud>*{position:absolute}.top{top:20px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.top>*{pointer-events:auto}.zone{padding:12px 18px;display:flex;gap:12px;align-items:center;font-size:17px;font-weight:bold}.zone svg{color:#ffcf42}.settings{display:flex;align-items:center;gap:12px;padding:8px 10px 8px 16px}input[type=range]{width:112px;accent-color:#ffcf42}output{font-size:12px;width:57px}#quality,#help{padding:9px 14px;background:#ffffff18;font-size:12px}
-.radar{left:20px;bottom:20px;padding:7px}#map{width:222px;display:block;border-radius:12px}#directory{width:100%;padding:12px;background:#164c99;border-radius:12px;margin-top:6px}#hints{bottom:20px;left:50%;transform:translateX(-50%);padding:14px;font-size:12px;white-space:nowrap}kbd{font:700 11px Arial;border:1px solid #ffffff66;border-radius:5px;padding:4px;margin:0 3px 0 7px}#chat{bottom:20px;right:20px;width:210px;padding:14px}#chat::placeholder{color:#fff}#help{display:none}
-dialog{padding:24px;background:#f4f7fc;color:#122946;border:0;border-radius:22px;width:min(780px,94vw);max-height:86vh}dialog::backdrop{background:#03152c99;backdrop-filter:blur(6px)}h2{margin:4px 0 6px;letter-spacing:-1px;font-size:28px}#close{float:right;border-radius:50%;font-size:24px;width:36px;height:36px}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(208px,1fr));gap:9px;margin:18px 0}#cards button{background:white;text-align:left;border:1px solid #dee6f2;border-radius:12px;padding:13px;color:#154883}#cards button:hover{background:#d6e7fd;filter:none}#cards span{display:block;font-size:12px;font-weight:400;margin-top:6px;color:#52677d}
-@media(max-width:1050px){#hints{display:none}#help{display:block}#hints.open{display:block;bottom:245px;white-space:normal;width:min(90%,470px);line-height:2.4}}
-@media(max-width:660px){.top{flex-direction:column;gap:6px;left:10px;top:10px}.zone{font-size:14px;padding:9px}.settings{padding:5px;gap:5px}#map{width:148px}#chat{width:134px;right:8px;bottom:10px}.radar{left:8px;bottom:10px}#intro{align-items:flex-end;padding-bottom:18vh;background:linear-gradient(0deg,#061c39ea,transparent 85%)}footer{font-size:11px}h1{margin:16px 0 26px}}
-#liftCall{position:fixed;bottom:23%;left:50%;transform:translateX(-50%);background:#11478e;padding:14px 20px;border-radius:14px;z-index:4}
-#liftPanel{width:min(390px,92vw)}#floors{display:flex;gap:8px;margin-bottom:20px}#liftPanel button{padding:13px;border-radius:10px;background:#174883}#floors button{flex:1}#floors button:disabled{background:#c8d4e2;color:#364966}
-#touchButtons,#stick,#jump,#gestureTip,#touchIntro,#directorySearch,#emptySearch{display:none}
-html.touch{--left:max(14px,env(safe-area-inset-left));--right:max(14px,env(safe-area-inset-right));--top:max(12px,env(safe-area-inset-top));--bottom:max(18px,env(safe-area-inset-bottom));--pad:clamp(112px,31vmin,148px);overscroll-behavior:none;-webkit-text-size-adjust:100%}
-.touch body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.touch #labels{overflow:hidden}.touch button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}.touch button:hover{filter:none}
-.touch .glass{background:#09223de6;backdrop-filter:none;box-shadow:0 2px 8px #10274424}
-.touch .top{left:var(--left);right:var(--right);top:var(--top);flex-direction:row;align-items:center;gap:8px}
-.touch .zone{height:44px;min-width:0;font-size:14px;gap:7px;padding:0 13px;pointer-events:none;border-radius:22px}
-.touch .zone svg{flex-shrink:0;width:17px}.touch #zone{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.touch #touchButtons{display:flex;gap:8px;flex-shrink:0}
-#touchButtons button{width:44px;height:44px;border-radius:50%;display:grid;place-content:center}
-#touchButtons button[aria-pressed=true]{background:#ffcf42;color:#082744}
-.touch #hints,.touch #help{display:none}
-.touch .radar{top:calc(var(--top) + 54px);bottom:auto;left:var(--left);padding:4px;border-radius:15px}
-.touch #map{width:clamp(100px,26vmin,134px);border-radius:11px}
-.touch #directory{font-size:12px;padding:6px 0 3px;border:0;background:none;margin:0;box-shadow:none;backdrop-filter:none}
-.touch #map{touch-action:manipulation}
+@font-face{font-family:Outfit;src:url(node_modules/@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Anton;src:url(node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2);font-display:swap}
+:root{--gold:#ffd342;--ink:#082855;--blue:#1465c4;--left:max(16px,env(safe-area-inset-left));--right:max(16px,env(safe-area-inset-right));--top:max(14px,env(safe-area-inset-top));--bottom:max(16px,env(safe-area-inset-bottom));--pad:clamp(108px,30vmin,148px)}
+body{font-family:Outfit,Arial,sans-serif;position:fixed;inset:0;overscroll-behavior:none;-webkit-user-select:none;-webkit-touch-callout:none}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:middle;stroke-linecap:round;stroke-linejoin:round}
+[hidden],#stick,#jump,#gestureTip,.touchOnly,.touch .desktopOnly{display:none}
+.touch .touchOnly{display:flex!important}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .14s ease}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #57caff;outline-offset:2px}
+button:active{transform:translateY(2px)}
+a{color:inherit}
+#intro{display:grid;align-content:center;padding:0 max(8vw,var(--left));background:linear-gradient(90deg,#041d42e8 0%,#07336fa8 24%,transparent 60%),linear-gradient(0deg,#02132dac,transparent 18%),url(quad.jpg) 67% center/cover no-repeat}
+.mast{position:absolute;top:calc(1.5vh + var(--top));left:max(4vw,var(--left));right:max(4vw,var(--right));display:flex;align-items:center;justify-content:space-between}
+.mast span,.mast button{display:flex;align-items:center;gap:9px;font-weight:750;font-size:15px;text-shadow:0 1px 6px #071425}
+.mast img{width:40px}.mast button{padding:0 17px;height:46px;border-radius:24px}
+#launch{width:clamp(286px,min(34vw,57vh),540px);text-align:center}
+h1{font:400 1em Anton,Impact,sans-serif;line-height:.98;position:relative;margin:0 0 .22em;transform:skew(-10deg) rotate(-4deg);color:white;filter:drop-shadow(0 .049em 0 #031936) drop-shadow(0 .04em .04em #001b4455);font-size:clamp(132px,min(16vw,27vh),250px)}
+h1 strong{display:block;font-weight:400;letter-spacing:-.022em;-webkit-text-stroke:.075em var(--ink);paint-order:stroke fill;transform:scaleX(1.35);text-shadow:0 .035em #69b6f6}
+h1 b{display:inline-block;vertical-align:top;background:var(--ink);font-size:.331em;font-weight:400;letter-spacing:.063em;padding:.18em .23em .12em .32em;color:var(--gold);border-radius:.08em;line-height:1}
+h1 .stripe{display:flex;justify-content:center;margin-top:-.016em}
+h1 .stripe:before,h1 .stripe:after{content:"";width:.15em;margin:.04em .015em 0;background:linear-gradient(#ffde5a 42%,transparent 42% 57%,#ffb132 57%);transform:skew(-12deg)}
+#launch p{font-size:clamp(16px,1.4vw,23px);text-shadow:0 2px 5px #001939;margin:0 0 1.25em;font-weight:600}
+.actions{display:flex;gap:12px;justify-content:center}
+.actions button{height:clamp(54px,7.6vh,72px);font-size:clamp(16px,1.45vw,23px);display:flex;justify-content:center;align-items:center;gap:9px;border-radius:17px;font-weight:800}
+#start{width:50%;color:#092852;box-shadow:0 5px #d18214,0 10px 20px #03143544;background:linear-gradient(#ffe158,#ffc12e);border:2px solid #ffec90}
+#start svg{fill:currentColor}#choose{width:47%;color:white;border:2px solid #ffffff91;background:#082855e8;box-shadow:0 5px #041b3c}
+#start:disabled,#choose:disabled{cursor:wait;opacity:.75}
+footer{position:absolute;bottom:var(--bottom);left:max(4vw,var(--left));right:max(4vw,var(--right));display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:10px;text-shadow:0 1px 4px #041934}
+#loading{inset:auto 0 7%;text-align:center;font-size:15px;padding:10px;background:#041f46e6;pointer-events:none}
+progress{accent-color:var(--gold);margin-left:12px;vertical-align:middle}
+.glass{border:1px solid #ffffff4d;background:#06244adf;border-radius:16px;box-shadow:0 3px 8px #001c3933}
+#labels{overflow:hidden}
+#hud>*{position:absolute}
+.top{top:var(--top);left:var(--left);right:var(--right);display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+.zone{height:46px;display:flex;align-items:center;min-width:0;padding:0 15px;gap:8px;font-size:16px;font-weight:700;border-radius:24px}
+.zone svg{color:var(--gold);flex-shrink:0;width:19px}
+#zone{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#touchButtons{display:flex;gap:8px;pointer-events:auto}
+#touchButtons button{width:46px;height:46px;border-radius:50%;display:grid;place-content:center}
+#touchButtons button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.radar{top:calc(var(--top) + 55px);left:var(--left);padding:5px;overflow:hidden}
+#map{width:clamp(128px,14vw,196px);display:block;border-radius:11px;cursor:pointer;touch-action:manipulation}
+#directory{width:100%;padding:7px 0 4px;background:none;font-size:14px}
+#hints{bottom:var(--bottom);left:50%;transform:translateX(-50%);padding:13px;font-size:13px;white-space:nowrap;pointer-events:none}
+kbd{font:700 11px Arial;border:1px solid #ffffff70;border-radius:5px;padding:4px;margin:0 3px 0 7px}
+#liftCall{position:fixed;bottom:24%;left:50%;transform:translateX(-50%);background:var(--blue);padding:14px 20px;border-radius:14px;z-index:4}
+dialog{border:0;padding:22px;background:#f3f7ff;color:var(--ink);border-radius:22px;width:min(810px,calc(100vw - var(--left) - var(--right)));max-height:calc(100% - var(--top) - var(--bottom));max-height:min(850px,calc(100dvh - var(--top) - var(--bottom)));overscroll-behavior:contain;scrollbar-width:thin;box-shadow:0 20px 70px #0019434d}
+dialog::backdrop{background:#02162cb0}
+h2{margin:0;letter-spacing:-.8px;font-size:26px;font-weight:800;line-height:44px}
+dialog button{background:#e2ecf9;padding:11px 14px;min-height:44px;border-radius:12px}
+#close,.dismiss{float:right;font-size:25px;width:44px;border-radius:50%;padding:0}
+#panel{padding-top:0}
+header{position:sticky;z-index:1;top:0;padding:15px 0 10px;background:#f3f7ff}
+#directorySearch,#chat{display:block;color:var(--ink);background:white;border:1px solid #c4d3e8;padding:11px 12px;font-size:16px;height:46px;border-radius:12px;width:100%;min-width:0;user-select:text;-webkit-user-select:text}
+#directorySearch{margin:12px 0}
+#filters,#floors,#message{display:flex;gap:8px;overflow:auto;scrollbar-width:thin}
+#filters button{border-radius:24px;white-space:nowrap;min-height:38px;padding:9px 16px}
+#filters button[aria-pressed=true],#send,#floors button,#quality{background:var(--blue);color:white}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:9px;margin:12px 0 18px}
+#cards button{background:white;text-align:left;border:1px solid #d8e4f3;padding:13px;color:#12529e;font-size:16px}
+#cards span{display:block;font-size:13px;font-weight:450;margin-top:5px;color:#475f77;line-height:1.35}
+#preferences,#liftPanel{width:min(440px,calc(100vw - var(--left) - var(--right)))}
+#preferences p,#panelHelp{line-height:1.5;color:#475f77}#floors{margin-bottom:15px}
+.row{display:flex;align-items:center;justify-content:space-between;min-height:50px;gap:9px;font-weight:650;border-bottom:1px solid #dbe5f3;padding:6px 0}
+.row input{accent-color:var(--blue);min-width:0;width:42%;height:28px;cursor:pointer}
+.row input[type=checkbox]{width:24px}
+#message{margin-top:15px}
+#fullscreen{width:100%;margin-top:12px}
+@media(hover:hover){#cards button:hover,dialog button:hover{background:#cee5ff;filter:none}.actions button:hover{transform:translateY(-3px);filter:brightness(1.07)}}
+@media(max-width:780px){#hints{display:none}dialog{padding:16px}h2{font-size:22px}footer{font-size:11px}}
+@media(orientation:portrait){
+ #intro{justify-content:center;align-content:end;padding-bottom:max(11vh,calc(var(--bottom) + 40px));background:linear-gradient(0deg,#061c3f 0%,#093168ed 22%,transparent 62%),linear-gradient(#06264b88,transparent 16%),url(quad.jpg) 72% top/auto 65% no-repeat,#082959}
+ #launch{width:min(85vw,46vh,450px)}
+ h1{font-size:min(40vw,19vh,212px);margin-bottom:.18em}
+ #launch p{font-size:clamp(14px,3.8vw,19px)}
+ .actions button{height:52px;font-size:16px}
+ .mast span{font-size:13px}.mast button{font-size:13px;padding:0 11px}
+ footer{font-size:10px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #intro{padding-left:max(5vw,var(--left))}#launch{width:clamp(225px,40vw,350px)}
+ h1{font-size:min(19vw,30vh);margin-bottom:.17em}
+ .mast{top:var(--top)}.mast span{visibility:hidden}footer{font-size:10px;bottom:6px}
+ #launch p{font-size:14px;margin-bottom:12px}.actions button{height:44px;font-size:15px;border-radius:12px}
+ #loading{bottom:0}
+}
+.touch .zone{font-size:14px;padding:0 12px}
+.touch #hints{display:none}
+.touch #map{width:clamp(96px,25vmin,134px)}
+.touch #directory{font-size:12px;padding-top:5px}
 .touch #stick{display:grid;place-items:center;bottom:calc(var(--bottom) + 8px);left:calc(var(--left) + 8px);width:var(--pad);height:var(--pad);border:2px solid #fff9;border-radius:50%;background:#09234266;box-shadow:0 3px 10px #09234238,inset 0 0 0 6px #09234224;touch-action:none}
 #stick svg{position:absolute;inset:5%;width:90%;height:90%;color:#fffe;stroke-width:2.8}
 #stick i{width:44%;height:44%;border-radius:50%;background:#f6fbffea;border:2px solid #fff;box-shadow:0 3px 8px #13284d5c;will-change:transform}
@@ -40,79 +119,76 @@ html.touch{--left:max(14px,env(safe-area-inset-left));--right:max(14px,env(safe-
 #jump svg{height:54%;width:54%;stroke-width:2.6}#jump:active{transform:translateY(3px);box-shadow:none}
 .touch #gestureTip,.touch #liftCall{position:fixed;bottom:calc(var(--bottom) + var(--pad) + 26px);left:50%;transform:translateX(-50%);white-space:nowrap}
 .touch #gestureTip{display:block;font-size:13px;padding:10px 14px;pointer-events:none}
-.touch #intro{padding-left:calc(var(--left) + 8px);padding-right:var(--right)}
-.touch .brand{top:calc(var(--top) + 12px)}
-.touch footer{bottom:var(--bottom);left:var(--left);right:var(--right);font-size:11px}
-.touch #touchIntro{display:block;max-width:320px;line-height:1.5;color:#e5f1ff;margin-top:15px;font-size:13px;text-shadow:0 1px 3px #061c39}
-.touch #start{min-height:52px;padding:15px 23px}
-.touch h1{font-size:clamp(39px,13vw,82px)}
-.touch dialog{width:min(660px,calc(100vw - var(--left) - var(--right)));max-height:calc(100dvh - var(--top) - var(--bottom));padding:17px;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y}
-.touch dialog h2{font-size:22px;line-height:44px;margin:0;letter-spacing:-.7px}
-.touch dialog .dismiss,.touch #close{border-radius:50%;float:right;background:#e0eaf6;color:#143258;font-size:25px;width:44px;height:44px}
-.touch #panel{padding-top:0}.touch #panel header{position:sticky;top:0;z-index:1;background:#f4f7fc;padding:12px 0 9px}
-.touch #directorySearch,.touch #chat{position:static;display:block;color:#0d2f54;background:white;border:1px solid #cfdceb;box-shadow:none;padding:11px 12px;font-size:16px;height:44px;border-radius:12px;width:100%;min-width:0;user-select:text;-webkit-user-select:text}
-.touch #directorySearch{margin-top:8px}.touch #emptySearch{display:block}.touch #cards{margin:5px 0 14px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
-.touch #cards button{min-height:58px;padding:12px}.touch #cards span{line-height:1.35}
-.touch #preferences{width:min(415px,calc(100vw - var(--left) - var(--right)))}
-#preferences .settings{background:#173959;padding:8px;gap:6px;box-shadow:none;color:white;margin:14px 0}
-#preferences .settings input{width:0;flex:1;min-width:40px;height:40px}
-#preferences #quality{height:44px;padding:8px 10px}
-#preferences p{line-height:1.55;font-size:14px;margin:12px 0}
-#preferences form{display:flex;gap:8px}#preferences #chat::placeholder{color:#57718c}
-#preferences #send{border-radius:13px;background:#164c99;color:white;padding:0 15px}
-.touch #liftPanel{width:min(360px,92vw)}.touch #floors button{min-width:0;padding:14px 6px}
-@media(orientation:portrait){
- .touch #intro{align-items:flex-end;padding-bottom:max(16vh,100px);background:linear-gradient(0deg,#041932fa,#04193288 42%,transparent 73%),linear-gradient(#041932aa,transparent 18%)}
- .touch footer{flex-wrap:wrap;gap:5px}
+[hidden]{display:none!important}
+.touch.lefty #stick{left:auto;right:calc(var(--right) + 8px)}
+.touch.lefty #jump{right:auto;left:calc(var(--left) + 8px)}
+@media(max-height:480px){
+ .touch #gestureTip,.touch #liftCall{bottom:var(--bottom)}
+ .touch .radar{top:calc(var(--top) + 52px)}
+ .touch #map{width:81px}
+ #panelHelp{display:none}header{padding:5px 0}#directorySearch{margin:5px 0}
 }
-@media(max-height:560px){
- .touch #intro{padding-block:0;background:linear-gradient(90deg,#041932f5,#04193299 45%,transparent 95%)}
- .touch .brand{top:var(--top);font-size:14px}.touch .brand i{font-size:22px}
- .touch h1{font-size:clamp(30px,11.8vh,58px);margin:8px 0 15px}
- .touch #intro small,.touch #touchIntro{display:none}
- .touch #start{padding:12px 18px;min-height:44px;font-size:14px}
- .touch footer{font-size:10px;bottom:max(8px,env(safe-area-inset-bottom))}
- .touch #map{width:88px}.touch .radar{top:calc(var(--top) + 50px)}
- .touch #gestureTip,.touch #liftCall{bottom:calc(var(--bottom) + 5px)}
- .touch #stick{bottom:var(--bottom)}
+@media(max-height:360px){
+ .touch #map{display:none}.touch #directory{min-width:82px;height:40px}
+ .touch #gestureTip{display:none}
 }
-@media(max-height:355px){
- .touch .radar{padding:0}.touch #map{display:none}.touch #directory{padding:12px;height:44px}
- .touch .brand,.touch footer{display:none}
-}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+@media(max-width:360px){.mast img{width:32px}.mast span,.mast button{font-size:12px;gap:5px;white-space:nowrap}.mast button{padding:0 8px}}
+@media(orientation:portrait){#intro{background-position:center,center,78% top,center;background-size:cover,cover,auto 61%,cover}}
+@media(orientation:portrait) and (max-height:680px){#intro{padding-bottom:9vh}h1{font-size:18vh}#launch p{margin-bottom:12px}}
+#panel button:focus-visible,dialog input:focus-visible{scroll-margin-top:196px}
+#panel{scroll-padding-bottom:12px}
+#padHelp{font-size:13px}
 </style>
 <canvas id="world"></canvas><div id="labels" hidden></div>
 <svg style="display:none"><symbol id="pin" viewBox="0 0 24 24"><path d="M20 10Q20 15 12 22Q4 15 4 10A8 8 0 1 1 20 10Z"/><circle cx="12" cy="10" r="2.6"/></symbol></svg>
-<div id="intro"><div class="brand"><i>SMC</i><span>Campus Explorer</span></div>
-<div><small>Main Campus</small><h1>Santa Monica<br>College<em>.</em></h1><button id="start">Click to Explore SMC <svg viewBox="0 0 24 24"><path d="M3 12H21M14 5L21 12L14 19"/></svg></button><span id="touchIntro">Move with the thumbstick. Drag to look around.</span></div>
-<footer><span><svg><use href="#pin"/></svg> 1900 Pico Blvd, Santa Monica, CA</span><a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a></footer></div>
-<div id="hud" hidden><div class="top"><div class="glass zone"><svg><use href="#pin"/></svg><span id="zone"></span></div><div class="settings glass">☀ <input type="range" aria-label="Time of day" id="time" min="12" max="22" step=".05" value="15.75"><output id="hour"></output><button id="quality"></button><button id="help">?</button></div><div id="touchButtons">
+<main id="intro">
+<div class="mast"><span><img src="icon.svg" alt="" width="40" height="40">Santa Monica College</span>
+<button class="glass" id="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 2.5v.2"/></svg>How to play</button></div>
+<div id="launch">
+<h1><strong>SMC</strong> <span class="stripe"><b>SIMULATOR</b></span></h1>
+<p>Explore Santa Monica College in 3D</p>
+<div class="actions">
+<button disabled id="start"><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8Z"/></svg>Play</button>
+<button disabled id="choose"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zm6-2v15m6-12v15"/></svg>Travel</button>
+</div></div>
+<footer><span>Unofficial campus game</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
+</main>
+<div id="hud" hidden><div class="top"><div class="glass zone"><svg><use href="#pin"/></svg><span id="zone"></span></div><div id="touchButtons">
 <button class="glass" id="view" aria-label="First-person view" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg></button>
 <button class="glass" id="options" aria-label="Settings and chat"><svg viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button>
 </div>
 </div>
-<div class="glass radar"><canvas id="map" width="520" height="400"></canvas><button id="directory">Campus Directory　 ↗</button></div>
+<div class="glass radar"><canvas id="map" width="520" height="400"></canvas><button id="directory">Travel ↗</button></div>
 <div class="glass" id="hints"><kbd>WASD</kbd> Move <kbd>Shift</kbd> Sprint <kbd>Space</kbd> Jump <kbd>Drag</kbd> Look <kbd>Scroll</kbd> Zoom <kbd>F</kbd> View</div>
 <div id="stick" aria-label="Drag to move, push to the edge to run" role="group">
  <svg viewBox="0 0 100 100"><path d="M44 11l6-5 6 5 M44 18l6-5 6 5 M44 89l6 5 6-5 M11 44l-5 6 5 6 M89 44l5 6-5 6"/></svg><i></i>
 </div>
 <button id="jump" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M5 11l7-7 7 7M12 5v12M5 21h14"/></svg></button>
 <div id="gestureTip" class="glass" hidden>Drag to look · Pinch to zoom</div>
-<input id="chat" placeholder="Chat locally  (Enter)" maxlength="86" aria-label="Local chat"></div>
+</div>
 <button id="liftCall" hidden>Elevators  ·  E</button>
 <dialog id="liftPanel"><h2>Parking Structure 3</h2><p>Choose a floor</p><div id="floors"></div><form method="dialog"><button>Cancel</button></form></dialog>
-<dialog id="panel" aria-label="Campus Directory"><header><button id="close" aria-label="Close">×</button><h2>Campus Directory</h2><input type="search" placeholder="Find a destination" aria-label="Find a destination" id="directorySearch"></header><span id="panelHelp">Select a destination to travel instantly. Press F for first-person view indoors.</span><div id="cards"></div><p id="emptySearch" hidden>No destinations found.</p><a href="https://www.openstreetmap.org/copyright" target="_blank">Street layout © OpenStreetMap contributors</a> · Approximate campus model · Simulated students</dialog>
+<dialog id="panel" aria-label="Campus Directory"><header><button id="close" aria-label="Close">×</button><h2>Campus Directory</h2><input type="search" placeholder="Find a destination" aria-label="Find a destination" id="directorySearch"><div id="filters" aria-label="Categories"></div></header><span id="panelHelp">Select a destination to travel instantly. Press F for first-person view indoors.</span><div id="cards"></div><p id="emptySearch" hidden>No destinations found.</p><a href="https://www.openstreetmap.org/copyright" target="_blank">Street layout © OpenStreetMap contributors</a> · Approximate campus model · Simulated students</dialog>
 <dialog id="preferences" aria-labelledby="optionsTitle">
-<button class="dismiss" aria-label="Close settings">×</button><h2 id="optionsTitle">Settings &amp; chat</h2>
-<div id="touchSettings"></div>
-<p>Drag the stick to walk. Push it to the edge to sprint. Swipe the scene to look around and pinch to zoom.</p>
-<p>Tap the camera to switch views or the map to travel. Use the yellow arrow to jump.</p>
-<form id="message"><button id="send">Send</button></form>
+<button class="dismiss" aria-label="Close settings">×</button><h2 id="optionsTitle">Settings</h2>
+<div class="row">Graphics<button id="quality"></button></div>
+<label class="row" for="time">Time of day<input type="range" id="time" min="12" max="22" step=".05" value="15.75"><output id="hour"></output></label>
+<label class="row" for="lookSpeed">Camera sensitivity<input id="lookSpeed" type="range" min=".4" max="2" step=".1" value="1"></label>
+<label class="row touchOnly">Left-handed controls<input type="checkbox" id="lefty"></label>
+<label class="row" id="touchToggle">Touch controls<input type="checkbox" id="padToggle"></label>
+<button id="fullscreen" hidden>Full screen</button>
+<p class="touchOnly">Drag the stick to walk and push to the edge to sprint. Swipe to look, pinch to zoom and tap the yellow arrow to jump. Tap the camera to switch views.</p>
+<p class="desktopOnly">Move with WASD or the arrows. Hold Shift to sprint, Space to jump, drag to look and scroll to zoom. Press F to switch views, M to travel or E at an elevator.</p>
+<p>Open the map to visit the Quad, Library, Bodega and other campus locations. Try first person indoors.</p>
+<p id="padHelp">Controller · Move and look with the sticks. A jumps, Y changes view, X calls the elevator, RT sprints. Use View for travel and Menu for settings. Navigate with the D-pad, A and B.</p>
+<form id="message"><input id="chat" placeholder="Local chat" maxlength="86" aria-label="Local chat"><button id="send">Send</button></form>
 </dialog>
+<noscript>Enable JavaScript and WebGL 2 to play SMC Simulator.</noscript>
 <div id="loading">Building Santa Monica College<progress></progress></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script>
-window.addEventListener('error',e=>{if(!document.querySelector('#loading').hidden)document.querySelector('#loading').textContent='Could not load the campus. Check WebGL and your internet connection, then reload.'},true)
+window.addEventListener('error',e=>{if((e.target===window||e.target?.tagName==='SCRIPT')&&!document.querySelector('#loading').hidden)document.querySelector('#loading').textContent='Could not load the campus. Check WebGL and your internet connection, then reload.'},true)
 </script>
 <script type="module">
 import * as T from 'three'
@@ -174,7 +250,7 @@ class ProceduralMaterials{
  this.foliage.onBeforeCompile=s=>{s.uniforms.wind=this.wind;s.vertexShader='uniform float wind;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed.y+=0.12*uv.x*sin(wind*1.7+instanceMatrix[3].x+position.x);')}
  }
 }
-const m=new ProceduralMaterials(),cube=new T.BoxGeometry(),round=new T.CylinderGeometry(1,1,1,touch?14:32),ball=new T.SphereGeometry(1,touch?10:16,touch?8:12),leaf=new T.IcosahedronGeometry(1,0),matCache=new Map(),batches=new Map(),dummy=new T.Object3D()
+const m=new ProceduralMaterials(),cube=new T.BoxGeometry(),round=new T.CylinderGeometry(1,1,1,touch?10:18),ball=new T.SphereGeometry(1,touch?8:12,touch?6:8),leaf=new T.IcosahedronGeometry(1,0),matCache=new Map(),batches=new Map(),dummy=new T.Object3D()
 function material(k){if(k.isMaterial)return k;if(!matCache.has(k))matCache.set(k,standard(k));return matCache.get(k)}
 function put(g,col,x,y,z,w,h,d,ry=0,rx=0,rz=0,tint){
  // Shared material for opaque color swatches keeps small trim in the same draw call.
@@ -187,19 +263,21 @@ function put(g,col,x,y,z,w,h,d,ry=0,rx=0,rz=0,tint){
  return matrix
 }
 const box=(...a)=>put(cube,...a),cyl=(c,x,y,z,r,h)=>put(round,c,x,y,z,r,h,r),blue=0x064599,navy=0x153650,gold=0xffbb14,white=0xfffdf5,steel=0x425563
-// Keep the static instance data so a phone only submits nearby detail. Refresh
+// Keep the static instance data so each device only submits nearby detail. Refresh
 // the selection after travel or a few metres of walking, never for camera turns.
 const localBatches=[],lastSelection=new V(Infinity,0,0)
 function selectDetail(point){
- if(!touch||point.distanceToSquared(lastSelection)<64)return
+ if(point.distanceToSquared(lastSelection)<36)return
+ const detail=(touch?[.74,1,1.43]:[.96,1.48,2.25])[quality]**2
  lastSelection.copy(point)
  for(const {mesh,matrices,colors,ranges} of localBatches){
  let n=0
  for(let i=0;i<ranges.length;i++){
  const x=matrices[i*16+12]-point.x,z=matrices[i*16+14]-point.z
- if(x*x+z*z>ranges[i])continue
- mesh.instanceMatrix.array.set(matrices.subarray(i*16,i*16+16),n*16)
- if(colors)mesh.instanceColor.array.set(colors.subarray(i*3,i*3+3),n*3)
+ if(x*x+z*z>ranges[i]*detail)continue
+ const target=mesh.instanceMatrix.array
+ for(let k=0;k<16;k++)target[n*16+k]=matrices[i*16+k]
+ if(colors)for(let k=0;k<3;k++)mesh.instanceColor.array[n*3+k]=colors[i*3+k]
  n++
  }
  mesh.count=n;mesh.visible=n>0
@@ -211,11 +289,11 @@ function flush(){
  for(const {g,mat,items} of batches.values()){
  const mesh=new T.InstancedMesh(g,mat,items.length)
  items.forEach(([matrix,t],i)=>{mesh.setMatrixAt(i,matrix);if(t!==undefined)mesh.setColorAt(i,new T.Color(t))})
- if(touch){
+ {
  mesh.computeBoundingSphere()
  const ranges=Float32Array.from(items,([matrix])=>{
  const size=matrix.getMaxScaleOnAxis()
- const range=size<.6?50:size<2?78:size<5?127:212+size
+ const range=g===feather?67:size<.45?26:size<1?39:size<2?52:size<5?82:size<9?115:185+size
  return range*range})
  localBatches.push({mesh,ranges,matrices:mesh.instanceMatrix.array.slice(),colors:mesh.instanceColor?.array.slice()})
  }
@@ -616,8 +694,9 @@ function quadWater(){
 function dateLeaf(){
  let p=[],uv=[],ix=[]
  const point=(x,y,z,u)=>{p.push(x,y,z);uv.push(u,0)}
- for(let i=0;i<25;i++){
- let u=i/25,x=4.1*u,y=3*u-3.8*u*u,r=.34*Math.sin(pi*(u+.01))**.65
+ const count=touch?15:21
+ for(let i=0;i<count;i++){
+ let u=i/count,x=4.1*u,y=3*u-3.8*u*u,r=.34*Math.sin(pi*(u+.01))**.65
  for(let side of [-1,1]){
  const k=p.length/3;point(x,y,0,u);point(x+.24,y+.17-.36*u,0,u)
  point(x+.43,y-.09-r*.51,r*side,u);point(x+.62,y-.18-r*.58,r*.77*side,u)
@@ -637,7 +716,8 @@ function datePalm(x,z,h=7.3){
  for(let k=0;k<9;k++)cyl(k%2?0x715841:0x514131,x,h-.97+k*.13,z,.39+k*.02,.14)
  for(let i=0;i<38;i++){
  let s=.79+rand()*.27
- put(feather,m.foliage,x,h,z,s,s,s,i*2.4,rand()*.34,i*.047-.42,[0x637443,0x758647,0x465b34,0x8f993f,0x40542d][i%5])}
+ const tilt=rand()*.34
+ if(i%(touch?3:5))put(feather,m.foliage,x,h,z,s,s,s,i*2.4,tilt,i*.047-.42,[0x637443,0x758647,0x465b34,0x8f993f,0x40542d][i%5])}
 }
 function agave(x,z,r){
  for(let i=0;i<16;i++){
@@ -1650,7 +1730,13 @@ function eastCampus(){
  U.wall(pearl,0,0,57,39,.45,4)
  for(let j of [-1,1]){
  const [X,Z]=R.at(j*28,0)
- room(X,Z,a+pi/2).windowRun(0,0,38,H,4)
+ const groundSide=room(X,Z,a+pi/2)
+ if(j<0)groundSide.windowRun(0,0,38,H,4)
+ else{
+ groundSide.windowRun(0,0,6,H,4)
+ groundSide.windowRun(-11,0,16,H)
+ groundSide.windowRun(15,0,8,H)
+ }
  room(X,Z,a+pi/2,H+.09).windowRun(0,0,38,H,4)
  R.windowRun(0,19*j,56,H,5)
  U.windowRun(0,19*j,56,H)
@@ -1664,7 +1750,7 @@ function eastCampus(){
  }
  for(let r of [R,U])for(let x of [-24,-16,-8,0,8,16,24])for(let z of [-15,-9,-3,3,9,15])r.light(x,z,3.94,4.6)
  for(let x of [-21,-14,-7,7,14,21]){
- for(let z of [-7,-3.5,4,8,12])R.table(x,z,4,3.1)
+ for(let z of [-7,-3.5,4,8,12])if(x!==21||z>0)R.table(x,z,4,3.1)
  for(let z of [-12,-7,11])U.table(x,z,x<0?1:4,3.58)
  }
  for(let i=0;i<4;i++){
@@ -1699,18 +1785,19 @@ function eastCampus(){
  const run=5.48, start=1.9, end=start+run
  room(...R.at(x,q*start),q>0?a:a+pi,.09).flight(0,0,2.64,run,H/2,14)
  room(...R.at(outer,q*end),q>0?a+pi:a,.09+H/2).flight(0,0,2.64,run,H/2,14)
- landing.floor(m.stone,mid,q*(end+1.32),5.69,2.68)
+ landing.floor(m.stone,mid,q*(end+1.32),5.69,2.68,.13)
  landing.wall(deep,mid,q*(end+2.6),5.73,.25,1.18)
  landing.part(steel,mid,1.24,q*(end+2.6),5.82,.09,.1)
  for(let u of [28.34,33.82]){
  landing.wall(white,j*u,q*(end+1.31),.2,2.7,1.18)
- R.wall(white,j*u,q*(end+1.32),.24,2.6,H/2)
+ if(j<0)R.wall(white,j*u,q*(end+1.32),.24,2.6,H/2)
  }
  for(let i=0;i<14;i++){
  const v=q*(start+(i+.5)*run/14)
  for(let [u,k,mat] of [[28.34,i,deep],[31.08,13-i,ocean],[33.82,13-i,white]]){
  const h=1.06+(u===28.34?0:H/2)+(k+1)*H/28
- R.wall(mat,u*j,v,.19,run/14+.012,h)
+ if(j>0&&u===33.82)R.wall(deep,u,v,.19,run/14+.012,h-2,2)
+ else R.wall(mat,u*j,v,.19,run/14+.012,h)
  R.part(steel,u*j,h+.033,v,.16,.067,run/14+.02)}
  for(let [u,k] of [[x,i],[outer,13-i]])R.part(0x596975,u,(u===x?0:H/2)+(k+1)*H/28+.015,v,2.43,.019,.12)}
  // A low bridge covers the foot of each stair. The clearance grows towards the deck.
@@ -1769,6 +1856,7 @@ function eastCampus(){
  face.label('STUDENT LOUNGE',j*24,7.62,0,5.06,.64,'#56616b','white',-j*pi/2)
  }
  for(let j of [-1,1]){
+ if(j>0)continue
  const side=siteFrame(...R.at(j*34.22,2.35*-j),a+j*pi/2)
  side.label('STAIRS  /  LOUNGE',0,1.84,.04,3.48,.57,'#163762','white')
  for(let k=0;k<2;k++)poster(side,2.88+k*1.54,1.67,.023,1.25,1.75,2+k)}
@@ -1819,18 +1907,130 @@ function eastCampus(){
  curtain(side,0,1.72,.12,13,3.22,7,1,bronzeWall)
  for(let i=0;i<9;i++)side.part(lettering('BOOKSTORE'[i],.64,.71,'Georgia','#124072'),8,6.48-i*.62,.13,.64,.71,.05)
  side.part(pearl,8,3.63,0,1,6.72,.19)
- const clinic=siteFrame(119,9,a)
- clinic.solid(pearl,0,0,11,12,4.67)
- curtain(clinic,0,1.93,6.09,9.86,3.52,6,1,charcoalWall)
- clinic.part(aluminum,0,3.65,7,11.71,.21,2.66)
- clinic.label('HEALTH SERVICES',0,4.16,8.16,8.4,.82,'#1d476f','white')
- for(let i of [-1,1])clinic.part(steel,i*4.84,1.79,7.95,.13,3.58,.15)
- const pantry=siteFrame(124,53,a)
- pantry.solid(pearl,0,0,9.43,8.87,3.98)
- curtain(pantry,0,1.69,4.49,7.79,3.2,5,1,blueWall)
- pantry.label('BODEGA  /  FOOD PANTRY',0,3.61,4.75,8,.69,'#113c59','white')
- place('Bodega','Food pantry beside Cayton Center',...pantry.at(0,14),a)
- place('Health Services','East side of Cayton Center',...clinic.at(1.67,13.33),a+.22)
+ // A shared passage under the east return landing opens into the pantry.
+ const blueTrim=0x0861ac, entry=-8.7
+ const market=siteFrame(...R.at(34,entry),a+pi/2)
+ R.floor(limestone,31,entry,6.2,2.6,.1)
+ R.wall(deep,31,-10,6,.14,2)
+ // Fruit baskets and a notice board line the short entry without blocking the aisle.
+ R.wall(oak,31.38,-9.69,3.78,.46,.82)
+ for(let i=0;i<6;i++){
+ const u=29.85+i*.61
+ R.part(ink,u,.89,-9.69,.56,.13,.42)
+ for(let j=0;j<4;j++){
+ const [x,z]=R.at(u+(j%2-.5)*.24,-9.69+.1*(j<2?1:-1))
+ put(leaf,[0xee9334,0x79ae44,0xd34e2b][i%3],x,1.12,z,.128,.14,.129,j)}}
+ face.label('FRESH PRODUCE',31.31,1.63,-9.91,2.32,.33,'#fff4d7','#146647')
+ R.wall(deep,29.6,-7.39,3.2,.12,1.98)
+ R.wall(pearl,28,-5.21,.16,4.25,H)
+ R.wall(pearl,28,-10.53,.16,1.03,H)
+ R.wall(pearl,28,entry,.19,2.58,H-2,2)
+ for(let v of [-11.14,-3.19])R.wall(pearl,23.25,v,9.5,.14,H)
+ R.wall(pearl,18.6,-7.16,.15,8,H)
+ R.part(oak,23.3,.019,-7.18,9.33,.034,7.87)
+ for(let i=0;i<14;i++)R.part(0x976e51,23.3,.037,-10.85+i*.56,9.32,.004,.014)
+ for(let u of [29,32.42])R.light(u,entry,1.95,1.04)
+ for(let j of [-1,1])market.part(blueTrim,j*1.21,1.08,0,.16,2.1,.2)
+ market.part(deep,0,2.8,0,2.84,1.46,.2)
+ market.label('BODEGA',0,2.75,.13,2.67,.71,'#113771','white')
+ market.label('STUDENT FOOD PANTRY',0,2.27,.13,2.55,.24,'#ffce44','#062450')
+ R.wall(glazing,33.83,-4.64,.14,5.46,2.03)
+ R.wall(blueTrim,32.4,-1.92,2.8,.16,2.03)
+ for(let i=0;i<=5;i++){
+ const v=-7.35+i*1.08
+ R.part(blueTrim,33.96,1.08,v,.14,2.16,.075)
+ if(i<5){
+ R.part([gold,0x49af92,0xff7154,blue,0x64b9e7][i],34,.7,v+.54,.04,.65,.77)
+ market.label(['SMC','FRESH','LOCAL','FOOD','HUB'][i],-1.89-1.08*i,.8,.03,.69,.21,'#113771','white')
+ }}
+ for(let h of [.15,1.89])R.part(blueTrim,33.96,h,-4.64,.16,.15,5.44)
+ R.wall(oak,34.65,-4.7,.84,3,.8)
+ for(let k=0;k<5;k++){
+ const [x,z]=R.at(34.68,-5.83+k*.56)
+ cyl(0xbb6640,x,1.02,z,.16,.26)
+ put(leaf,m.foliage,x,1.28,z,.2,.28,.22,0,0,0,0x538939)}
+ face.label('WELCOME TO BODEGA',29.56,1.68,-7.48,2.78,.32,'#fff4d7','#094990',pi)
+ // Double glass refrigerators with illuminated shelves, cans and produce crates.
+ for(let i=0;i<4;i++){
+ const v=-10+i*1.78
+ R.wall(ink,19.32,v,1.23,1.72,2.54)
+ R.part(0x3f5358,19.95,1.27,v,.04,2.06,1.57)
+ for(let l=0;l<5;l++){
+ R.part(white,20,.26+.42*l,v,.18,.04,1.52)
+ for(let k=0;k<5;k++)R.part([0x8ca755,0xc8543c,gold,0xd0b797][(l+i+k)%4],20,.44+.42*l,v-.59+.29*k,.13,.22,.24)}
+ R.part(glazing,20.1,1.27,v,.04,2.04,1.57)
+ for(let z of [-.77,0,.77])R.part(z?m.bulb:ink,20.13,1.3,v+z,.065,2.11,.037)
+ R.part(aluminum,20.21,1.19,v,.055,.74,.058)}
+ R.wall(oak,24.1,-10.68,6.78,.77,1.03)
+ R.part(pearl,24.1,1.06,-10.68,6.98,.09,.87)
+ face.label('BODEGA    /    CHECK IN',25.56,2.17,-11.02,3.64,.57,'#113771','white')
+ R.part(ink,25.51,1.39,-10.67,.84,.57,.11)
+ for(let i=0;i<4;i++){
+ R.part(oak,23.9,.51+.41*i,-3.61,6.46,.064,.66)
+ for(let k=0;k<20;k++){
+ const [x,z]=R.at(21+k*.304,-3.75)
+ cyl(i%2?0xcc4938:0xd7ac63,x,.8+.41*i,z,.115,.31)
+ cyl(white,x,.81+.41*i,z,.12,.11)}}
+ R.col(23.9,-3.61,6.46,.68,1.99)
+ R.wall(oak,23.85,-6.42,4.65,1.34,.83)
+ for(let i=0;i<4;i++){
+ const u=22.19+i*1.11
+ for(let j of [-1,1]){
+ R.part(ink,u,1,-6.42+j*.56,1.05,.31,.05)
+ R.part(ink,u+j*.51,1,-6.42,.057,.31,1.1)}
+ for(let k=0;k<16;k++){
+ const [x,z]=R.at(u-.36+.24*(k%4),-6.78+.24*Math.floor(k/4))
+ put(leaf,[0x659d42,0xff8a26,0xb32e33,0x87b845][i],x,1.21+.066*Math.sin(k),z,.15,.17,.16,k)}}
+ // The opposing health entrance faces west across the same pedestrian aisle.
+ const [hx,hz]=R.at(40.6,entry),clinic=siteFrame(hx,hz,a-pi/2),care=room(hx,hz,a-pi/2)
+ care.floor(limestone,0,-3,10.8,6)
+ care.windowRun(0,0,10.8,3.14,2.74)
+ for(let j of [-1,1]){
+ care.wall(white,5.4*j,-3,.19,6,3.18)
+ care.wall(white,4.94*j,0,.95,.26,3.18)
+ care.part(steel,j*4.89,1.67,1,.13,3.34,.13)
+ for(let i=0;i<3;i++)care.seat(j*(2.49+i*.79),-.86,1)
+ care.light(j*2.84,-3.62,3.01,2.4)
+ const [rx,rz]=care.at(j*2.87,-2.63);box(steel,rx,3.97,rz,5.93,.19,7.93,a-pi/2,0,-j*.205)
+ for(let i=0;i<18;i++)care.part(white,j*(.15+.3*i),3.76-.031*i,-2.95,.31,1.24-.062*i,6.51)
+ }
+ care.wall(pearl,0,-6,10.88,.19,3.24)
+ care.wall(oak,-1.18,-4.36,5.73,.95,1.07)
+ care.part(white,-1.18,1.1,-4.36,5.93,.1,1.06)
+ for(let i of [-2.65,.2])care.part(ink,i,1.43,-4.44,.76,.52,.12)
+ clinic.label('HEALTH SERVICES',0,3.69,.37,6.92,.71,'#ffffff','#154783')
+ clinic.label('RECEPTION',-1.21,2.13,-5.85,3.54,.52,'#164678','white')
+ for(let j of [-1,1])care.part(0x087d90,3.69,1.9,-5.85,j<0?.38:1.39,j<0?1.39:.38,.1)
+ footprints.push({x:hx+3*c,z:hz-3*s,w:6,d:10.8,angle:a})
+ // Separate loading and distribution space just east of the Campus Store.
+ const [bx,bz]=R.at(5,-30.75),supply=room(bx,bz,a),depot=siteFrame(bx,bz,a)
+ footprints.push({x:bx,z:bz,w:16,d:14,angle:a})
+ supply.floor(m.stone,0,0,16,14)
+ supply.wall(white,0,-7,16,.2,4.25)
+ supply.part(steel,0,4.29,0,16.74,.28,14.86)
+ for(let j of [-1,1]){
+ supply.wall(white,8*j,0,.22,14,4.25)
+ supply.wall(pearl,6*j,7,4,.23,4.25)
+ supply.part(blueTrim,4*j,1.79,7,.24,3.58,.29)
+ supply.light(j*3.5,0,4,4)
+ for(let k=0;k<3;k++){
+ const v=-4.7+3.68*k
+ supply.col(j*5.3,v,2.59,3,2.8)
+ for(let h of [.2,1.49,2.78]){
+ supply.part(steel,j*5.3,h,v,2.64,.13,3.04)
+ for(let i of [-1,1]){
+ supply.part(0xc89b69,j*5.3,h+.54,v+i*.71,2.38,1,1.27)
+ supply.part(0xf9dfb3,j*5.3,h+.54,v+i*.71,.22,1.02,1.29)
+ supply.part(blueTrim,j*4.06,h/2,v+i*1.46,.11,h,.11)}}}}
+ supply.wall(aluminum,0,7,8,.19,.96,3.29)
+ depot.label('BODEGA   /   SUPPLY CENTER',0,3.86,7.22,10.83,.92,'#123869','white')
+ for(let i of [-1,1])supply.wall(gold,i*4.36,8,.26,.26,1)
+ for(const [name,info,u,v,b] of [
+ ['Bodega','Food pantry beneath the east Cayton stairs',37.64,entry+.56,pi/2-.095],
+ ['Health Services','Reception across from Bodega',36.76,entry-.63,-pi/2-.105],
+ ['Bodega Supply Center','Distribution space beside the Campus Store',11,-20.95,1.04]]){
+ const [x,z]=R.at(u,v)
+ stop(name,info,x,.09,z,a+b)}
  scienceWings()
 }
 // Paths and asphalt share their centre lines with the radar.
@@ -3584,12 +3784,15 @@ class EnvironmentSystem{
  }
  update(t,p){
  falls.map.offset.x=t*.91;m.wind.value=t;m.water.map.offset.set(t*.023,t*.04)
- // Reuse a static, local shadow map between small movements on touch devices.
- if(!touch||renderer.shadowMap.needsUpdate||sun.target.position.distanceToSquared(p)>100){
+ // Reuse a static, local shadow map between small movements.
+ if(renderer.shadowMap.needsUpdate||sun.target.position.distanceToSquared(p)>100){
  sun.target.position.copy(p);sun.position.copy(p).addScaledVector(this.dir,128)
  renderer.shadowMap.needsUpdate=true}
  const pos=this.drops.attributes.position
  streams.forEach((a,i)=>{for(let j=0;j<16;j++){let u=(j+t*14)%16,k=Math.floor(u),v=a[k],b=a[k+1],f=u-k;pos.setXYZ(i*16+j,v.x+(b.x-v.x)*f+.12*Math.sin(j*71),v.y+(b.y-v.y)*f+.16*Math.cos(j*53),v.z+(b.z-v.z)*f)}});pos.needsUpdate=true
+ if(!this.night&&this.dark===0)return
+ if(this.dark===this.night&&t<this.nextLight)return
+ this.dark=this.night;this.nextLight=t+.25
  if(this.night){const dist=a=>(a[0]-p.x)**2+(a[2]-p.z)**2;lights.sort((a,b)=>dist(a)-dist(b))}
  this.pool.forEach((l,i)=>{const [x,y,z,c,power]=lights[i];l.position.set(x,y,z);l.color.set(c);l.distance=y>15?82:16;l.intensity=this.night*power})
  }
@@ -3614,37 +3817,58 @@ function campusReflections(){
 const env=new EnvironmentSystem()
 let quality=1,playing=false,composer,bloom,fxaa
 // Avoid full-scene reflection probes and offscreen postprocessing on phones.
-if(!touch&&floatTargets){
+function enableEffects(){
+ if(touch||!floatTargets||composer)return
+ for(const {mesh,matrices,colors} of localBatches){
+ mesh.count=matrices.length/16;mesh.visible=true
+ mesh.instanceMatrix.array.set(matrices);mesh.instanceMatrix.needsUpdate=true
+ if(colors){mesh.instanceColor.array.set(colors);mesh.instanceColor.needsUpdate=true}}
  campusReflections()
  composer=new EffectComposer(renderer)
  bloom=new UnrealBloomPass(new T.Vector2(500,300),.17,.42,.93)
  fxaa=new ShaderPass(FXAAShader)
  for(const pass of [new RenderPass(scene,camera),bloom,new OutputPass(),fxaa])composer.addPass(pass)
 }
+// Hysteresis keeps a slow device from continuously reallocating the canvas.
+let resolution=1,samples=0,seconds=0
+function adapt(dt){
+ if(quality===2||dt>.2||!playing)return
+ seconds+=dt;samples++
+ if(seconds<2.5)return
+ const hz=samples/seconds,prev=resolution
+ resolution=clamp(prev+(hz<33?-.12:hz>55?.04:0),.64,1)
+ if(prev!==resolution)resize()
+ seconds=samples=0
+}
 function resize(){
  const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight)
  const budget=(touch?[450000,720000,1200000]:[900000,1900000,3400000])[quality]
- const ratio=Math.min(devicePixelRatio,(touch?[1.1,1.35,1.75]:[.8,1.2,1.8])[quality],Math.sqrt(budget/(w*h)))
+ const ratio=resolution*Math.min(devicePixelRatio,(touch?[1.1,1.35,1.75]:[.8,1.2,1.8])[quality],Math.sqrt(budget/(w*h)))
  renderer.setPixelRatio(ratio);renderer.setSize(w,h)
  composer?.setSize(Math.floor(w*ratio),Math.floor(h*ratio))
  camera.clearViewOffset();camera.aspect=w/h
  camera.fov=touch?clamp(55+26*(1-w/h),55,75):54
- if(!playing&&touch&&w<h)camera.setViewOffset(w,h,0,h*.16,w,h)
+ if(!playing&&w<h)camera.setViewOffset(w,h,0,h*.16,w,h)
  else if(!playing&&(touch||w>660))camera.setViewOffset(w,h,-w*.17,0,w,h)
  camera.updateProjectionMatrix()
  if(fxaa)fxaa.uniforms.resolution.value.set(1/(w*ratio),1/(h*ratio))
 }
 function setQuality(q){
- quality=q;$('quality').textContent=['Low','Medium','High'][q]+' ▾'
+ quality=q;resolution=1;seconds=samples=0
+ if(q===2)enableEffects()
+ lastSelection.x=Infinity
+ $('quality').textContent=['Performance','Balanced','High'][q]+' ▾'
  renderer.shadowMap.enabled=q>0
- renderer.shadowMap.autoUpdate=!touch
+ renderer.shadowMap.autoUpdate=false
  renderer.shadowMap.needsUpdate=true
  if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
  sun.shadow.mapSize.setScalar((touch?1024:2048)*(q===2?2:1))
  if(composer){bloom.enabled=q===2;fxaa.enabled=q>0}
  resize()
 }
-setQuality(quality);window.onresize=resize
+function save(k,v){try{localStorage.setItem('smc-'+k,String(v))}catch{}}
+function saved(k,fallback){try{return localStorage.getItem('smc-'+k)??fallback}catch{return fallback}}
+setQuality(clamp(parseInt(saved('quality',1))||0,0,2));window.onresize=resize
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 const soft=new RoundedBoxGeometry(1,1,1,1,.18),actors=[],bodyBatch=new Map()
 class Student{
@@ -3709,12 +3933,19 @@ class Student{
 function initPeople(){
  for(const [g,parts] of bodyBatch){
  const mesh=new T.InstancedMesh(g,standard(white),parts.length)
- mesh.frustumCulled=false;mesh.castShadow=!touch;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ mesh.frustumCulled=false;mesh.castShadow=false;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
  parts.forEach(([o,col],i)=>mesh.setColorAt(i,new T.Color(col)));parts.mesh=mesh;scene.add(mesh)}
 }
 const ray=new T.Ray(),hit=new V(),origin=new V(),direction=new V()
+let rayId=0
 function obstruction(from,dir,len){
- for(const b of solids){
+ // Only test cells intersecting the camera segment. A stamp deduplicates wide walls.
+ const x=from.x+dir.x*len,z=from.z+dir.z*len,id=++rayId
+ for(let i=Math.floor(Math.min(x,from.x)/8);i<=Math.floor(Math.max(x,from.x)/8);i++)
+ for(let j=Math.floor(Math.min(z,from.z)/8);j<=Math.floor(Math.max(z,from.z)/8);j++)
+ for(const b of spatial.get(cellKey(i,j))||[]){
+ if(b.rayId===id)continue
+ b.rayId=id
  if(Math.abs(b.x-from.x)>b.w+b.d+len||Math.abs(b.z-from.z)>b.d+b.w+len)continue
  origin.copy(from);direction.copy(dir)
  if(b.grade){origin.y-=b.grade*(from.x-b.x);direction.y-=b.grade*dir.x}
@@ -3794,20 +4025,37 @@ function moveThumb(e){
 }
 function setupControls(canvas){
  const chat=$('chat'),prefs=$('preferences')
- if(touch){
- $('start').firstChild.textContent='Explore SMC '
- $('directory').textContent='Directory  ↗'
- $('liftCall').textContent='Elevators'
- $('panelHelp').textContent='Tap a destination to travel.'
- $('touchSettings').append(document.querySelector('.settings'))
- $('message').prepend(chat)
- chat.placeholder='Local chat';chat.enterKeyHint='send'
+ const left=$('lefty'),speed=$('lookSpeed'),pad=$('padToggle')
+ left.checked=saved('left',0)==1;speed.value=saved('look',1)
+ pad.checked=touch
+ function layout(){
+ document.documentElement.classList.toggle('lefty',left.checked)
+ document.documentElement.classList.toggle('touch',pad.checked)
+ $('panelHelp').textContent=pad.checked?'Tap a destination to travel. Use the camera button for first person.':'Select a destination to travel. Press F for first person.'
+ $('liftCall').textContent=pad.checked?'Elevators':'Elevators  ·  E'
+ resetInput()
+ }
+ left.onchange=()=>{save('left',+left.checked);layout()}
+ pad.onchange=layout
+ speed.oninput=()=>save('look',speed.value)
+ layout()
+ if(document.fullscreenEnabled){
+ const full=$('fullscreen')
+ full.hidden=false
+ full.onclick=async()=>{try{await(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())}catch{full.hidden=true}}
+ document.onfullscreenchange=()=>{full.textContent=document.fullscreenElement?'Exit full screen':'Full screen'}
+ }
+ chat.enterKeyHint='send'
  $('message').onsubmit=e=>{
  e.preventDefault()
  if(!chat.value.trim())return
  player.say(chat.value.trim());chat.value='';chat.blur();prefs.close()
  }
- $('options').onclick=()=>{resetInput();prefs.showModal()}
+ $('options').onclick=$('help').onclick=()=>{
+ resetInput();$('message').hidden=!playing
+ $('optionsTitle').textContent=playing?'Settings':'How to play'
+ prefs.showModal();prefs.scrollTop=0
+ }
  prefs.querySelector('.dismiss').onclick=()=>prefs.close()
  $('view').onclick=toggleView
  $('jump').onpointerdown=e=>{e.preventDefault();jump()}
@@ -3820,19 +4068,34 @@ function setupControls(canvas){
  stick.onpointermove=moveThumb
  stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(e.pointerId===stickPointer)stopStick()}
  $('map').onclick=()=>$('directory').click()
- }
  const search=$('directorySearch')
- search.oninput=()=>{
+ let category='All'
+ const filters={
+ All:()=>true,
+ Highlights:a=>['Bodega','Health Services','Bodega Supply Center','Main Quad','SMC Library','Cayton Center','Student Services Center','Corsair Stadium','SMC Planetarium','Microforest'].includes(a.name),
+ Services:a=>/services|ssc|bodega|cashier|welcome|store|information|restroom|proud/i.test(a.name),
+ Classes:a=>/class|HSS|science|business|drescher|msb|art|hall|lecture|studios|humanities|library/i.test(a.name),
+ Outdoors:a=>/field|fountain|quad|waterfall|microforest|pool|stadium|walk|tree|fig|terrace|garden|outdoor/i.test(a.name),
+ Parking:a=>/parking|P[34] |ramp|pickup|motorcycle/i.test(a.name)
+ }
+ for(const name in filters){
+ const b=document.createElement('button');b.textContent=name
+ b.onclick=()=>{category=name;search.value='';filter()}
+ $('filters').append(b)}
+ function filter(){
  const term=search.value.toLowerCase().trim()
  let count=0
+ for(const b of $('filters').children)b.setAttribute('aria-pressed',String(category===b.textContent))
  for(const button of $('cards').children){
- button.hidden=!button.textContent.toLowerCase().includes(term)
+ button.hidden=!filters[category](button.place)||!button.textContent.toLowerCase().includes(term)
  if(!button.hidden)count++
  }
  $('emptySearch').hidden=!!count;panel.scrollTop=0
  }
- $('directory').onclick=()=>{
- resetInput();search.value='';search.oninput();panel.showModal();panel.scrollTop=0
+ search.oninput=()=>{category='All';filter()}
+ $('directory').onclick=$('choose').onclick=()=>{
+ resetInput();search.value='';category='All';filter();panel.showModal();panel.scrollTop=0
+ if(!pad.checked)search.focus()
  }
  $('close').onclick=()=>panel.close()
  canvas.onpointerdown=e=>{
@@ -3848,7 +4111,7 @@ function setupControls(canvas){
  const before=Math.hypot(prev.x-other.x,prev.y-other.y),after=Math.hypot(e.clientX-other.x,e.clientY-other.y)
  if(before>5&&after>5)player.zoom=clamp(player.zoom*before/after,1.7,14)
  }else{
- const sensitivity=e.pointerType==='touch'?.007:.005
+ const sensitivity=+speed.value*(e.pointerType==='touch'?.007:.005)
  player.goal-=(e.clientX-prev.x)*sensitivity
  player.tilt=clamp(player.tilt+(e.clientY-prev.y)*sensitivity,-1.12,1.22)
  }
@@ -3859,12 +4122,55 @@ function setupControls(canvas){
  canvas.onwheel=e=>player.zoom=clamp(player.zoom+e.deltaY*.008,1.7,14)
  window.addEventListener('blur',resetInput)
  window.addEventListener('resize',resetInput)
+ canvas.addEventListener('webglcontextlost',e=>{
+ e.preventDefault();resetInput()
+ $('loading').textContent='Graphics paused. Waiting for the browser to restore WebGL.'
+ $('loading').hidden=false
+ })
+ canvas.addEventListener('webglcontextrestored',()=>location.reload())
  document.addEventListener('visibilitychange',resetInput)
+}
+// Gamepad API standard mapping. Keep stick input separate from multi-touch.
+const gamepad={x:0,z:0,run:false,buttons:0}
+function pollPad(dt){
+ gamepad.x=gamepad.z=0;gamepad.run=false
+ if(!navigator.getGamepads||document.hidden||gamepad.unavailable)return
+ let pad
+ try{pad=Array.from(navigator.getGamepads()).find(p=>p?.mapping==='standard')}catch{gamepad.unavailable=true;return}
+ if(!pad){gamepad.buttons=0;return}
+ let current=0
+ for(let i=0;i<16;i++)if(pad.buttons[i]?.pressed)current|=1<<i
+ const pressed=current&~gamepad.buttons
+ gamepad.buttons=current
+ const down=i=>pressed&(1<<i)
+ const dialog=panel.open?panel:$('preferences').open?$('preferences'):$('liftPanel').open?$('liftPanel'):null
+ if(!playing||dialog){
+ if(!pressed)return
+ if(down(1)&&dialog){dialog.close();return}
+ const els=Array.from((dialog||$('intro')).querySelectorAll('button:enabled,input[type=range],input[type=checkbox]')).filter(el=>el.getClientRects().length)
+ const selected=els.indexOf(document.activeElement)
+ const el=els[selected]||(!dialog?$('start'):els[0])
+ if(down(0)){el?.click();return}
+ if(el?.type==='range'&&(down(14)||down(15))){
+ el.value=+el.value+(down(14)?-1:1)*(el.id==='time'?.5:.1);el.dispatchEvent(new Event('input'));return}
+ const step=down(12)||down(14)?-1:down(13)||down(15)?1:0
+ if(step)els[(Math.max(0,selected)+step+els.length)%els.length]?.focus()
+ return
+ }
+ if(down(9)){$('options').click();return}
+ if(down(8)){$('directory').click();return}
+ if(down(2)&&nearLift(player.p)){chooseLevel();return}
+ if(down(3))toggleView()
+ if(down(0))jump()
+ const axis=i=>Math.sign(pad.axes[i]||0)*Math.max(0,(Math.abs(pad.axes[i]||0)-.16)/.84)
+ gamepad.x=axis(0);gamepad.z=axis(1);gamepad.run=!!(current&(1<<10|1<<7))
+ const rate=dt*2.6*+$('lookSpeed').value
+ player.goal-=axis(2)*rate;player.tilt=clamp(player.tilt+axis(3)*rate,-1.12,1.22)
 }
 class PlayerController extends Student{
  constructor(){super('',0);this.zoom=5.35;this.distance=5;this.travel(places[0])}
  travel(a){
- this.p.set(a.x,a.level??groundAt(a.x,a.z,0),a.z);this.yaw=this.goal=a.yaw;this.pitch=this.tilt=({'MSB • Tutoring':.14,'MSB • Science Labs':.08,'MSB • Level 2':.1,'MSB • Level 3':.1,'Library • Reading Gallery':.16,'Cayton • Cafeteria':.19,'Library Commons • Computers':.19,'Main Quad':.125,'Proud to Be SMC':.084,'Microforest':.26,'Pico Gateway':.24,'Pico Pickup':.17,'SSC Fountain':.24,'Cashier’s Office':.085,'Quad Waterfall':.19,'Johan’s Fountain':.19,'Parking Roundabout':.24,'Clock Tower':-.19,'Cayton Center':-.135,'SSC • Roof Terrace':.38,'SSC • Mezzanine':.15,'Art • Stair':-.21,'Art • Lecture Hall':.09,'Cayton • Terrace':.06,'Media Center & IT':-.19,'Core Performance Center':-.19,'Campus Store':.038,'Life & Physical Science':-.06,'Math and Science':-.11,'Moreton Bay Fig':-.212,'Humanities & Social Sciences':-.21,'HSS • Courtyard':-.21,'P3 • Midway Turn':-.11,'Field Walk':-.10,'SMC Library':-.17,'SMC Planetarium':-.16,'Student Services Center':-.18,'Corsair Gym':-.14,'Business':-.17,'Theatre Arts':-.175,'Drescher Hall':-.19})[a.name]??-.04;this.root.rotation.y=a.yaw;this.vy=0;this.distance=this.zoom;resetInput()
+ this.p.set(a.x,a.level??groundAt(a.x,a.z,0),a.z);this.yaw=this.goal=a.yaw;this.pitch=this.tilt=({'Health Services':-.028,'Bodega Supply Center':-.23,'Bodega':.116,'MSB • Tutoring':.14,'MSB • Science Labs':.08,'MSB • Level 2':.1,'MSB • Level 3':.1,'Library • Reading Gallery':.16,'Cayton • Cafeteria':.19,'Library Commons • Computers':.19,'Main Quad':.125,'Proud to Be SMC':.084,'Microforest':.26,'Pico Gateway':.24,'Pico Pickup':.17,'SSC Fountain':.24,'Cashier’s Office':.085,'Quad Waterfall':.19,'Johan’s Fountain':.19,'Parking Roundabout':.24,'Clock Tower':-.19,'Cayton Center':-.135,'SSC • Roof Terrace':.38,'SSC • Mezzanine':.15,'Art • Stair':-.21,'Art • Lecture Hall':.09,'Cayton • Terrace':.06,'Media Center & IT':-.19,'Core Performance Center':-.19,'Campus Store':.038,'Life & Physical Science':-.06,'Math and Science':-.11,'Moreton Bay Fig':-.212,'Humanities & Social Sciences':-.21,'HSS • Courtyard':-.21,'P3 • Midway Turn':-.11,'Field Walk':-.10,'SMC Library':-.17,'SMC Planetarium':-.16,'Student Services Center':-.18,'Corsair Gym':-.14,'Business':-.17,'Theatre Arts':-.175,'Drescher Hall':-.19})[a.name]??-.04;this.root.rotation.y=a.yaw;this.vy=0;this.distance=this.zoom;resetInput()
  }
  move(dx,dz,dt){
  const p=this.p
@@ -3891,7 +4197,8 @@ class PlayerController extends Student{
  const pressed=(a,b)=>+(keys.has(a)||keys.has(b))
  let x=pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft'),z=pressed('KeyS','ArrowDown')-pressed('KeyW','ArrowUp')
  if(!x&&!z){x=motion.x;z=motion.z}
- const speed=Math.min(1,Math.hypot(x,z))*(motion.run||pressed('ShiftLeft','ShiftRight')?6.8:2.75)
+ if(!x&&!z){x=gamepad.x;z=gamepad.z}
+ const speed=Math.min(1,Math.hypot(x,z))*(motion.run||gamepad.run||pressed('ShiftLeft','ShiftRight')?6.8:2.75)
  let v=new V(x,0,z).normalize().applyAxisAngle(up,this.yaw)
  if(speed){let d=Math.atan2(-v.x,-v.z)-this.root.rotation.y;this.root.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*ease}
  const steps=Math.max(1,Math.ceil(dt/.012))
@@ -3929,12 +4236,12 @@ class NPCManager{
  a.index=Math.floor(i/4*a.route.length/5);a.speed=1.1+rand()*.65;let [x,z]=a.route[a.index],[nx,nz]=a.route[(a.index+1)%a.route.length],f=.14+rand()*.7;a.p.set(x+(nx-x)*f,.07,z+(nz-z)*f);a.next=3+i*2;return a})
  }
  update(dt,t){
- for(let a of this.staff)a.animate(dt,t,0)
+ for(let a of this.staff)if(a.p.distanceToSquared(player.p)<6600)a.animate(dt,t,0)
  for(let a of this.list){
  const [x,z]=a.route[a.index],v=new V(x,.07,z).sub(a.p)
  if(v.length()<.15)a.index=(a.index+1)%a.route.length
  else{a.p.addScaledVector(v.normalize(),dt*a.speed);a.root.rotation.y=Math.atan2(-v.x,-v.z)}
- a.animate(dt,t,a.speed)
+ if(a.p.distanceToSquared(player.p)<6600)a.animate(dt,t,a.speed)
  if(t>a.next){a.next=t+26+rand()*25;a.say(['Heading to CS 81','Studying on 2nd floor Library','Meet at Cayton patio?','Coffee after class?','See you at the Quad!'][Math.floor(rand()*5)])}
  }}
 }
@@ -3943,13 +4250,15 @@ class UIManager{
  constructor(){
  $('liftCall').onclick=chooseLevel
  $('start').onclick=()=>{playing=true;$('intro').hidden=true;$('hud').hidden=$('labels').hidden=false;resize()
- if(touch){$('gestureTip').hidden=false;setTimeout(()=>$('gestureTip').hidden=true,4800)}}
- $('time').oninput=()=>env.time();$('quality').onclick=()=>setQuality((quality+1)%3)
- $('help').onclick=()=>$('hints').classList.toggle('open')
+ if($('padToggle').checked){$('gestureTip').hidden=false;setTimeout(()=>$('gestureTip').hidden=true,4800)}}
+ $('time').oninput=()=>env.time();$('quality').onclick=()=>{setQuality((quality+1)%3);save('quality',quality)}
+ $('start').disabled=$('choose').disabled=false
  setupControls($('world'))
- for(let a of [...places].sort((a,b)=>Number(b.level!==undefined)-Number(a.level!==undefined))){
+ const priority=['Bodega','Health Services','Bodega Supply Center','Main Quad','SMC Library','Cayton Center','Student Services Center']
+ const rank=a=>priority.includes(a.name)?priority.indexOf(a.name):priority.length
+ for(let a of [...places].sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name))){
  const button=document.createElement('button'),desc=document.createElement('span')
- button.textContent=a.name;desc.textContent=a.info;button.append(desc);button.onclick=()=>{player.travel(a);panel.close();$('directory').blur()}
+ button.place=a;button.textContent=a.name;desc.textContent=a.info;button.append(desc);button.onclick=()=>{panel.close();if(!playing)$('start').click();player.travel(a);ui.next=0;$('directory').blur()}
  $('cards').append(button)}
  const chat=$('chat')
  chat.onfocus=()=>keys.clear()
@@ -3957,8 +4266,10 @@ class UIManager{
  if(!playing||panel.open||$('liftPanel').open||$('preferences').open)return
  if(e.target===chat){if(e.code==='Enter'){if(chat.value.trim())player.say(chat.value.trim());chat.value='';chat.blur()}if(e.code==='Escape')chat.blur();return}
  if(e.code==='KeyE'&&!e.repeat&&nearLift(player.p)){chooseLevel();return}
- if(e.code==='Enter'&&e.target.tagName==='BUTTON')return
- if(e.code==='Enter'){e.preventDefault();if(touch)$('options').click();chat.focus();return}
+ if(['Enter','Space'].includes(e.code)&&e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return
+ if(e.code==='Enter'){e.preventDefault();$('options').click();chat.focus();return}
+ if(e.code==='KeyM'&&!e.repeat){$('directory').click();return}
+ if(e.code==='Escape'&&!e.repeat){$('options').click();return}
  if(e.code==='KeyF'&&!e.repeat)toggleView()
  if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()
  if(e.code==='Space'&&!e.repeat)jump()
@@ -4014,6 +4325,12 @@ class UIManager{
  if(p.x< -159&&p.x> -179&&p.z> -51&&p.z< -39&&p.y<1)zone='P3 • Ramp Junction'
 
  if(insideRamp(p.x,p.z))zone=p.y<-.5?'17th Street Ramp':Math.abs(p.z+100)<5?'Business Walkway':'17th Street Ramp'
+ const east=(p.x-87)*Math.cos(.24)-(p.z-39)*Math.sin(.24)
+ const south=(p.x-87)*Math.sin(.24)+(p.z-39)*Math.cos(.24)
+ if(p.y<2&&south< -3&&south> -14){
+ if(east>18.6&&east<34&&south> -11.2&&(east<28||south< -7.39))zone='Bodega'
+ if(east>40.5&&east<46.7)zone='Health Services'
+ }
  if($('zone').textContent!==zone)$('zone').textContent=zone
  for(let a of actors){
  if(performance.now()>a.until)a.text.hidden=true
@@ -4023,21 +4340,32 @@ class UIManager{
  if(!a.tag.hidden){a.tag.style.left=(pt.x+1)*50+'%';a.tag.style.top=(1-pt.y)*50+'%'}}
  }
 }
-const ui=new UIManager(),clock=new T.Clock(),zero=new T.Matrix4().makeScale(0,0,0)
+const actorColor=new T.Color(),ui=new UIManager(),clock=new T.Clock()
 function frame(){
- const dt=Math.min(.075,clock.getDelta()),t=clock.elapsedTime
+ const delta=clock.getDelta(),dt=Math.min(.075,delta),t=clock.elapsedTime
+ pollPad(dt)
+ if(!playing||document.hidden||panel.open||$('preferences').open||$('liftPanel').open){
+ requestAnimationFrame(frame);return}
+ adapt(delta)
  const {x,z,y}=player.p
  for(const {panel,s} of exitDoors){
  const open=Math.abs(x-10)<2.45&&y> -2.8&&z<50&&(z>=46||z>44.7&&Math.abs(panel.position.x-10)>.8)
  panel.position.x=T.MathUtils.damp(panel.position.x,10+s*(open?2.09:.7),14,dt)}
  player.update(dt,t);contact.visible=player.grounded;contact.position.set(player.p.x,player.p.y+.012,player.p.z);npcs.update(dt,t);env.update(t,player.p)
- for(let parts of bodyBatch.values()){
- parts.forEach(([o,col,a],i)=>parts.mesh.setMatrixAt(i,(a===player?player.distance<1.6:a.p.distanceTo(player.p)>100||a.p.distanceTo(camera.position)<2.5)?zero:o.matrixWorld))
- parts.mesh.instanceMatrix.needsUpdate=true}
- if(playing){ui.update();$('liftCall').hidden=!nearLift(player.p)||panel.open||$('liftPanel').open||$('preferences').open}
+ for(const a of actors)a.draw=a===player?player.distance>=1.6:a.p.distanceToSquared(player.p)<6400&&a.p.distanceToSquared(camera.position)>=6.25
+ for(const parts of bodyBatch.values()){
+ let i=0
+ for(const [o,col,a] of parts)if(a.draw){
+ parts.mesh.setMatrixAt(i,o.matrixWorld)
+ parts.mesh.setColorAt(i++,actorColor.set(col))}
+ parts.mesh.count=i
+ parts.mesh.instanceColor.needsUpdate=parts.mesh.instanceMatrix.needsUpdate=true}
+ if(playing){if(t>=(ui.next??0)){ui.update();ui.next=t+1/24}
+ $('liftCall').hidden=!nearLift(player.p)||panel.open||$('liftPanel').open||$('preferences').open}
  selectDetail(player.p)
- if(quality&&composer)composer.render();else renderer.render(scene,camera)
- $('loading').hidden=true;requestAnimationFrame(frame)
+ if(quality===2&&composer)composer.render();else renderer.render(scene,camera)
+ requestAnimationFrame(frame)
 }
+$('loading').hidden=true
 frame()
 </script></html>

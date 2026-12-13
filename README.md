@@ -2,17 +2,35 @@
 
 Explore a stylized, unofficial reconstruction of Santa Monica College’s main campus. The buildings and paths are approximate. Use the [official SMC maps](https://www.smc.edu/about/campuses/) for navigation.
 
-[Play online](https://smc-simulator.vercel.app/) or open `index.html` in a browser with WebGL 2 and an internet connection. The scene is generated in the browser using Three.js from jsDelivr.
+[Play online](https://smc-simulator.vercel.app/) in a browser with WebGL 2. Choose **Play** to start on the Quad or **Travel** to pick a destination.
+
+## Around Cayton
+
+Use Travel to visit **Bodega** beneath the east stair landing. Go through the blue entrance to reach the produce tables and coolers. **Health Services** faces the pantry across the same path. **Bodega Supply Center** is a separate distribution space next to the Campus Store. The [SMC food pantry](https://www.smc.edu/student-support/health-wellbeing/basic-needs/) and [Student Health Services](https://www.smc.edu/student-support/health-wellbeing/health-services/) pages describe the Cayton locations. Interior details and distances are approximations.
+
+## Running locally
+
+Use Node.js 20 or later. Run `npm ci`, `npm run build`, then `python3 -m http.server 8080 --directory dist`. Open [localhost](http://localhost:8080). Production serves the game, Three.js, fonts and artwork from the same origin. The source HTML also supports direct development with an import map. The SMC Simulator wordmark, icon and screenshots are game artwork. The build includes third-party notices in `licenses.txt`.
+
+## Controls and performance
+
+Touch controls keep the two lower corners clear for movement and jumping, following [Roblox’s guidance on thumb reach](https://create.roblox.com/docs/ui/position-and-size). [Fortnite’s configurable HUD](https://www.fortnite.com/patch-notes/v6-20?lang=en-US) inspired the option to hide or swap the touch controls. Open settings to change camera sensitivity, handedness, time of day and graphics. Quality, sensitivity and handedness are saved in the browser.
+
+Balanced and Performance adjust resolution to frame timing. Performance disables shadows. High increases draw distances and enables additional effects on supported desktops. The game pauses behind menus. Local chat bubbles appear only in your browser.
 
 ## Touch controls
 
 Play in portrait or landscape on a phone or tablet. Drag the left stick to walk and push it to the edge to sprint. Swipe the scene to look around, pinch to zoom and tap the yellow arrow to jump. The camera button switches between first-person and third-person views.
 
-Tap the map to search the Campus Directory. The sliders button opens graphics, time of day and local chat. Phones start on Medium graphics with cached shadows. Choose Low to turn shadows off and reduce resolution. Near the elevator doors at P3, Cayton, Art or SSC, tap **Elevators** or press **E** to choose a floor.
+Tap the map to search the Campus Directory. The sliders button opens graphics, time of day and local chat. Near the elevator doors at P3, Cayton, Art or SSC, tap **Elevators** or press **E** to choose a floor.
 
 ## Keyboard and mouse
 
-Move with WASD or the arrow keys, hold Shift to sprint, press Space to jump, drag to look around and scroll to zoom. Press **F** to toggle first-person view. Open the Campus Directory to travel between landmarks. Chat bubbles appear only in your browser.
+Move with WASD or the arrow keys, hold Shift to sprint, press Space to jump, drag to look around and scroll to zoom. Press **F** to toggle first-person view. Press **M** to travel, **Esc** for settings or **Enter** for local chat.
+
+## Controller
+
+For standard gamepads, use the sticks to move and look. Press A to jump, Y to change camera, X at elevators and RT to sprint. View opens Travel and Menu opens settings. Use the D-pad, A and B to navigate menus. Controller support depends on your browser and device.
 
 ## Parking and Business
 
