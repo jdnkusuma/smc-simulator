@@ -2,7 +2,15 @@
 
 Explore a stylized, unofficial reconstruction of Santa Monica College’s main campus. The buildings and paths are approximate. Use the [official SMC maps](https://www.smc.edu/about/campuses/) for navigation.
 
-[Play online](https://smc-simulator.vercel.app/) or open `index.html` in a desktop browser with WebGL 2 and an internet connection. The scene is generated in the browser using Three.js from jsDelivr.
+[Play online](https://smc-simulator.vercel.app/) or open `index.html` in a browser with WebGL 2 and an internet connection. The scene is generated in the browser using Three.js from jsDelivr.
+
+## Touch controls
+
+Play in portrait or landscape on a phone or tablet. Drag the left stick to walk and push it to the edge to sprint. Swipe the scene to look around, pinch to zoom and tap the yellow arrow to jump. The camera button switches between first-person and third-person views.
+
+Tap the map to search the Campus Directory. The sliders button opens graphics, time of day and local chat. Phones start on Medium graphics with cached shadows. Choose Low to turn shadows off and reduce resolution. Tap **Elevators** near the P3 elevator doors to choose a floor.
+
+## Keyboard and mouse
 
 Move with WASD or the arrow keys, hold Shift to sprint, press Space to jump, drag to look around and scroll to zoom. Press **F** to toggle first-person view. Open the Campus Directory to travel between landmarks. Chat bubbles appear only in your browser.
 
@@ -11,7 +19,7 @@ Move with WASD or the arrow keys, hold Shift to sprint, press Space to jump, dra
 - Start at **17th Street Ramp** and follow the bend past the motorcycle bays to the shared P3 entrance. Turn right at the student sign to climb the inclined aisle. The lower bays straight ahead are marked for faculty.
 - **P3 • Ramp Junction** starts near the top of the incline. Turn right toward the roundabout and P4, or left for the Level 2 ramp and the flat Level 1 aisle. At **P3 • Midway Turn**, the incline reaches a cross-aisle. Turn left for parking on the Business side or right for the field side. Follow the flat aisle back to the next incline. This repeats up to Level 5.
 - P3 has stairs at all four corners and midway along the Business and field sides. At **P3 • Elevators**, press **E** or click **Elevators** and choose a floor to travel instantly.
-- **Business • Rear Entrance** faces P4. Walk through the lobby to reach the courtyard.
+- **Business • Rear Entrance** faces P4. Walk through the lobby to reach the front doors. Turn left midway to enter the atrium and climb to **Business • Balcony**.
 
 The [campus map](https://www.smc.edu/about/campuses/documents/SMC-Main-Map4-26C.pdf) and [SMC parking rules](https://admin.smc.edu/administration/police/frequently-asked-questions/parking/Parking-Rules-Regulations.php) informed the approach and head-in parking. Ramp dimensions, deck arrangements, signage and the Business lobby are approximate.
 
@@ -23,8 +31,25 @@ The [campus map](https://www.smc.edu/about/campuses/documents/SMC-Main-Map4-26C.
 - From **Microforest**, walk down the yellow-edged steps through the terraces. The motorcycle court connects to the lower level of Parking Structure 3. **Motorcycle Parking** starts you at the bottom.
 - **Field Walk** follows the corridor between the Core Performance Center and the field fence. At **Corsair Stadium**, look toward Parking Structure 3 and the opposite end zone for the two scoreboards.
 - Start at **MSB • Cayton Stair** for the north approach, or **MSB • Central Stair** for the courtyard. The east wing has lab corridors on three floors. The planetarium has a separate entry.
-- Visit the Cayton cafeteria, upstairs lounge and Student Services welcome area from the directory.
+- Start at **Drescher Hall** and take the stairs along the left wall to the second-floor photography display. The return flight leads to the third floor.
+- In the **Art Complex**, find the wire globe in the open courtyard and climb the red stair to the outdoor display.
+- From **Life & Physical Science**, follow the central path to the stairs on the west side. Cross the bridge to the lab wing. The next flight starts on the east side of the bridge.
+- Walk through the **Student Services Center** glass entry, pass the curved Welcome desk and climb to the mezzanine overlooking reception. The cashier windows are outside on the same frontage.
+- At **Cayton Center**, take the exterior stair to the student lounge or use the ground-floor cafeteria entrance.
 
 The MSB layout is based on [SMC’s three-level floor plan](https://www.smc.edu/about/campuses/documents/251-math-science-map.pdf). The simulator models selected rooms. Furnishings, measurements, HSS room labels and circulation are approximations. The scoreboards show a fixed game state.
+
+## Architectural references
+
+The [2026 campus map](https://www.smc.edu/about/campuses/documents/SMC-Main-Map4-26C.pdf) guides names and relative placement. The [2024 campus photo survey, pp. 104–105 and 110–111](https://admin.smc.edu/administration/planning/documents/master-plans/smc-main-campus-master-plan-2024-update.pdf#page=104) informed the entrances, materials, landscaping and covered walks. The current Art courtyard remains in place. Proposed redevelopment is excluded.
+
+| Area | Photo and layout references |
+| --- | --- |
+| Drescher, Business and Library | [Drescher exterior](https://www.smc.edu/images/hero-images/_campus-hero-images/drescher-hall-02.jpg), [Business atrium description](https://admin.smc.edu/administration/governance/citizens-bond-oversight-committee/documents/July_16_2002_Facilities_Assessment_Report.pdf#page=37) and [library survey](https://admin.smc.edu/administration/planning/documents/master-plans/R-07-Facilities-Conditions-Assessment-20240611.pdf#page=46) |
+| Cayton and Student Services | [Cayton stair and tilework](https://admin.smc.edu/administration/planning/documents/master-plans/smc-main-campus-master-plan-2024-update.pdf#page=105), [SSC entrance](https://catalog.smc.edu/23-24/images/admission-attendance-hero.jpg) and [interior photographs](https://spaces4learning.com/articles/2021/10/01/santa-monica-college.aspx) |
+| Art, Theatre, Science and MSB | [Art courtyard](https://admin.smc.edu/administration/planning/documents/master-plans/R-07-Facilities-Conditions-Assessment-20240611.pdf#page=30), [Theatre frontage](https://admin.smc.edu/administration/planning/documents/master-plans/R-07-Facilities-Conditions-Assessment-20240611.pdf#page=50), [Science wings and bridge arrangement](https://admin.smc.edu/administration/planning/documents/master-plans/R-07-Facilities-Conditions-Assessment-20240611.pdf#page=66) and [MSB photographs](https://www.smc.edu/news/in-focus/2025/vol-xi-issue-6/2025-06-06.php) |
+| Athletics, Campus Store, IT, Pearl and Pico | [SMC building assessment](https://admin.smc.edu/administration/planning/documents/master-plans/R-07-Facilities-Conditions-Assessment-20240611.pdf) including the gym, modular classrooms, track, storefront, small offices and Pico annexes |
+
+Some survey photographs predate recent renovations. Building heights, window spacing, signage, displays, stair locations and accessible rooms are modeled interpretations. Some buildings have exteriors only. The scene uses locally drawn textures and geometry. Reference photographs and private videos are excluded from the game files.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
