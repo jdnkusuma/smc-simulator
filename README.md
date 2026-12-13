@@ -6,7 +6,7 @@ Explore a stylized, unofficial reconstruction of Santa Monica College’s main c
 
 ## Around Cayton
 
-Use Travel to visit **Bodega** beneath the east stair landing. Go through the blue entrance to reach the produce tables and coolers. **Health Services** faces the pantry across the same path. **Bodega Supply Center** is a separate distribution space next to the Campus Store. The [SMC food pantry](https://www.smc.edu/student-support/health-wellbeing/basic-needs/) and [Student Health Services](https://www.smc.edu/student-support/health-wellbeing/health-services/) pages describe the Cayton locations. Interior details and distances are approximations.
+Choose **Cayton • Courtyard** in Travel. On the left, **Bodega** occupies the ground floor of Cayton beside the cafeteria’s Fresh counter. **Bodega Supply Center** opens onto the far end of the courtyard, and **Health Services** is on the right, opposite Bodega. The [SMC food pantry](https://www.smc.edu/student-support/health-wellbeing/basic-needs/) and [Student Health Services](https://www.smc.edu/student-support/health-wellbeing/health-services/) pages describe the Cayton locations. Interior details and distances are approximations.
 
 ## Running locally
 
