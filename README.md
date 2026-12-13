@@ -8,7 +8,7 @@ Explore a stylized, unofficial reconstruction of Santa Monica College’s main c
 
 Play in portrait or landscape on a phone or tablet. Drag the left stick to walk and push it to the edge to sprint. Swipe the scene to look around, pinch to zoom and tap the yellow arrow to jump. The camera button switches between first-person and third-person views.
 
-Tap the map to search the Campus Directory. The sliders button opens graphics, time of day and local chat. Phones start on Medium graphics with cached shadows. Choose Low to turn shadows off and reduce resolution. Tap **Elevators** near the P3 elevator doors to choose a floor.
+Tap the map to search the Campus Directory. The sliders button opens graphics, time of day and local chat. Phones start on Medium graphics with cached shadows. Choose Low to turn shadows off and reduce resolution. Near the elevator doors at P3, Cayton, Art or SSC, tap **Elevators** or press **E** to choose a floor.
 
 ## Keyboard and mouse
 
@@ -32,10 +32,17 @@ The [campus map](https://www.smc.edu/about/campuses/documents/SMC-Main-Map4-26C.
 - **Field Walk** follows the corridor between the Core Performance Center and the field fence. At **Corsair Stadium**, look toward Parking Structure 3 and the opposite end zone for the two scoreboards.
 - Start at **MSB • Cayton Stair** for the north approach, or **MSB • Central Stair** for the courtyard. The east wing has lab corridors on three floors. The planetarium has a separate entry.
 - Start at **Drescher Hall** and take the stairs along the left wall to the second-floor photography display. The return flight leads to the third floor.
-- In the **Art Complex**, find the wire globe in the open courtyard and climb the red stair to the outdoor display.
+- In the **Art Complex**, take the south covered walk to the red stair. Climb toward the courtyard, turn around on the landing and continue up to the **Art Lecture Hall**. The same upper walkway serves two studios.
 - From **Life & Physical Science**, follow the central path to the stairs on the west side. Cross the bridge to the lab wing. The next flight starts on the east side of the bridge.
-- Walk through the **Student Services Center** glass entry, pass the curved Welcome desk and climb to the mezzanine overlooking reception. The cashier windows are outside on the same frontage.
-- At **Cayton Center**, take the exterior stair to the student lounge or use the ground-floor cafeteria entrance.
+- At **Cayton Center**, follow either blue stair, turn back at the tiled landing and cross the terrace through the blue-framed doors to the student lounge. The cafeteria is on the ground floor.
+
+## Student Services Center
+
+1. **First floor** — Walk in from the plaza. Welcome and Career Services are on the left beside Admissions. The reception counter sits at the suite door. Across the lobby, the passage beside the elevators leads to a drinking fountain and restrooms. The Center for Students with Disabilities is in room 155. The cashier windows face the plaza outside.
+2. **Second floor** — Climb straight toward the back. Follow the glass railing back toward the front to reach Scholars in 221 and the next stair. Counseling and Transfer are in 256 across the hall.
+3. **Third floor** — Enter the International Education Center in 332 and use its west glass doors to reach the outdoor terrace. This floor also includes Enrollment and Institutional Research, Student Affairs, Learning Disabilities and Academic Affairs.
+
+The [three-floor diagrams](https://www.smc.edu/student-support/ssc/documents/StudentServicesFloorPlans-3D.pdf) and [SSC room directory](https://www.smc.edu/student-support/ssc/Floor-Plans.php) informed the layout. Where listings differ, the reconstruction follows the current [Career Services location](https://www.smc.edu/student-support/career-services/contact-us/), [Scholars Program office](https://www.smc.edu/student-support/academic-support/counseling/special-support-programs/scholars/) and [IEC location](https://www.smc.edu/admission-aid/apply/international-students/contact-location.php). The terrace and office access shown in the game are for exploration. Check with SMC for actual building access.
 
 The MSB layout is based on [SMC’s three-level floor plan](https://www.smc.edu/about/campuses/documents/251-math-science-map.pdf). The simulator models selected rooms. Furnishings, measurements, HSS room labels and circulation are approximations. The scoreboards show a fixed game state.
 
