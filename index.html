@@ -785,6 +785,21 @@ function scienceCourt(){
  const no=row[i],titles={113:'Geospatial',116:'Geography',117:'Physical Anthropology',119:'Archaeology',216:'Molecular Genetics',217:'Anatomy',219:'Anatomy',313:'Organic Chemistry',316:'Physics',317:'Geology',320:'Astronomy'}
  lab(128+w*(i+.5),128+side*6.47,side>0?pi:0,k,w,8.87,no,no===113?1:no===214?0:2,titles[no])}}
  for(let x=131;x<181;x+=6)r.light(x,128,4.25,3.84)
+ const accent=[0x317677,0x176697,0x965643][k]
+ for(let side of [-1,1]){
+ r.part(accent,152,3.76,128+side*1.90,48,.29,.056)
+ r.part(steel,152,.074,128+side*1.85,48,.145,.095)
+ for(let j=0;j<4;j++){
+ const n=labs[k][side===1?1:0].length
+ const u=128+(j%n+.21)*48/n
+ if(j>=n)continue
+ r.part(steel,u,1.81,128+side*1.892,2.52,1.58,.074)
+ for(let i=0;i<6;i++){
+ r.part([pearl,0xffdda0,white,0x8cc2bb,0xbfcedb,white][(i+j)%6],u-.76+(i%3)*.76,1.47+Math.floor(i/3)*.68,128+side*1.84,.65,.59,.024)
+ for(let h=0;h<3;h++)r.part(accent,u-.76+(i%3)*.76,1.64+Math.floor(i/3)*.68-h*.07,128+side*1.82,.47,.023,.016)}
+ }}
+ r.part(accent,181.8,2.26,128,.18,4.5,7.5)
+ sign('MSB   /   0'+(k+1),181.61,level(k)+2.34,128,4,1.19,-pi/2,'#243f55')
  r.wall(plaster,182,128,.25,22,H)
  r.wall(white,179,139,6,.24,H)
  r.wall(glazing,128,120,.17,6,H)
@@ -939,7 +954,7 @@ function scienceCourt(){
  east.floor(m.path,109,128,38,18)
  for(let [x,z] of [[103,116],[111,119],[92,129],[110,140],[85,131]]){
  planted(x,z,4.3,3.4,30);agave(x,z,1.2)}
- for(let [x,z] of [[64,82],[87,76],[100,96],[101,102],[108,107],[119,111],[134,110]])planted(x,z,4,3,26)
+ for(let [x,z] of [[64,82],[94,82],[100,96],[101,102],[108,107],[119,111],[134,110]])planted(x,z,4,3,26)
  for(let [x,z] of [[89,114],[86,137],[125,136]]){cyl(white,x,2.4,z,.46,4.8);block(x,z,.92,.92,4.8)}
  // Circular lecture room and silver planetarium dome.
  const P=room(130,155)
@@ -2237,7 +2252,7 @@ class UIManager{
  if(performance.now()>a.until)a.text.hidden=true
  const v=a.p.clone();v.y+=2.18
  const d=v.distanceTo(camera.position),pt=v.clone().project(camera)
- a.tag.hidden=d>26||Math.abs(pt.x)>1||Math.abs(pt.y)>1||pt.z>1||pt.z<0||obstruction(camera.position,v.sub(camera.position).normalize(),d)<d-.2
+ a.tag.hidden=d>26||d<3.15||Math.abs(pt.x)>1||Math.abs(pt.y)>1||pt.z>1||pt.z<0||obstruction(camera.position,v.sub(camera.position).normalize(),d)<d-.2
  if(!a.tag.hidden){a.tag.style.left=(pt.x+1)*50+'%';a.tag.style.top=(1-pt.y)*50+'%'}}
  }
 }
@@ -2246,7 +2261,7 @@ function frame(){
  const dt=Math.min(.075,clock.getDelta()),t=clock.elapsedTime
  player.update(dt,t);contact.visible=player.grounded;contact.position.set(player.p.x,player.p.y+.012,player.p.z);npcs.update(dt,t);env.update(t,player.p)
  for(let parts of bodyBatch.values()){
- parts.forEach(([o,col,a],i)=>parts.mesh.setMatrixAt(i,(a===player?player.distance<.86:a.p.distanceTo(player.p)>100)?zero:o.matrixWorld))
+ parts.forEach(([o,col,a],i)=>parts.mesh.setMatrixAt(i,(a===player?player.distance<.86:a.p.distanceTo(player.p)>100||a.p.distanceTo(camera.position)<2.5)?zero:o.matrixWorld))
  parts.mesh.instanceMatrix.needsUpdate=true}
  if(playing)ui.update()
  if(quality)composer.render();else renderer.render(scene,camera)
