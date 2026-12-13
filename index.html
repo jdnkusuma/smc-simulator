@@ -90,7 +90,9 @@ function put(g,col,x,y,z,w,h,d,ry=0,rx=0,rz=0,tint){
  const mat=material(col),key=[g.id,mat.id,Math.floor(x/100),Math.floor(z/100)].join('/')
  if(!batches.has(key))batches.set(key,{g,mat,items:[]})
  dummy.position.set(x,y,z);dummy.rotation.set(rx,ry,rz,'YXZ');dummy.scale.set(w,h,d);dummy.updateMatrix()
- batches.get(key).items.push([dummy.matrix.clone(),tint])
+ const matrix=dummy.matrix.clone()
+ batches.get(key).items.push([matrix,tint])
+ return matrix
 }
 const box=(...a)=>put(cube,...a),cyl=(c,x,y,z,r,h)=>put(round,c,x,y,z,r,h,r),blue=0x064599,navy=0x153650,gold=0xffbb14,white=0xfffdf5,steel=0x425563
 function flush(){
@@ -648,60 +650,27 @@ function theatreRestroom(){
 }
 // Cut the campus slab at 17th. The road and the Business bridge share X/Z,
 // so surface selection uses the height of the approaching character.
-const ramp={x:-105,half:6,top:-175,base:-111,end:-51.9,depth:4.8,bridge:-100}
+const ramp={x:-105,half:6,top:-175,base:-111,end:-90,depth:4.8,bridge:-100}
 function rampHeight(z){return -ramp.depth*clamp((z-ramp.top)/(ramp.base-ramp.top),0,1)}
 function insideRamp(x,z){return Math.abs(x-ramp.x)<ramp.half&&z>=ramp.top&&z<=ramp.end}
-function onLowerDeck(x,z){return x> -162&&x< -84&&z>=-52&&z< -10}
+function onLowerDeck(x,z){return x>=-193&&x<=-63&&z>=-53.5&&z<=-4.5}
 function groundAt(x,z,y){
  if(x>7.5&&x<12.5&&z>=46&&z<55)return -3.92
- if(x> -96&&x< -65&&z>=-90&&z<=-54)return -4.735
- if(x> -94.5&&x< -84.5&&z>=-54&&z<=-51.9&&y< -1)return -4.735
+ if(x>=-111&&x<=-65&&z>=-90&&z< -53.5)return -4.735
  if(x>=-15&&x<=33&&z>=55&&z<=133)return -3.92
- if(onLowerDeck(x,z)&&y< -1)return .065-ramp.depth
+ if(onLowerDeck(x,z))return -4.735
  if(insideRamp(x,z)&&!(Math.abs(z-ramp.bridge)<5.1&&y>-.46))return rampHeight(z)+.065
  return x> -185&&x< -101&&z>6&&z<172?.15:.065
 }
-function lowerParking(){
- const y=-ramp.depth
- box(0x686966,-123,y-.12,-31,78,.24,42)
- for(let [x,z,w,d] of [[-162,-31,.36,42],[-84,-31,.36,42],[-123,-10,78,.36],[-136.5,-52,51,.36],[-96.75,-52,4.5,.36],[-84.25,-52,.5,.36]]){
- box(m.stone,x,y/2,z,w,-y,d);block(x,z,w,d,-y,false,y)
- box(0x175290,x,y+1.4,z,w+.04,.48,d+.04)
- }
- for(let z of [-47,-35,-23,-12]){
- box(m.stone,-123,-.54,z,78,.84,.72)
- for(let x of [-158,-146,-134,-122,-112,-98,-87]){
- box(m.stone,x,y/2,z,.68,-y,.68);block(x,z,.68,.68,-y,false,y)
- box(gold,x,y+.78,z,.71,1.54,.71)
- box(blue,x,y+2.46,z,.73,1,.73)
- }
- for(let x of [-153,-140,-129,-118,-105,-93])box(m.bulb,x,-1.03,z,3,.094,.24)
- }
- for(let j=0;j<=24;j++){
- const x=-159+j*3
- for(let z of [-44,-31,-18]){
- if(Math.abs(x+105)<7)continue
- box(white,x,y+.01,z,.078,.02,5.3)
- if(j%4===1&&x< -91){
- const u=x+1.45,col=[0x265994,0x972c26,0x697279,0xd2d1c9][(j+Math.abs(z))%4]
- box(col,u,y+.64,z,1.97,.79,4.36);box(cobalt,u,y+1.26,z+.1,1.83,.56,2.58)
- box(col,u,y+1.56,z+.1,1.82,.1,2.57);block(u,z,2.03,4.36,1.62,false,y)
- for(let s of [-1,1]){
- box(white,u+s*.65,y+.77,z-2.2,.41,.17,.08)
- box(0xab2821,u+s*.65,y+.77,z+2.2,.4,.16,.08)
- for(let v of [-1.38,1.38])put(round,0x1b1c21,u+s*.96,y+.37,z+v,.36,.19,.36,0,0,pi/2)}
- }}}
- sign('←   EXIT     •     17TH STREET',-105,-.66,-46.56,8,.66)
- sign('P 3    /    LOWER LEVEL',-105,-2,-10.24,12,1.1,pi)
- for(let x of [-141,-105])for(let z of [-39,-18])lights.push([x,-1.45,z,0xfff3dc,43])
-}
-
 function seventeenth(){
- lowerParking()
  const {x,top,base,end,depth,bridge}=ramp
  const ground=(left,right,north,south)=>box(m.paving,(left+right)/2,-.11,(north+south)/2,right-left,.22,south-north)
- ground(-700,-111,-700,700);ground(-99,-96,-700,700);ground(-65,-15,-700,700);ground(-96,-65,-700,-90);ground(-96,-65,-54,700);ground(33,700,-700,700);ground(-15,7.5,-700,55);ground(12.5,33,-700,55);ground(7.5,12.5,-700,46);ground(-15,33,133,700)
- ground(-111,-99,-700,top);ground(-111,-99,-53.5,700)
+ // Cut out both the entrance court and the entire garage footprint.
+ ground(-700,-193,-700,700);ground(-193,-111,-700,-53.5)
+ ground(-99,-65,-700,-90);ground(-65,-63,-700,-53.5)
+ ground(-193,-63,-4.5,700);ground(-63,-15,-700,700)
+ ground(33,700,-700,700);ground(-15,7.5,-700,55);ground(12.5,33,-700,55);ground(7.5,12.5,-700,46);ground(-15,33,133,700)
+ ground(-111,-99,-700,top)
  road([x,-460],[x,top],12)
  function stripe(col,u,z0,z1,w,h=.034,offset=0){
  const y0=rampHeight(z0),y1=rampHeight(z1)
@@ -724,10 +693,10 @@ function seventeenth(){
  for(let j of [-1.2,-2.4,-3.6])box(0x9c978d,u-side*.22,j,z+d/2,.018,.02,d)
  }
  block(u,(top+end)/2,.44,end-top,depth,false,-depth)
- for(let [n,s] of [[top,bridge-5],[bridge+5,-54]]){
+ for(let [n,s] of [[top,bridge-5],[bridge+5,end]]){
  volume(m.stone,u,(n+s)/2,.47,s-n,1.04)
  box(pearl,u,1.06,(n+s)/2,.53,.08,s-n)}
- for(let z of [-148,-128,-81,-64])lamp(u+side*1.17,z)
+ for(let z of [-148,-128])lamp(u+side*1.17,z)
  }
  box(m.stone,x,-.36,bridge,12.5,.72,10)
  block(x,bridge,12.4,10,.72,true,-.72)
@@ -735,27 +704,14 @@ function seventeenth(){
  volume(m.stone,x,z,12.48,.4,1.03)
  box(pearl,x,1.056,z,12.5,.074,.47)
  box(m.bulb,x,-.77,z+(z<bridge?1:-1),6,.06,.2)}
- for(let z of [-165,-124,-76])stripe(0xe5aa34,0,z,z+.34,10.97,.06,.057)
- // Below-grade portal and recessed parking bays.
- box(m.stone,x,-.22,-52.66,12,.44,1.68)
- for(let u of [-5,0,5]){
- box(m.stone,x+u,-2.42,-53.5,.62,4.8,1.6)
- block(x+u,-53.5,.62,1.6,4.86,false,-4.8)
- for(let z of [-56,-60]){cyl(gold,x+u,-4.24,z,.1,1.12);block(x+u,z,.21,.21,1.12,false,-4.8)}
- }
- for(let z of [-51])box(m.bulb,x,-.45,z,8,.09,.15)
- box(m.stone,x,-.59,-53.5,12,1.19,2.45)
- sign('P   3     STUDENT PARKING',x,-.57,-54.81,10,.9,pi,'#164780')
- lights.push([x,-1.5,-50,0xffe5b9,35],[x,-1.33,bridge,0xffe8c1,26])
+ for(let z of [-165,-124])stripe(0xe5aa34,0,z,z+.34,10.97,.06,.057)
+ lights.push([x,-1.33,bridge,0xffe8c1,26])
  // Upper Business façade and the pedestrian link toward Drescher.
  box(m.glass,-114.37,6.06,-97,.26,11.79,24)
  for(let z=-109;z<=-85;z+=2)box(steel,-114.13,6,z,.13,12,.088)
  for(let y of [3.6,7.8,11.7])box(steel,-114.13,y,-97,.15,.105,24)
  door(-113.88,bridge,pi/2)
  sign('BUSINESS',-113.79,4.27,bridge,7,.86,pi/2,'#34464d')
- for(let i=0;i<4;i++){
- box(0x334454,-129,18.84,-47+i*12,127,.22,9,0,.074)
- for(let j=-185;j<-62;j+=8)box(steel,j,18.09,-47+i*12,.19,1.5,.19)}
  place('17th Street Ramp','Descent beneath the Business walkway into Parking Structure 3',-107,-137,pi)
  place('Business Walkway','Pedestrian bridge between Drescher and Business',-92,-100,pi/2)
 }
@@ -1436,8 +1392,9 @@ function enclosures(){
  sign(x===-197?'SWIM CENTER':'CORSAIR FIELD',x+.12*Math.sin(a),3.47,z+.12*Math.cos(a),w,.68,a)
  }
 }
-function parkedCar(x,z,a,col){
- const {part}=siteFrame(x,z,a)
+function parkedCar(x,z,a,col,deck){
+ const {at}=siteFrame(x,z,a),piece=deck?.piece??put
+ function part(color,u,y,v,w,h,d){const [X,Z]=at(u,v);piece(cube,color,X,y,Z,w,h,d,a)}
  part(col,0,.67,0,1.89,.78,4.29)
  part(cobalt,0,1.28,.11,1.73,.61,2.54)
  part(col,0,1.62,.12,1.73,.11,2.45)
@@ -1448,8 +1405,12 @@ function parkedCar(x,z,a,col){
  part(0xc72c21,j*.68,.82,2.15,.49,.18,.056)
  for(let k of [-1,1]){
  let X=x+j*.93*Math.cos(a)+k*1.39*Math.sin(a),Z=z-j*.93*Math.sin(a)+k*1.39*Math.cos(a)
- put(round,0x242933,X,.39,Z,.34,.18,.34,a,0,pi/2)
- put(round,aluminum,X,.39,Z,.195,.192,.195,a,0,pi/2)}}
+ piece(round,0x242933,X,.39,Z,.34,.18,.34,a,0,pi/2)
+ piece(round,aluminum,X,.39,Z,.195,.192,.195,a,0,pi/2)}}
+ if(deck){
+ deck.solid(x,z,1.96,4.3,1.69,0,false,a)
+ piece(letter,softShadow,x,.037,z,4.15,5.75,1,a,-pi/2)
+ return}
  block(x,z,1.96,4.3,1.69);Object.assign(solids.at(-1),{angle:a,c:Math.cos(a),s:Math.sin(a)})
  shade(x,z,4.7,5.4)
 }
@@ -1465,15 +1426,15 @@ function westRoads(){
  bush(x+Math.sin(a)*2.41,.59,z+Math.cos(a)*2.41,.69)}
  tree(x,z);block(x,z,5.6,5.6,.6)
  for(const v of [-188,-153,-141,-129]){
- if(v!==-188)parkedCar(v,-117.1,pi,[white,0x3e5869,0x9d3d30][Math.abs(v)%7%3])
+ if(v!==-188)parkedCar(v,-117.1,.42,[white,0x3e5869,0x9d3d30][Math.abs(v)%7%3])
  }
- for(let j=0;j<13;j++)box(white,-171+j*3.35,.086,-117,.07,.015,5.4)
+ for(let j=0;j<13;j++)if(Math.abs(-24+j*3.35)>4.4)box(white,-171+j*3.35,.086,-117,.07,.015,5.4,.42)
  for(let j=0;j<5;j++)box(white,-189+j*1.7,.094,-74,.78,.02,4)
  for(let z of [-99,-83,-66])box(white,-190,.09,z,.113,.015,4)
  for(let x=-172;x< -119;x+=8)box(white,x,.095,-123,3.85,.016,.11)
- for(const [x,z,dir,num] of [[-190,-54,pi,3],[-181,-131,0,4],[-130,-131,0,4],[-165,-169,pi,4],[-214,-169,pi,4]]){
+ for(const [x,z,dir,num] of [[-189.8,-54,pi,3],[-181,-131,0,4],[-130,-131,0,4],[-165,-169,pi,4],[-214,-169,pi,4]]){
  for(let j of [-1,1]){box(m.stone,x+j*3.57,2.07,z,.46,4.14,1.29);cyl(gold,x+2.87*j,.61,z+Math.cos(dir)*1.25,.112,1.22)}
- sign('P '+num+'    /    EXIT',x,3.87,z+Math.cos(dir)*.74,7.62,.95,dir)
+ sign(num===3?'↑  P 4   /   EXIT':'P 4   /   EXIT',x,3.55,z+Math.cos(dir)*.74,7.62,.85,num===3?0:dir)
  }
  place('Parking Roundabout','Structure 4, Swim Center and the west exit of Structure 3',-171,-123,pi/2)
 }
@@ -1481,23 +1442,37 @@ function microforest(){
  const brick=standard(0xa6684c,{map:m.paving.map.clone()});brick.map.repeat.set(2,1)
  const low=-4.735
  const lot=room(0,0,0,low)
- lot.floor(0x666c70,-86.5,-72,19,36)
- lot.floor(0x666c70,-89.5,-53,10,2.1)
- // Sunken court, with the parking portal on the south edge.
- for(const [x,z,w,d] of [[-96,-72,.38,36],[-86.5,-90,19,.38],[-95.2,-54,1.6,.38],[-80.8,-54,7.6,.38]]){
+ // One open approach beside the bikes. The 17th Street road bends east
+ // at the foot of the hill and enters the same portal as the motorcycles.
+ lot.floor(0x64686c,-94,-71.75,34,36.5)
+ for(const [x,z,w,d] of [[-111,-72,.38,36],[-88,-90,22,.38],[-103,-53.8,16,.38],[-80.5,-53.8,7,.38]]){
  lot.wall(brick,x,z,w,d,5.87)
  lot.part(pearl,x,5.88,z,w+.1,.16,d+.1)}
- lot.wall(m.stone,-89.5,-54,10,.44,1.75,3.63)
- sign('P 3   /   PARKING',-89.5,-.58,-54.26,6,.77,pi)
- lot.wall(0x216c62,-94.96,-64,1.51,4,2.3)
- for(let j=0;j<8;j++)lot.part(0x254745,-94.17,1.59,-65+j*.34,.04,.49,.13)
+ lot.wall(m.stone,-89.5,-53.74,11,.36,1.26,3.54)
+ sign('P 3     /     HEAD IN ONLY',-89.5,-.65,-54.01,9.65,.89,pi,'#173e6a')
+ lot.wall(0x216c62,-109.93,-64,1.51,4,2.3)
+ for(let j=0;j<8;j++)lot.part(0x254745,-109.14,1.59,-65+j*.34,.04,.49,.13)
+ // Offset the three lines along the same smooth bend.
+ const curve=t=>-105+15.5*(3*t*t-2*t*t*t)
+ for(let i=0;i<22;i++){
+ const t=i/22,T=(i+1)/22,x=curve(t),X=curve(T),z=-90+21*t,Z=-90+21*T
+ for(let offset of [-5.12,0,5.12]){
+ lot.part(offset?white:gold,(x+X)/2+offset,.026,(z+Z)/2,.12,.019,Math.hypot(X-x,Z-z)+.085,Math.atan2(X-x,Z-z))}}
+ for(let offset of [-5.12,0,5.12])lot.part(offset?white:gold,-89.5+offset,.026,-61.5,.12,.019,15)
+ for(let side of [-1,1]){
+ lot.part(white,-89.5+side*2.5,.024,-62,.29,.019,3.5)
+ for(let j of [-1,1])lot.part(white,-89.5+side*2.5+j*.48,.024,-62-side*1.11,.25,.019,1.6,j*side*.69)}
+ for(let x of [-95,-84])lot.wall(brick,x,-53.76,.62,.57,4.8)
+ box(steel,-89.5,1.06,-53.85,11,.082,.08)
+ for(let k=0;k<=11;k++)cyl(steel,-95+k,.53,-53.85,.05,1.06)
+ block(-89.5,-53.85,11,.1,1.06)
  for(let i=0;i<21;i++){
  const x=-95+i*1.48
  box(cobalt,x,6.37,-53.87,1.44,3.38,.15)
  for(let k=0;k<4;k++)box(aluminum,x-.73+k*.37,6.34,-53.97,.03,3.44,.063)}
  for(let k=0;k<10;k++)box(aluminum,-80,4.74+k*.353,-53.98,31,.033,.069)
  sign('Ⓟ 3',-66,8.73,-54.14,3.8,1.21,pi)
- for(let X of [-93.8,-86,-84.8])cyl(gold,X,low+.58,-55.2,.099,1.16)
+ for(let X of [-94.55,-84.44])cyl(gold,X,low+.58,-55.2,.099,1.16)
  for(let z of [-87,-84,-81,-78,-75,-72,-69,-66,-63,-60])lot.part(white,-80,.013,z,5.77,.023,.09)
  const wheel=new T.TorusGeometry(.293,.091,8,18)
  for(let i of [0,1,3,4,6,8]){
@@ -1539,8 +1514,8 @@ function microforest(){
  lane([[-65,-64],[-54,-63],[-39,-63]],4,m.path,.032)
  for(let i=0;i<18;i++){
  const z=-87+i*1.55
- for(let j=0;j<6;j++)bush(-95.77+rand()*.3,-.29-rand()*(1+Math.sin(i)*.8),z+rand(),.51)}
- stop('Motorcycle Parking','Lower court • continue south to Parking 3',-86,low,-69,-1.31)
+ for(let j=0;j<6;j++)bush(-110.77+rand()*.3,-.29-rand()*(1+Math.sin(i)*.8),z+rand(),.51)}
+ stop('Motorcycle Parking','Shared drive to Parking 3 beside the terraces',-86,low,-69,-1.31)
  const plaque=standard(white,{map:paint(1024,460,(c,w,h)=>{
  c.fillStyle='#245597';c.fillRect(0,0,w,h);c.fillStyle='white';c.font='bold 62px Arial';c.fillText('Microforest Demonstration',33,86)
  c.font='28px Arial';c.fillText('Santa Monica College   /   Sustainability',35,139)
@@ -1724,16 +1699,38 @@ function westernCampus(){
  door(-21,-103.32,0,blue)
  for(let x of [-80,-59,-40,0]){door(x,-107.74,0,blue);tree(x,-101)}
  place('Drescher Hall',descriptions['Drescher Hall'],-23,-94,-.18)
- volume(0xd3bc99,-147,-94,65,38,12)
+ // A through lobby connects the rear doors by P4 to the south courtyard.
+ footprints.push({x:-147,z:-94,w:65,d:38,angle:0})
+ for(let side of [-1,1]){
+ const X=-147+side*18.5
+ volume(0xd3bc99,X,-94,28,38,12)
+ for(let z of [-113,-75])volume(m.glass,-147+3*side,z,2,.22,3.5)
+ for(let z of [-108,-100,-92,-84,-78]){
+ box(cobalt,-147+side*3.91,1.9,z,.18,1.82,3.7)
+ box(steel,-147+side*3.8,1.9,z,.085,1.96,.091)}
+ for(let z of [-109,-99,-89,-79])box(strips,-147+side*2,3.42,z,.22,.082,3)
+ for(let z of [-114,-74.4]){
+ box(steel,-147+side*2.17,1.71,z,.12,3.42,.13)
+ box(glazing,-147+side*2.73,1.7,z,1.14,3.3,.14)
+ box(aluminum,-147+side*2.73,1.12,z,1.18,.09,.18)}
+ }
+ volume(0xd3bc99,-147,-94,8,38,8.5,0,3.5)
+ box(m.path,-147,.026,-96.5,8,.074,45)
+ box(m.glass,-147,7.5,-113.1,16,8,.23)
+ for(let j=-8;j<=8;j+=2)box(steel,-147+j,7.5,-113.23,.11,8,.12)
+ box(m.stone,-147,3.57,-114.6,11,.34,3.8)
+ sign('BUSINESS',-147,4.21,-116.48,7,.82,pi,'#34464d')
+ sign('COURTYARD   ↑',-147,2.99,-107,4.9,.54,pi,'#34464d')
+ stop('Business • Rear Entrance','P4 side • through lobby to the courtyard',-147,.065,-126,pi)
  box(m.stone,-147,12,-94,67,.65,40)
- box(m.glass,-146,5.88,-74.8,20,11.68,.22)
- for(let j=0;j<=10;j++)box(steel,-156+j*2,5.89,-74.55,.12,11.68,.2)
+ box(m.glass,-146,7.56,-74.8,20,8.32,.22)
+ for(let j=0;j<=10;j++)box(steel,-156+j*2,7.56,-74.55,.12,8.32,.2)
  for(let j=0;j<3;j++)box(steel,-146,3.55+3.72*j,-74.56,20,.14,.23)
  for(let x of [-167,-124]){
  box(cobalt,x,8.35,-74.7,18,4,.5)
  for(let i=0;i<8;i++)box(aluminum,x,7.84+i*.23,-74.32,18,.09,.4)
  if(x===-124)for(let z of [-108,-90,-81])palm(-112,z,6)}
- door(-147,-74.36)
+ box(m.stone,-147,3.53,-74.3,9,.28,2)
  sign('Business',-157,2.5,-74.84,5,.84,0,'#c8b694','#343334')
  place('Business',descriptions.Business,-147,-65.5)
  for(let x of [-130,-164]){box(brick,x,.24,-71,12,.48,1.6);block(x,-71,12,1.6,.48);for(let k=0;k<7;k++)bush(x-5+k*1.6,.72,-71,.73)}
@@ -1927,84 +1924,185 @@ function planting(){
  put(leaf,i%2?0xad7342:0x705637,x,.077,z,.055,.009,.028,rand()*tau)}
 }
 
-// The basement ramp and the surface entrance share the footprint of P3.
-// Keep a clear aisle at ground level from the west gate to the cross aisle.
-function parkingDeck(num,x,z,w,d){
- const north=z-d/2,south=z+d/2,isP4=num===4
- const openings=isP4?[[-214,-165],[-181,-130]]:[[-190],[]]
- const drives=openings.flat()
- const left=x-w/2,right=x+w/2
- footprints.push({x,z,w,d,angle:0})
- block(x,z,w,d,14,false,3.73)
- box(0x666a6d,x,.02,z,w,.052,d)
- for(let i=1;i<=4;i++){
- const y=i*4.25
- box(m.stone,x,y-.19,z,w+.48,.5,d+.43)
+// A deck section has one grade along X. Apply it to the slab, cars, paint and
+// collision planes together so tires, stripes and the player stay on the concrete.
+const garageConcrete=standard(0xbcb9b0,{map:m.stone.map.clone(),roughness:.78})
+garageConcrete.map.repeat.set(9,2)
+function garageSection(left,right,north,south,lo,hi=lo){
+ const grade=(hi-lo)/(right-left),mid=(left+right)/2,Z=(north+south)/2
+ const height=x=>lo+(x-left)*grade
+ function piece(g,color,x,y,z,w,h,d,a=0,rx=0,rz=0){
+ const e=put(g,color,x,y+height(x),z,w,h,d,a,rx,rz).elements
+ if(grade)for(let j of [0,4,8])e[j+1]+=grade*e[j]
+ }
+ const slab=(...args)=>piece(cube,...args)
+ function solid(x,z,w,d,h,offset=0,walk=false,a=0){
+ block(x,z,w,d,h,walk,height(x)+offset)
+ Object.assign(solids.at(-1),{grade,angle:a,c:Math.cos(a),s:Math.sin(a)})}
+ slab(m.stone,mid,-.235,Z,right-left,.47,south-north)
+ slab(garageConcrete,mid,-.023,Z,right-left,.058,south-north)
+ solid(mid,Z,right-left,south-north,.47,-.47,true)
+ function curb(a,b,z){
+ if(b<=a)return
+ slab(m.wall,(a+b)/2,.41,z,b-a,.9,.24)
+ slab(steel,(a+b)/2,1.03,z,b-a,.082,.095)
+ for(let x=a+.38;x<b;x+=3.2)slab(steel,x,.93,z,.07,.26,.08)
+ solid((a+b)/2,z,b-a,.24,1.07)}
+ function arrow(x,z,dir){
+ slab(white,x,.022,z,2.85,.019,.27)
+ for(let s of [-1,1])slab(white,x+dir*.91,.023,z+s*.44,1.46,.02,.25,s*dir*.69)}
+ function bays(start,end,dir,seed,openings=[]){
+ const pitch=3.12,n=Math.floor((end-start)/pitch)
  for(let side of [-1,1]){
- const Z=z+side*d*.5,X=x+side*w*.5
- box(m.wall,x,y+.31,Z,w+.49,.98,.38)
- box(m.wall,X,y+.31,z,.38,.98,d)
- box(steel,x,y+1,Z,w,.085,.086)
- for(let u=left+1;u<right;u+=3.6)box(steel,u,y+.82,Z,.074,.41,.074)
- }
- }
- // Concrete edge protection, with openings at the mapped curb cuts.
- function edge(X,Z,length,across=false){
- if(length<=0)return
- const w=across?.36:length,d=across?length:.36
- box(m.stone,X,.53,Z,w,1.02,d);block(X,Z,w,d,1.04)
- }
- for(let i=0;i<2;i++){
- let a=left,Z=i?south:north
- for(let b of openings[i]){
- edge((a+b-3.34)/2,Z,b-3.34-a)
- a=b+3.34
- }
- if(!isP4&&!i){
- // Upper pedestrian path overlooks the motorcycle court and the garage portal.
- edge((a-96)/2,Z,-96-a)
- edge(-83,Z+3.25,26);edge(-64.5,Z+3.25,3)
- box(m.path,-79.5,.055,Z+1.5,33,.02,3.7)
- box(steel,-89.5,.96,-54,10,.085,.08)
- for(let k=0;k<=8;k++)cyl(steel,-94.5+1.25*k,.49,-54,.05,.96)
- block(-89.5,-54,10,.1,1)
- }else edge((a+right)/2,Z,right-a)
- }
- if(isP4)edge(right,z,d,true)
- else edge(right,z+1.8,d-3.6,true)
- if(isP4){
- edge(left,-157,d-21,true);edge(left,-136,7,true)
- sign('P 4    /    16th St',left-.34,3.85,-143,6.7,.85,-pi/2)
- }else edge(left,z,d,true)
- for(let u=left+1;u<right;u+=8.25){
- if(drives.some(X=>Math.abs(X-u)<3.6))continue
- for(let v of [north+.9,z-5.5,south-.9]){
- box(m.stone,u,8.52,v,.71,17,.71);block(u,v,.71,.71,17)
- box(gold,u,.49,v,.76,.95,.76)
- box(blue,u,2.52,v,.76,.71,.76)}
- for(let v of [z-8,z+8])box(m.bulb,u,3.75,v,3,.065,.18)
- }
- const palette=[white,0x464f5b,0x913d31,0x316397,0xa2adb5]
- for(let v of [north+3.15,south-3.15]){
- for(let i=0,u=left+2.1;u<right-1.9;u+=2.75,i++){
- if(drives.some(X=>Math.abs(X-u)<5.05)||(!isP4&&(u< -184||v<z&&u> -98)))continue
- box(white,u-1.375,.059,v,.083,.012,5.2)
- if(i%5===1||i%5===3)parkedCar(u,v,v<z?pi:0,palette[(i+(v<z?2:0))%5])
+ // Local -Z is the front bumper. Both rows point ahead into the stall.
+ const z=Z+side*((south-north)/2-3.17),a=Math.atan2(-dir*.5,-side*.866)
+ for(let j=0;j<=n;j++){
+ const x=start+j*pitch
+ if(openings.some(o=>Math.abs(x+pitch/2-o)<5.7))continue
+ slab(white,x,.019,z,.101,.021,5.85,a)
+ if(j===n)continue
+ const X=x+pitch/2,t=(j*17+seed*31+side*7)%23
+ slab(0xc5c3b9,X+dir*1.11,.094,z+side*1.92,1.65,.17,.2,a)
+ if((t+23)%23<7)parkedCar(X,z,a,[white,0x314559,0xb1bac2,0x842c25,0x265481,0x393b3f][Math.abs(t)%6],{piece,solid})
  }}
- for(let u=left+7;u<right-3;u+=7.5)box(white,u,.058,z+(isP4?7:1),3.2,.012,.105)
- if(isP4){
- for(let j of [-11,0,11])for(let u=left+4;u<right-3;u+=7){
- box(0x364856,u,18.71,z+j,6.89,.18,9.2,0,.084)
- box(steel,u,17.91,z+j,.19,1.82,.19)}
- }
- const name='Parking Structure '+num
- const Z=isP4?south+.42:north-.42
- sign(name,x,5.04,Z,16,1.23,isP4?0:pi,'#314658')
- if(isP4)place(name,descriptions[name],-162,-123,.21)
- else place(name,descriptions[name],-107,-73,pi)
+ for(let x=start+5;x<end;x+=19)arrow(x,Z,dir)}
+ return {curb,bays,arrow,height}
 }
-// Street alignments follow the 16th, 17th and 20th intersections with Pico and Pearl.
-// Lot 1 runs along the campus side of 19th Court. Houses sit beyond the alley.
+function parkingDeck(num,x,z,w,d){
+ const p3=num===3,L=x-w/2,R=x+w/2,N=z-d/2,S=z+d/2
+ const A=-176,B=p3?-80:-137
+ const n=p3?-37:-150,s=p3?-20:S,level=i=>.065+i*4.25
+ const green='#1b4239'
+ function overhead(label,X,Y,Z,W,H,angle,bg=green){
+ const dx=Math.sin(angle),dz=Math.cos(angle)
+ sign(label,X,Y,Z,W,H,angle,bg)
+ box(graphite,X-dx*.09,Y,Z-dz*.09,W+.08,H+.07,.11,angle)
+ for(let j of [-.38,.38])box(steel,X+j*W*dz,Y+.68,Z-j*W*dx,.052,1.34,.052)}
+ footprints.push({x,z,w,d,angle:0})
+ function edge(X,a,b,y){
+ box(m.wall,X,y+.46,(a+b)/2,.3,1.02,b-a)
+ block(X,(a+b)/2,.3,b-a,1.03,false,y)}
+ function across(sec,a,b,Z,gaps=[]){
+ for(let [l,r] of gaps){sec.curb(a,l,Z);a=r}
+ sec.curb(a,b,Z)}
+ // The first right after the motorcycle bays climbs west to the surface.
+ // Straight ahead and below the student decks is the faculty parking aisle.
+ if(p3){
+ const low=-4.735,west=-176,east=-105
+ const entry=garageSection(east,R,N,n,low)
+ const rise=garageSection(west,east,N,n,level(0),low)
+ rise.curb(west,east,N);rise.curb(west,east,n)
+ rise.bays(west+3,east-3,-1,11)
+ entry.arrow(-99,-45,-1)
+ const faculty=garageSection(west,R,n,s,low),staff=garageSection(west,R,s,S,low)
+ faculty.bays(-171,-101,1,12);staff.bays(-171,-101,-1,13)
+ staff.curb(west,R,S);faculty.curb(west,east,n)
+ for(let X=-165;X< -71;X+=12){
+ box(m.stone,X,-2.34,s,.48,4.8,.48);block(X,s,.48,.48,4.8,false,low)
+ box(gold,X,low+.58,s,.52,1.18,.52)
+ box(strips,X,-.53,-12,4,.08,.2)}
+ edge(west,n,S,low);edge(R,N,S,low)
+ across(entry,east,R,N,[[-95,-84]])
+ // Retaining walls close the cut below the surrounding campus.
+ for(let [X,Z,W,D] of [[-140.5,N,71,.29],[-119.5,S,113,.28],[R,-29,.28,49],[west,-20.75,.27,32.5]]){
+ box(m.stone,X,-2.34,Z,W,4.8,D)
+ block(X,Z,W,D,4.8,false,low)
+ box(blue,X,-2.82,Z,W+.03,.47,D+.03)}
+ // A protected edge behind the existing parking lot walkway.
+ box(m.stone,-140.5,.45,N,71,.91,.28)
+ block(-140.5,N,71,.28,.93)
+ for(let X=-100;X< -80;X+=10){
+ box(m.stone,X,-.66,-45,.57,.4,16)
+ box(strips,X,-.91,-45,3,.06,.22)}
+ // A lane marker curves into the student aisle at the first junction.
+ for(let j=0;j<6;j++){
+ const a=j*pi/12
+ box(white,-98+6*Math.cos(a),low+.026,-51+6*Math.sin(a),.14,.022,1,a)}
+
+ overhead('STUDENTS  →',-88.95,-1.52,-44.22,7.2,.67,pi,green)
+ overhead('FACULTY ONLY',-88.95,-2.07,-36.9,7.5,.7,pi,'#903d2f')
+ overhead('HEAD IN ONLY',-103,-1.63,-45,6,.7,pi/2,green)
+ overhead('↑  EXIT   •   17TH ST',-88.95,-1.52,-44,7.2,.67,0,green)
+ overhead('←  LEVELS 1–5     /     P4  →',-175,3.03,-45,10,.86,pi/2,green)
+ overhead('←  RAMP UP',-185,3.04,-33.5,6,.77,pi,green)
+ overhead('LEVEL 1    ↑',-185,3.03,-19,6,.77,pi,green)
+ for(const X of [-155,-125,-88])lights.push([X,rise.height(Math.min(-105,X))+2.55,-45,0xffecd2,37])
+ }
+ // A flat return aisle runs parallel to the rising parking aisle. Clear end
+ // landings let players cross between the two and reach the next ramp.
+ for(let i=0;i<=4;i++){
+ const y=level(i)
+ const west=garageSection(L,A,n,s,y),east=garageSection(B,R,n,s,y)
+ if(i<4){
+ const up=garageSection(A,B,n,s,y,level(i+1))
+ up.bays(A+3,B-3,1,i+num)
+ up.curb(A,B,n);up.curb(A,B,s)
+ overhead('↑   LEVEL '+(i+2),A+4,up.height(A+4)+2.95,(n+s)/2,5.6,.72,-pi/2,green)
+ overhead('DOWN   /   '+(i+1),B-4,up.height(B-4)+2.95,(n+s)/2,5.6,.72,pi/2,green)
+ sign('LEVEL '+(i+2)+'   /   PARK',B-4.21,up.height(B-4)+2.95,(n+s)/2,5.6,.72,-pi/2,green)
+ if(i<3)for(let X=A+6;X<B;X+=14)box(strips,X,up.height(X)+3.53,(n+s)/2,3,.081,.22,0,0,Math.atan(4.25/(B-A)))
+ }else{edge(A,n,s,y)}
+ if(!i)edge(B,n,s,y)
+ edge(L,n,s,y);edge(R,n,s,y)
+ const flat=garageSection(L,R,p3?s:N,p3?S:n,y)
+ flat.bays(p3?-174:-207,p3?-84:-144,p3&&!i?1:-1,5+i+num,p3?[]:i?[-181]:[-181,-165])
+ flat.curb(A,B,p3?s:n)
+ if(p3){
+ flat.curb(L,R,S);edge(L,s,S,y);edge(R,s,S,y)
+ const leftEnd=garageSection(L,A,N,n,y)
+ across(leftEnd,L,A,N,i?[]:[[-193,-186.5]])
+ edge(L,N,n,y)
+ const start=i?A:-105
+ const upper=garageSection(start,R,N,n,y)
+ upper.curb(start,R,N)
+ if(i){upper.bays(A+3,B-3,-1,i+14);upper.curb(A,B,n)}
+ else{edge(start,N,n,y);upper.curb(start,B,n)}
+ if(i)edge(R,N,n,y)
+ else edge(R,N+3.6,n,y)
+ }else{
+ across(flat,L,R,N,i?[]:[[-217.5,-210.5],[-168.5,-161.5]])
+ across(west,L,A,S,i?[]:[[-184.5,-177.5]])
+ across(east,B,R,S,i?[]:[[-133.5,-126.5]])
+ edge(R,N,n,y)
+ if(i)edge(L,N,n,y)
+ else edge(L,N,-147,y)
+ }
+ // Paint the structural grid and hang fixtures over the clear aisles.
+ for(let X=L+2;X<R-1;X+=10.5){
+ for(let Z of (p3?[N+.46,n,s,S-.46]:[N+.46,n,S-.46])){
+ if(!p3&&(Z===n&&Math.abs(X+130)<4||!i&&[-181,-130,-165,-214].some(gate=>Math.abs(X-gate)<4)))continue
+ if(p3&&!i&&Z<=n&&(X< -186||Math.abs(X+90)<5.1))continue
+ if(i===4)continue
+ const Y=!i&&p3&&Z<=n&&X>A?-4.735:y
+ box(m.stone,X,(Y+y+4.25)/2,Z,.56,y+4.25-Y,.57)
+ block(X,Z,.56,.57,y+4.25-Y,false,Y)
+ for(let v of Y<0?[Y,y]:[y]){
+ box(gold,X,v+.53,Z,.59,1,.59)
+ box(i%2?0x157f77:blue,X,v+2.18,Z,.602,.71,.61)}
+ }
+ if(i<4){
+ box(strips,X,y+3.68,p3?-12:-158.75,3,.08,.21)
+ if(p3)box(strips,X,y+3.68,-45,3,.08,.21)}
+ }
+ overhead('P'+num+'    /    LEVEL '+(i+1),R-.5,y+2.65,(n+s)/2,6.8,.83,-pi/2,green)
+ overhead('HEAD IN ONLY',L+.5,y+2.62,p3?-12:-159,6,.74,pi/2,green)
+ }
+ // Solar shades above the highest deck.
+ for(let Z of (p3?[-47,-35,-23,-11]:[-161,-150,-139])){
+ box(0x334454,x,20.65,Z,w-1,.22,9,0,.074)
+ for(let X=L+2;X<R;X+=10.5){
+ if(X>A&&X<B&&Z>n&&Z<s||!p3&&Math.abs(X+130)<4)continue
+ box(steel,X,18.8,Z,.19,3.52,.19)
+ block(X,Z,.19,.19,3.52,false,17.065)}}
+ const name='Parking Structure '+num
+ sign(name,x,5.04,p3?N-.42:S+.42,16,1.23,p3?pi:0,'#314658')
+ if(!p3)place(name,descriptions[name],-162,-123,.21)
+ else{
+ stop(name,'Shared entrance • turn right for student parking',-92,-4.735,-66,pi)
+ stop('P3 • Ramp Junction','Right to P4, left for level 1 and the ramp up',-167,.065-9*4.8/71,-45,pi/2)
+ }
+}
+
 function perimeter(){
  road([-600,-185],[600,-185],20);road([-600,219],[600,169.2],15)
  road([-301,-480],[-177,460],14);road([251,-480],[280,460],15)
@@ -2329,9 +2427,10 @@ function obstruction(from,dir,len){
  for(const b of solids){
  if(Math.abs(b.x-from.x)>b.w+b.d+len||Math.abs(b.z-from.z)>b.d+b.w+len)continue
  origin.copy(from);direction.copy(dir)
+ if(b.grade){origin.y-=b.grade*(from.x-b.x);direction.y-=b.grade*dir.x}
  if(b.angle){origin.x-=b.x;origin.z-=b.z;origin.applyAxisAngle(up,-b.angle);origin.x+=b.x;origin.z+=b.z;direction.applyAxisAngle(up,-b.angle)}
  ray.set(origin,direction)
- if(ray.intersectBox(b.bounds,hit))len=Math.min(len,hit.distanceTo(origin))}
+ if(ray.intersectBox(b.bounds,hit))len=Math.min(len,hit.distanceTo(origin)/direction.length())}
  return len
 }
 const up=new V(0,1,0)
@@ -2339,8 +2438,9 @@ function overlaps(b,x,z,r=.34){
  const u=x-b.x,v=z-b.z,c=b.c??1,s=b.s??0
  return Math.abs(u*c-v*s)<b.w/2+r&&Math.abs(u*s+v*c)<b.d/2+r
 }
+function lift(b,x){return b.grade?(x-b.x)*b.grade:0}
 function openSpot(x,z,r=.65,y=groundAt(x,z,0)){
- return !solids.some(b=>b.y<y+1.9&&b.h>y+(b.walk?.12:.001)&&overlaps(b,x,z,r))
+ return !solids.some(b=>b.y+lift(b,x)<y+1.9&&b.h+lift(b,x)>y+(b.walk?.12:.001)&&overlaps(b,x,z,r))
 }
 places.unshift(places.splice(places.findIndex(a=>a.name==='Main Quad'),1)[0])
 const arrivals={
@@ -2386,12 +2486,13 @@ class PlayerController extends Student{
  if(x< -252+.134*(z+185)||x>251+.031*(z+185)||z< -175||z>255-.0415*x||(z>194-.0415*x&&(x< -23||x>213)))continue
  if(p.z<46&&z>=46&&x>7.5&&x<12.5)continue
  if(groundAt(x,z,p.y)>p.y+.5)continue
- if(!nearby(x,z).some(b=>b.y<p.y+1.84&&b.h>p.y+(b.walk?.5:.015)&&overlaps(b,x,z))){p.x=x;p.z=z}
+ if(!nearby(x,z).some(b=>b.y+lift(b,x)<p.y+1.84&&b.h+lift(b,x)>p.y+(b.walk?.5:.015)&&overlaps(b,x,z))){p.x=x;p.z=z}
  }
  let floor=groundAt(p.x,p.z,p.y),ceil=Infinity
  for(let b of nearby(p.x,p.z))if(overlaps(b,p.x,p.z)){
- if(b.h<=p.y+(b.walk?.5:.02))floor=Math.max(floor,b.h)
- else if(b.y>p.y+1.75)ceil=Math.min(ceil,b.y-1.87)}
+ const offset=lift(b,p.x)
+ if(b.h+offset<=p.y+(b.walk?.5:.02))floor=Math.max(floor,b.h+offset)
+ else if(b.y+offset>p.y+1.75)ceil=Math.min(ceil,b.y+offset-1.87)}
  this.vy-=dt*20;p.y+=dt*this.vy
  if(p.y>ceil){p.y=ceil;this.vy=0}
  this.grounded=p.y<=floor
@@ -2416,7 +2517,7 @@ class PlayerController extends Student{
  if(arm.y<0&&target.y>0){
  const ground=groundAt(target.x,target.z,this.p.y)
  limit=Math.min(limit,(target.y-ground-.18)/-arm.y)}
- if(target.y<-.25&&arm.y>0&&(onLowerDeck(this.p.x,this.p.z)||Math.abs(this.p.z-ramp.bridge)<5))limit=Math.min(limit,(-.25-target.y)/arm.y)
+ if(target.y<-.25&&arm.y>0&&Math.abs(this.p.z-ramp.bridge)<5)limit=Math.min(limit,(-.25-target.y)/arm.y)
  this.distance=Math.max(.12,Math.min(limit,this.distance+(length-this.distance)*ease))
  camera.position.copy(target).addScaledVector(arm,this.distance);camera.lookAt(target);camera.updateMatrixWorld()
  }
@@ -2488,7 +2589,7 @@ class UIManager{
  for(const {points,w,road} of pavementLines){
  c.strokeStyle=road?'#87919a':'#f7f0df';c.lineWidth=w;c.beginPath()
  points.forEach(([x,z])=>c.lineTo(x,z));c.stroke()}
- c.fillStyle='#6f8861';c.fillRect(-77,-90,13,36);c.fillStyle='#7d8790';c.fillRect(-96,-90,19,36);c.fillStyle='#f1e5cb';c.fillRect(-77,-66,12,4);c.fillRect(33,82,10,18);c.fillStyle='#397141';c.beginPath();c.arc(68,122,14,0,tau);c.fill()
+ c.fillStyle='#6f8861';c.fillRect(-77,-90,13,36);c.fillStyle='#7d8790';c.fillRect(-111,-90,34,36);c.fillStyle='#f1e5cb';c.fillRect(-77,-66,12,4);c.fillRect(33,82,10,18);c.fillStyle='#397141';c.beginPath();c.arc(68,122,14,0,tau);c.fill()
  c.beginPath();c.arc(-184.6,-120.25,10.7,0,tau);c.lineWidth=6;c.strokeStyle='#888f98';c.stroke()
  for(let b of footprints){if(b.x>212||b.w<3||b.d<3)continue;c.save();c.translate(b.x,b.z);c.rotate(-b.angle);c.fillStyle='#597997';c.fillRect(-b.w/2,-b.d/2,b.w,b.d);c.restore()}
  c.fillStyle='#84bb7c';c.fillRect(142,-51,18,14);c.fillStyle='#489fca';c.fillRect(-4,-60,20,8);c.fillRect(104,-93,4,16);c.beginPath();c.arc(10,25,6,0,tau);c.fill()
@@ -2511,11 +2612,18 @@ class UIManager{
  if(p.x>-15&&p.x<33&&p.z>=43&&p.z<=133)zone=p.y<-.8?'Library Commons • Computers':p.y>4?'Library • Reading Gallery':'SMC Library'
  if(p.x>66&&p.x<184&&p.z>81&&p.z<152&&p.y>3.7)zone=p.y>8?'MSB • Level 3':'MSB • Level 2'
  if(p.x>96&&p.x<130&&p.z> -131&&p.z< -100)zone='Student Services Center'
- if(p.x>=-237&&p.x<=-125&&p.z>=-168&&p.z<=-132)zone='Parking Structure 4'
- if(p.x>=-193&&p.x<=-63&&p.z>=-53.5&&p.z<=-4.5)zone='Parking Structure 3'
- if(p.x> -96&&p.x< -65&&p.z> -90&&p.z< -54)zone=p.y< -4?'Motorcycle Parking':'Microforest'
- if(onLowerDeck(p.x,p.z)&&p.y< -1)zone='Parking Structure 3'
- if(insideRamp(p.x,p.z))zone=p.y<-.5?(p.z> -78?'Parking Structure 3':'17th Street Ramp'):Math.abs(p.z+100)<5?'Business Walkway':'17th Street Ramp'
+ const garage=onLowerDeck(p.x,p.z)?3:p.x>=-237.5&&p.x<=-124.5&&p.z>=-167.5&&p.z<=-132.5?4:0
+ if(garage){
+ const level=clamp(1+Math.round((p.y-.065)/4.25),1,5)
+ const onRamp=p.x> -176&&(garage===3?p.x< -80&&p.z> -37&&p.z< -20:p.x< -137&&p.z> -150)
+ zone='P'+garage+' • Level '+level
+ if(onRamp&&p.y>-.4)zone='P'+garage+' • Ramp'
+ if(p.y< -1)zone=p.z> -37?'P3 • Faculty':p.x< -105?'P3 • Student Ramp':'Parking Structure 3'
+ }
+ if(p.x>=-111&&p.x< -65&&p.z> -90&&p.z< -53.5)zone=p.x< -88?'Parking Structure 3':p.y< -4?'Motorcycle Parking':'Microforest'
+ if(p.x< -159&&p.x> -179&&p.z> -51&&p.z< -39&&p.y<1)zone='P3 • Ramp Junction'
+
+ if(insideRamp(p.x,p.z))zone=p.y<-.5?'17th Street Ramp':Math.abs(p.z+100)<5?'Business Walkway':'17th Street Ramp'
  if($('zone').textContent!==zone)$('zone').textContent=zone
  for(let a of actors){
  if(performance.now()>a.until)a.text.hidden=true

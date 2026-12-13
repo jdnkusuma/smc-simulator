@@ -6,6 +6,14 @@ Explore a stylized, unofficial reconstruction of Santa Monica College’s main c
 
 Move with WASD or the arrow keys, hold Shift to sprint, press Space to jump, drag to look around and scroll to zoom. Press **F** to toggle first-person view. Open the Campus Directory to travel between landmarks. Chat bubbles appear only in your browser.
 
+## Parking and Business
+
+- Start at **17th Street Ramp** and follow the bend past the motorcycle bays to the shared P3 entrance. Turn right at the student sign to climb the inclined aisle. The lower bays straight ahead are marked for faculty.
+- **P3 • Ramp Junction** starts near the top of the incline. Turn right toward the roundabout and P4, or left for the Level 2 ramp and the flat Level 1 aisle. Each garage has ramps and flat return aisles that you can explore on foot.
+- **Business • Rear Entrance** faces P4. Walk through the lobby to reach the courtyard.
+
+The [campus map](https://www.smc.edu/about/campuses/documents/SMC-Main-Map4-26C.pdf) and [SMC parking rules](https://admin.smc.edu/administration/police/frequently-asked-questions/parking/Parking-Rules-Regulations.php) informed the approach and head-in parking. Ramp dimensions, deck arrangements, signage and the Business lobby are approximate.
+
 ## Campus walks
 
 - Start at **SMC Library** across from Math and Science. Take the steps or the ramp along the building, then pass through the glass vestibule. Inside, the stairs lead to the lower computer commons and upper reading gallery. The door facing the Quad is a one-way exit from the basement.
