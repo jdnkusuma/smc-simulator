@@ -4,6 +4,10 @@ Explore a stylized, unofficial reconstruction of Santa Monica College’s main c
 
 [Play online](https://smc-simulator.vercel.app/) in a browser with WebGL 2. Choose **Play** to start on the Quad or **Travel** to pick a destination.
 
+[Three campus walks](https://smc-simulator.vercel.app/campus-guide.html) · [Project case study](https://jaydenkusuma.com/projects/smc-simulator)
+
+![SMC Simulator on the Santa Monica College Quad](share.jpg)
+
 ## Around Cayton
 
 From **Cayton • Courtyard**, look for the blue-framed **Bodega** entrance on the side facing the Organic Learning Garden. **Health Services** faces it across the walkway. The **Bodega Supply Center** entrance is around the corner to the right as you face Bodega. The cafeteria ends at the Fresh counter. The [SMC food pantry](https://www.smc.edu/student-support/health-wellbeing/basic-needs/) and [Student Health Services](https://www.smc.edu/student-support/health-wellbeing/health-services/) pages describe the Cayton locations. Interior details and distances are approximations.

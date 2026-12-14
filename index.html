@@ -8,6 +8,9 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="author" content="Jayden Kusuma">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:site_name" content="SMC Simulator">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://smc-simulator.vercel.app/">
 <meta property="og:title" content="SMC Simulator | Santa Monica College in 3D">
@@ -17,7 +20,7 @@
 <meta property="og:image:alt" content="SMC Simulator player overlooking the Quad fountain and library">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"SMC Simulator","url":"https://smc-simulator.vercel.app/","image":"https://smc-simulator.vercel.app/share.jpg","description":"An unofficial 3D exploration game set on Santa Monica College’s main campus.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"WebGL 2 and JavaScript","playMode":"SinglePlayer","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"SMC Simulator","url":"https://smc-simulator.vercel.app/","image":"https://smc-simulator.vercel.app/share.jpg","description":"An unofficial 3D exploration game set on Santa Monica College’s main campus.","author":{"@type":"Person","name":"Jayden Kusuma","url":"https://jaydenkusuma.com/"},"isAccessibleForFree":true,"genre":"Exploration","gamePlatform":"Web browser","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"WebGL 2 and JavaScript","playMode":"SinglePlayer","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#102744;color:white;font:500 14px Arial,sans-serif;overflow:hidden;user-select:none}button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;font-weight:bold}button:hover{filter:brightness(1.2)}#world,#labels,#intro,#loading{position:absolute;inset:0;touch-action:none}#labels{pointer-events:none}.tag{position:absolute;transform:translate(-50%,-100%);text-align:center;white-space:nowrap;text-shadow:0 1px 4px black;font-size:12px;font-weight:bold}.tag span{background:#102139aa;border-radius:18px;padding:4px 9px}.tag b{display:block;background:white;color:#162c44;text-shadow:none;padding:9px 13px;border-radius:14px;margin-bottom:9px;max-width:220px;white-space:normal;overflow-wrap:anywhere}
@@ -152,7 +155,7 @@ header{position:sticky;z-index:1;top:0;padding:15px 0 10px;background:#f3f7ff}
 <button disabled id="start"><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8Z"/></svg>Play</button>
 <button disabled id="choose"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zm6-2v15m6-12v15"/></svg>Travel</button>
 </div></div>
-<footer><span>Unofficial campus game</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
+<footer><span>Unofficial game · <a href="/campus-guide.html">Campus guide</a></span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
 </main>
 <div id="hud" hidden><div class="top"><div class="glass zone"><svg><use href="#pin"/></svg><span id="zone"></span></div><div id="touchButtons">
 <button class="glass" id="view" aria-label="First-person view" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg></button>
@@ -4410,5 +4413,15 @@ function frame(){
  requestAnimationFrame(frame)
 }
 $('loading').hidden=true
+// Shareable starting points keep a single canonical game URL.
+function openStartPoint(){
+ const target=new Map([['#quad','Main Quad'],['#cayton','Cayton • Courtyard'],['#ssc','SSC • Elevators']]).get(location.hash)
+ const stop=places.find(place=>place.name===target)
+ if(!stop)return
+ if(!playing)$('start').click()
+ player.travel(stop);ui.next=0
+}
+window.addEventListener('hashchange',openStartPoint)
+openStartPoint()
 frame()
 </script></html>

@@ -23,6 +23,10 @@ for (const source of ['node_modules/@fontsource-variable/outfit/files/outfit-lat
                       'node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2','quad.jpg']) {
   const file = await asset(source.split('/').pop(), await readFile(source))
   html = html.replaceAll(source,file)
+  if(source==='quad.jpg'){
+    const guide = await readFile('campus-guide.html', 'utf8')
+    await writeFile('dist/campus-guide.html',guide.replace('/quad.jpg','/'+file))
+  }
 }
 for (const file of ['robots.txt','sitemap.xml','site.webmanifest','icon.svg','icon-192.png','icon-512.png','share.jpg']) {
   await copyFile(file, 'dist/' + file)
