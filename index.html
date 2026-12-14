@@ -737,7 +737,7 @@ function siteFrame(x,z,a){
  return {at,part,solid,label}
 }
 function artStudios(){
- const a=.225,{at,part,solid,label}=siteFrame(152,-44,a)
+ const a=.225,{at,part,solid,label}=siteFrame(152,-51.5,a)
  const clay=0x9a593d,cream=0xe6dec4
  // Two long studio bars joined on the east, with a roofed west passage.
  for(let side of [-1,1]){
@@ -1756,7 +1756,7 @@ function eastCampus(){
  if(j>0)R.windowRun(0,19,56,H,5)
  else{
  R.windowRun(-15,-19,26,H)
- R.wall(pearl,-.5,-19,3,.2,H)
+ R.wall(pearl,1.57,-19,1.14,.2,H)
  }
  U.windowRun(0,19*j,56,H)
  for(let v of [19.12*j]){
@@ -1765,7 +1765,7 @@ function eastCampus(){
  part(white,0,7.95,v,56.8,.47,.66)}
  for(let side of [-1,1])part(indigo,28.22*j,4.18,side*10.73,.44,1.49,17.04)
  for(let side of [-1,1])part(green,28.22*j,6.98,side*10.73,.44,1.48,17.04)
- for(let i=-25;i<27;i+=5)part(pearl,i,4,19.1*j,.18,8,.33)
+ for(let i=-25;i<27;i+=5)if(j>0||i!==0)part(pearl,i,4,19.1*j,.18,8,.33)
  }
  for(let r of [R,U])for(let x of [-24,-16,-8,0,8,16,24])for(let z of [-15,-9,-3,3,9,15])r.light(x,z,3.94,4.6)
  for(let x of [-21,-14,-7,7,14,21]){
@@ -2081,48 +2081,103 @@ function eastCampus(){
  R.part(0x008c6e,14.03,.22+.24*k,-28.94,1.04,.215,.8)
  for(let i=-2;i<=2;i++)R.part(0x065545,14.03+.18*i,.24+.24*k,-29.35,.105,.073,.02)}
  R.col(14.03,-28.94,1.04,.8,1.02)
- // Health Services faces south, directly across the garden path.
- const [hx,hz]=R.at(19,-38.7),clinic=siteFrame(hx,hz,a),care=room(hx,hz,a)
- care.floor(limestone,0,-3,10.8,6)
- care.windowRun(0,0,10.8,3.14,2.74)
- for(let j of [-1,1]){
- care.wall(white,5.4*j,-3,.19,6,3.18)
- care.wall(white,4.94*j,0,.95,.26,3.18)
- care.part(steel,j*4.89,1.67,1,.13,3.34,.13)
- for(let i=0;i<3;i++)care.seat(j*(2.49+i*.79),-.86,1)
- care.light(j*2.84,-3.62,3.01,2.4)
- const [rx,rz]=care.at(j*2.87,-2.63);box(steel,rx,3.97,rz,5.93,.19,7.93,a,0,-j*.205)
- for(let i=0;i<18;i++)care.part(white,j*(.15+.3*i),3.76-.031*i,-2.95,.31,1.24-.062*i,6.51)
- }
- care.wall(pearl,0,-6,10.88,.19,3.24)
- care.wall(oak,-1.18,-4.36,5.73,.95,1.07)
- care.part(white,-1.18,1.1,-4.36,5.93,.1,1.06)
- for(let i of [-2.65,.2])care.part(ink,i,1.43,-4.44,.76,.52,.12)
- clinic.label('HEALTH SERVICES',0,3.69,.37,6.92,.71,'#ffffff','#154783')
- clinic.label('RECEPTION',-1.21,2.13,-5.85,3.54,.52,'#164678','white')
- for(let j of [-1,1])care.part(0x087d90,3.69,1.9,-5.85,j<0?.38:1.39,j<0?1.39:.38,.1)
- footprints.push({x:hx-3*s,z:hz-3*c,w:10.8,d:6,angle:a})
- // Stock space replaces the former north cafeteria glazing. Its entrance
- // opens east, perpendicular to Bodega. Leave the east-west path unobstructed.
- R.wall(pearl,5.54,-13.43,15.17,.19,H)
+ for(let i=0;i<2;i++)for(let k=0;k<4;k++){
+ R.part(0x079259,14.06,.21+k*.23,-34.24-i*.73,1.17,.208,.68)
+ for(let j=0;j<4;j++)R.part(0x005037,14.65,.22+k*.23,-34.49-i*.73+j*.168,.024,.095,.112)}
+ R.col(14.06,-34.61,1.17,1.41,1.1)
+ // Shared white frontage. The cafe walk runs behind Supply to the Fresh counter.
+ const [hx,hz]=R.at(13,-43.85),clinic=siteFrame(hx,hz,a+pi/2),care=room(hx,hz,a+pi/2)
+ const clinicBlue=0x124a83
+ care.floor(limestone,0,-4.95,10.9,9.9)
+ care.wall(pearl,0,-9.9,10.9,.18,4.2)
+ care.wall(pearl,5.45,-4.95,.2,9.9,4.2)
+ care.wall(pearl,-5.45,-6.95,.2,5.9,4.2)
+ care.wall(pearl,-5.45,-.74,.2,1.48,4.2)
+ care.part(clinicBlue,-5.45,2.88,-2.74,.23,.48,2.56)
+ care.part(pearl,0,4.17,-4.91,11.1,.22,10.24)
+ care.part(aluminum,0,4.31,.16,11.1,.073,.17)
+ care.wall(pearl,0,0,10.9,.21,1.47)
+ care.wall(pearl,0,0,10.9,.21,2.06,2.13)
+ for(const j of [-1,1])care.wall(pearl,j*4.46,0,1.99,.21,.66,1.47)
+ care.wall(charcoalWall,0,0,6.93,.12,.66,1.47)
+ for(const u of [-3.47,-1.16,1.16,3.47])care.part(clinicBlue,u,1.8,.098,.089,.72,.18)
+ for(const y of [1.48,2.14])care.part(clinicBlue,0,y,.113,7,.064,.17)
+ for(const u of [0,2.31])care.part(0xc3c0b6,u,1.98,.083,2.18,.22,.022)
+ clinic.part(lettering('HEALTH  SERVICES',5.84,.73,'Arial','#144b7d'),-.38,3.04,.16,5.84,.73,.045)
+ clinic.label('Health Services',4.38,2.75,.15,1.13,.52,'#b51c37','white')
+ care.wall(0xaa6041,0,.99,10.73,1.79,.24)
+ care.part(0x544237,0,.24,.96,10.38,.07,1.46)
+ for(let i=0;i<24;i++){
+ const [x,z]=care.at(-4.77+i*.414,.95+.28*Math.cos(i*3.4))
+ put(leaf,m.foliage,x,.48,z,.6,.31+.47*Math.sin(i*.71)**2,.54,i,0,0,i%2?0x456036:0x618450)}
+ for(let i=0;i<4;i++)care.seat(-2.3+i*1.12,-.75,1)
+ care.wall(oak,0,-6.16,5.73,.95,1.07)
+ care.part(white,0,1.1,-6.16,5.93,.1,1.06)
+ for(let i of [-1.5,1.5])care.part(ink,i,1.43,-6.24,.76,.52,.12)
+ clinic.label('RECEPTION',0,2.17,-9.78,3.54,.52,'#164678','white')
+ for(let j of [-1,1])care.light(j*2.84,-4.62,3.95,2.4)
+ const [cx,cz]=care.at(0,-4.95)
+ footprints.push({x:cx,z:cz,w:9.9,d:10.9,angle:a})
+ // Covered entry between the storefronts, open through to the Campus Store.
+ const cafe=siteFrame(...R.at(13,-36.75),a+pi/2)
+ R.floor(m.stone,5.55,-36.75,15.1,3.3)
+ R.floor(m.stone,0,-26.95,4,16.3)
+ R.part(pearl,5.55,4.26,-36.75,15.1,.24,3.43)
+ R.part(pearl,13,3.63,-36.75,.24,1.31,3.34)
+ R.wall(pearl,.45,-38.4,4.9,.19,4.25)
+ R.part(aluminum,13.12,4.31,-36.75,.19,.073,3.42)
+ for(let u of [3.3,6.2,9.1])poster(siteFrame(...R.at(u,-35.25),a+pi),0,1.74,0,1.17,1.43,Math.floor(u))
+ for(let v of [-31,-26,-21])poster(siteFrame(...R.at(-1.88,v),a+pi/2),0,1.74,0,1.25,1.46,-v%5)
+ R.part(blueTrim,-1.84,.84,-27,.09,.11,15.95)
+ R.part(blueTrim,1.84,.84,-27,.09,.11,15.95)
+ R.part(pearl,0,4.26,-27.1,4,.24,16)
+ R.wall(pearl,-2,-26.95,.18,16.3,H)
+ R.part(blueTrim,-2,3.31,-36.75,.18,.44,3.3)
+ R.wall(pearl,5.68,-38.4,5.56,.19,4.24)
+ R.wall(pearl,7.04,-13.43,12.16,.19,H)
  R.wall(pearl,-2,-16.23,.19,5.6,H)
+ for(let u of [0,5,10])R.light(u,-36.75,4.01,2.64)
+ for(let v of [-22,-27,-32])R.light(0,v,4.01,2.72)
+ R.part(pearl,14.1,3.09,-36.75,2.54,.19,3.36)
+ R.part(blueTrim,15.34,3.21,-36.75,.14,.29,3.36)
+ for(let j of [-1,1]){
+ R.wall(blueTrim,13,-36.75+j*1.56,.22,.15,3)
+ R.wall(blueTrim,13,-36.75+j*1.23,.13,.09,2.74)
+ R.wall(charcoalWall,13,-36.75+j*1.4,.12,.28,2.7)
+ R.part(blueTrim,11.76,1.36,-36.75+j*1.51,.09,2.72,.13)
+ for(let h of [.1,1.11,2.68])R.part(blueTrim,12.36,h,-36.75+j*1.51,1.24,.095,.13)
+ R.part(aluminum,11.98,1.17,-36.75+j*1.41,.04,.51,.08)
+ R.part(glazing,12.36,1.36,-36.75+j*1.51,1.24,2.64,.055)}
+ R.part(charcoalWall,13,2.86,-36.75,.17,.31,3.15)
+ R.part(blueTrim,13.05,2.67,-36.75,.18,.09,3.15)
+ R.part(0x344457,13,.034,-36.75,2.3,.023,2.41)
+ R.part(m.path,18,.025,-44.12,9.8,.044,11.36)
+ const sideDoor=siteFrame(...R.at(10.26,-38.38),a)
+ sideDoor.label('Health Services',0,2.96,.12,2.46,.4,'#174b7f','white')
+ for(const j of [-1,1])sideDoor.part(clinicBlue,1.21*j,1.42,0,.095,2.84,.22)
+ cafe.label('Corsair Café',0,3.23,2.42,2.93,.46,'#144e80','white')
+ cafe.label('CAFETERIA  ←',0,3.3,-14.88,2.71,.49,'#145682','white')
+ R.part(blueTrim,-.46,2.96,-19,3,.52,.28)
+ for(let u of [-1.92,.96])R.wall(blueTrim,u,-19,.12,.22,2.8)
+ const way=siteFrame(...R.at(-.46,-19),a+pi)
+ way.label('CAFETERIA',0,3,.17,2.7,.43,'#144e80','white')
  const [bx,bz]=R.at(7,-27.1),supply=room(bx,bz,a+pi/2),depot=siteFrame(bx,bz,a+pi/2)
  footprints.push({x:bx,z:bz,w:12,d:16,angle:a})
- supply.floor(m.stone,0,0,16,12)
- supply.wall(white,0,-6,16,.2,4.25)
+ supply.floor(m.stone,0,.5,16,11)
+ supply.wall(white,0,-5,16,.2,4.25)
  supply.part(steel,0,4.29,0,16.74,.28,12.86)
  for(let j of [-1,1]){
- if(j>0)supply.wall(white,8,0,.22,12,4.25)
+ if(j>0)supply.wall(white,8,.5,.22,11,4.25)
  else{
- supply.wall(white,-8,-4,.22,4,4.25)
+ supply.wall(white,-8,-3.5,.22,3,4.25)
  supply.wall(white,-8,4,.22,4,4.25)
  }
 
  supply.part(blueTrim,4.56+2.28*j,1.79,6,.24,3.58,.29)
  supply.light(j*3.5,0,4,4)
+ if(j>0)continue
  for(let k=0;k<3;k++){
- if(j>0&&k>0)continue
- const v=-4.2+3.68*k
+ const v=-3.32+3.56*k
  supply.col(j*5.3,v,2.59,3,2.8)
  for(let h of [.2,1.49,2.78]){
  supply.part(steel,j*5.3,h,v,2.64,.13,3.04)
@@ -2130,6 +2185,15 @@ function eastCampus(){
  supply.part(0xc89b69,j*5.3,h+.54,v+i*.71,2.38,1,1.27)
  supply.part(0xf9dfb3,j*5.3,h+.54,v+i*.71,.22,1.02,1.29)
  supply.part(blueTrim,j*4.06,h/2,v+i*1.46,.11,h,.11)}}}}
+ // Shelves stay flush with the back wall to keep the doorway clear.
+ for(let u of [1.55,4.08,6.61]){
+ supply.col(u,-4.31,2.45,1.14,2.75)
+ for(let j of [-1,1])supply.part(steel,u+1.19*j,1.39,-3.83,.064,2.78,.08)
+ for(let h of [.19,1.01,1.83,2.65]){
+ supply.part(steel,u,h,-4.31,2.5,.092,1.14)
+ for(let j of [-1,1]){
+ supply.part(h===1.01?0x087e5c:0xb58859,u+j*.57,h+.35,-4.31,1.07,.59,.98)
+ supply.part(white,u+j*.57,h+.36,-3.81,.35,.16,.022)}}}
  // The public loading bay sits entirely beyond the corner of the pantry.
  supply.wall(pearl,1.7,6,1.16,.23,4.25)
  supply.wall(pearl,7.42,6,1.16,.23,4.25)
@@ -2147,16 +2211,16 @@ function eastCampus(){
  supply.wall(pacific,4.56+j*1.75,6,1.02,.15,2.73)
  supply.part(charcoalWall,4.56+j*1.75,1.52,6.1,.89,1.86,.05)
  supply.part(aluminum,4.56+j*1.75,1.07,6.16,.91,.06,.06)}
- depot.label('BODEGA SUPPLY CENTER',5.58,3.19,8.57,4.31,.61,'#123869','white')
- for(let i of [-1,1])supply.wall(gold,4.56+i*2.68,6.65,.26,.26,1)
- for(let u of [1,5,9]){
+ depot.label('Bodega Supply Center',5.35,3.21,8.51,4.55,.47,'#145682','white')
+
+ for(let u of [5,9]){
  R.wall(steel,u,-14.54,3.28,1.5,.19)
  for(let k of [-1,0,1])R.wall(0xc89b69,u+k*1.04,-14.54,.98,1.36,1.23,.19)}
  for(const [name,info,u,v,b] of [
  ['Bodega','Garden-facing entrance beside the produce table',19,-34.36,pi-.045],
- ['Health Services','Across the path from Bodega',19,-34,0],
- ['Bodega Supply Center','By the Campus Store, facing across the courtyard',19.1,-32.64,pi/2-.01],
- ['Cayton • Courtyard','Garden path between Bodega and Health Services',28.6,-35.38,2.34]]){
+ ['Health Services','Beside the Corsair Café entrance',21.6,-40.18,1.27],
+ ['Bodega Supply Center','By the Campus Store, facing across the courtyard',19.46,-33.7,pi/2+.18],
+ ['Cayton • Courtyard','Garden path between Bodega and Health Services',27.8,-38.18,1.78]]){
  const [x,z]=R.at(u,v)
  stop(name,info,x,.09,z,a+b)}
  scienceWings()
@@ -2574,7 +2638,7 @@ function libraryPorch(){
  box(0x304454,x,roof+.54,54+i*4.52,6.74,.12,4,0,0,Math.atan(slope))}
 }
 function artWalk(){
- const a=.225,f=siteFrame(152,-44,a),r=room(152,-44,a,.065)
+ const a=.225,f=siteFrame(152,-51.5,a),r=room(152,-51.5,a,.065)
  const red=0xab3726
  // Exhibition cases beneath the ribbed concrete arcade.
  for(let side of [-1,1]){
@@ -2589,7 +2653,7 @@ function artWalk(){
  // The red stair projects out of the south arcade into the courtyard.
  // The lower flight starts underneath the covered walk.
  const x=-9.54,X=-7.08,start=7.8,end=2.89
- const top=room(152,-44,a,4.425),mid=room(152,-44,a,2.245)
+ const top=room(152,-51.5,a,4.425),mid=room(152,-51.5,a,2.245)
  const length=start-end,rise=2.18
  room(...f.at(x,start),a+pi,.065).flight(0,0,2.24,length,rise,13)
  mid.flight(X,end,2.24,length,rise,13)
@@ -2807,7 +2871,7 @@ function scienceWings(){
  portal.part(blueWall,13.47,6.99,1.29,2.36,1.88,.04)
  portal.part(aluminum,13.47,5.94,1.48,2.61,.13,.63)
  portal.part(lettering('S C I E N C E',4.86,.69,'Arial','#a8a9a9'),12.29,2.21,1.23,4.86,.69,.048)
- portal.part(m.grass,16.75,.057,3.5,17.64,.083,4.55)
+
  portal.label('P3',-5.64,1.79,.39,.62,.52,'#1f5788','white')
  // The broad first stair lands on the north bridge, beside the through walk.
  room(155.02,8.99,0,.07).flight(0,0,3.7,11.21,H,28)
@@ -3490,7 +3554,7 @@ function referenceWalks(){
  poster(f,0,1.2,.16,1.28,1.72,2)
  f.part(pearl,0,2.21,0,1.65,.12,.56)}
  // West Art frontage, garden fencing and a curved bench by the memorial stone.
- const art=siteFrame(152,-44,.225)
+ const art=siteFrame(152,-51.5,.225)
  for(let side of [-1,1]){
  for(let j=0;j<4;j++)art.part(0xaa6244,-23.24,1.83,side*(5+j*4.8),.29,3.58,4.77)
  art.part(0x839a7a,-23.38,4.16,side*12.2,1.28,.21,19.46)
@@ -3532,7 +3596,33 @@ function referenceWalks(){
 }
 
 function gardenCourt(){
- for(let [x,z] of [[104,-38],[125,-18],[99,-24],[106,-10],[125,-41]]){
+ // The Art frontage follows the diagonal path. The Science walk stays straight.
+ const grassTop=.102
+ for(let i=0;i<66;i++){
+ const x=117.5+i,edge=-21.83-.229*(x-137)
+ box(m.grass,x,grassTop-.04,(edge-10)/2,1,.08,-10-edge)}
+ box(m.grass,124.7,.062,-6.55,15.4,.08,7)
+ const eastWalk=[[112,-12],[124,-14.1],[145,-14.1],[161,-14.1],[182,-14.1]]
+ const artWalk=[[125,-19.6],[136,-22.21],[157,-27.02],[180,-32.27]]
+ for(const walk of [eastWalk,artWalk,[[126,-39],[128.2,-20.3],[130,-14.1],[130,-3]],[[159,-27.5],[159,-9]],[[177,-31.5],[177,-14]]]){
+ for(let i=1;i<walk.length;i++)path(walk[i-1],walk[i],3.16,m.path,.095)}
+ // Flush lawn edge with low planting only at the tree wells.
+ for(const [x,z] of [[121,-19],[124,-7],[135,-18.9],[151,-22.4],[166,-26.5],[173,-18.37],[181,-24]]){
+ cyl(0x635348,x,.114,z,1.65,.039)
+ tree(x,z);shade(x,z,7.6,6.7)
+ for(let j=0;j<7;j++)agave(x+1.08*Math.sin(j*.9),z+1.08*Math.cos(j*.9),.48)}
+ for(let [x,z] of [[132,-19.1],[154,-16.31],[163,-30.7],[179,-17]])lamp(x,z)
+ for(let [x,z] of [[139,-20.75],[169,-27.4]]){
+ const seat=siteFrame(x,z,.225)
+ seat.solid(oak,0,0,3.36,.59,.105,.49)
+ for(const u of [-1.38,0,1.38])seat.part(oak,u,.32,0,.12,.52,.52)
+ for(let i=0;i<17;i++)seat.part(oak,-1.58+i*.197,.86,-.26,.127,.78,.094)
+ seat.part(oak,0,1.23,-.25,3.4,.095,.13)}
+ for(const [x,z] of [[127,-17.6],[143,-20.57],[170,-16.61]]){
+ put(leaf,0x958c7e,x,.39,z,1.09,.59,.77,.17)
+ block(x,z,1.49,1.09,.81)}
+
+ for(let [x,z] of [[104,-38],[115,-20],[99,-24],[106,-10],[125,-41]]){
  tree(x,z);for(let j=0;j<8;j++)agave(x+rand()*6-3,z+rand()*6-3,.95)}
  for(let [x,z] of [[100,-30],[107,-18],[122,-26]]){
  for(let j=0;j<13;j++)box(0xb49c78,x-1.3+j*.21,.84,z,.17,.85,.09)
@@ -4099,7 +4189,7 @@ class CampusBuilder{
  place('Quad Waterfall','Terraced spillway on the HSS side of the Quad',5,-41,0)
  place('Johan’s Fountain','Round cascade near Library Commons',-4,22,-1.53)
 
- for(let x of [68,76,85])table(x,-10)
+ for(let x of [68,76])table(x,-10)
  referenceWalks()
  for(let z of [19,135,173])for(let x of [41,61])if(openSpot(x,z,2))palm(x,z)
  for(let x of [-52,38,123])for(let z of [-101,-70,-4,130])if(!solids.some(b=>Math.abs(x-b.x)<b.w/2+4&&Math.abs(z-b.z)<b.d/2+4))tree(x,z)
@@ -4547,7 +4637,7 @@ function pollPad(dt){
 class PlayerController extends Student{
  constructor(){super('',0);this.zoom=5.35;this.distance=5;this.travel(places[0])}
  travel(a){
- this.p.set(a.x,a.level??groundAt(a.x,a.z,0),a.z);this.yaw=this.goal=a.yaw;this.pitch=this.tilt=({'Health Services':-.028,'Cayton • Courtyard':-.09,'Bodega Supply Center':-.058,'Bodega':-.05,'MSB • Tutoring':.14,'MSB • Science Labs':.08,'MSB • Level 2':.1,'MSB • Level 3':.1,'Library • Reading Gallery':.16,'Cayton • Cafeteria':.19,'Library Commons • Computers':.19,'Main Quad':.125,'Proud to Be SMC':.084,'Microforest':.26,'Pico Gateway':.24,'Pico Pickup':.17,'SSC Fountain':.24,'Cashier’s Office':.085,'Quad Waterfall':.19,'Johan’s Fountain':.19,'Parking Roundabout':.24,'Clock Tower':-.19,'Cayton Center':-.135,'SSC • Roof Terrace':.38,'SSC • Mezzanine':.15,'Art • Stair':-.21,'Art • Lecture Hall':.09,'Cayton • Terrace':.06,'Media Center & IT':-.19,'Core Performance Center':-.19,'Campus Store':.038,'Life & Physical Science':-.23,'Math and Science':-.11,'Moreton Bay Fig':-.212,'Humanities & Social Sciences':-.21,'HSS • Courtyard':-.21,'P3 • Midway Turn':-.11,'Field Walk':-.10,'SMC Library':-.17,'SMC Planetarium':-.16,'Student Services Center':-.18,'Corsair Gym':-.14,'Business':-.17,'Theatre Arts':-.175,'Drescher Hall':-.19})[a.name]??-.04;this.root.rotation.y=a.yaw;this.vy=0;this.distance=this.zoom;resetInput()
+ this.p.set(a.x,a.level??groundAt(a.x,a.z,0),a.z);this.yaw=this.goal=a.yaw;this.pitch=this.tilt=({'Health Services':-.028,'Cayton • Courtyard':-.034,'Bodega Supply Center':-.058,'Bodega':-.05,'MSB • Tutoring':.14,'MSB • Science Labs':.08,'MSB • Level 2':.1,'MSB • Level 3':.1,'Library • Reading Gallery':.16,'Cayton • Cafeteria':.19,'Library Commons • Computers':.19,'Main Quad':.125,'Proud to Be SMC':.084,'Microforest':.26,'Pico Gateway':.24,'Pico Pickup':.17,'SSC Fountain':.24,'Cashier’s Office':.085,'Quad Waterfall':.19,'Johan’s Fountain':.19,'Parking Roundabout':.24,'Clock Tower':-.19,'Cayton Center':-.135,'SSC • Roof Terrace':.38,'SSC • Mezzanine':.15,'Art • Stair':-.21,'Art • Lecture Hall':.09,'Cayton • Terrace':.06,'Media Center & IT':-.19,'Core Performance Center':-.19,'Campus Store':.038,'Life & Physical Science':-.23,'Math and Science':-.11,'Moreton Bay Fig':-.212,'Humanities & Social Sciences':-.21,'HSS • Courtyard':-.21,'P3 • Midway Turn':-.11,'Field Walk':-.10,'SMC Library':-.17,'SMC Planetarium':-.16,'Student Services Center':-.18,'Corsair Gym':-.14,'Business':-.17,'Theatre Arts':-.175,'Drescher Hall':-.19})[a.name]??-.04;this.root.rotation.y=a.yaw;this.vy=0;this.distance=this.zoom;resetInput()
  }
  move(dx,dz,dt){
  const p=this.p
@@ -4706,8 +4796,9 @@ class UIManager{
  const south=(p.x-87)*Math.sin(.24)+(p.z-39)*Math.cos(.24)
  if(p.y<3.9){
  if(east>13.12&&east<27.9&&south> -28.2&&south< -3)zone='Bodega'
- if(east>13.6&&east<24.4&&south> -44.7&&south< -38.7)zone='Health Services'
- if(east> -2&&east<13.12&&south< -13.43&&south> -35.1)zone='Bodega Supply Center'
+ if((east> -2&&east<2&&south< -13&&south> -35.1)||(east> -2&&east<13&&south< -35.1&&south> -38.4))zone='Cayton • Cafeteria'
+ if(east>3.1&&east<13&&south> -49.3&&south< -38.4)zone='Health Services'
+ if(east>2&&east<13.12&&south< -13.43&&south> -35.1)zone='Bodega Supply Center'
  }
  if($('zone').textContent!==zone)$('zone').textContent=zone
  for(let a of actors){
