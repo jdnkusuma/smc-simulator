@@ -1968,21 +1968,28 @@ function eastCampus(){
  front.wall(glazing,17.98,-3,7.4,.09,2.9)
  front.wall(blueTrim,17.98,-3,7.42,.17,.38)
  for(let i=0;i<=4;i++)front.part(blueTrim,14.28+i*1.85,1.45,-3,.087,2.9,.19)
- front.wall(pearl,26.5,-3,4.66,.19,2.9)
+ // Blue returns, transom glazing and the two open leaves of the pantry doors.
+ front.wall(blueTrim,26.5,-3,4.66,.19,2.9)
  front.part(blueTrim,19.37,2.84,-3,10.18,.13,.21)
- front.wall(blueTrim,22.93,-3,2.52,.14,.61,2.28)
- fascia.label('Bodega',22.92,2.65,-2.91,2.38,.5,'#155267','white')
- front.wall(glazing,24.09,-2.39,.09,1.17,2.21)
- for(let z of [-2.96,-1.82])front.part(aluminum,24.09,1.13,z,.12,2.25,.09)
- for(let h of [.11,1.09,2.23])front.part(aluminum,24.09,h,-2.4,.14,.088,1.23)
- for(let k=0;k<16;k++){
- const u=14.54+k*.46
- for(let h of [.69,2.61]){
- const color=[0xe4a22d,0x2462a3,0xce5054,0x508041][k%4]
- front.part(color,u,h,-2.922,.444,.41,.025)
- const [x,z]=front.at(u,-2.89)
- put(leaf,[0x94c446,0xffcd43,0xeed9a3,0xd94432][k%4],x,h+.09,z,.139,.141,.033)
- front.part(0x335827,u+.042,h+.144,-2.88,.09,.086,.022)}}
+ front.wall(charcoalWall,22.93,-3,2.52,.14,.61,2.28)
+ for(const u of [21.72,24.14]){
+ front.wall(blueTrim,u,-2.99,.12,.18,2.86)
+ front.wall(glazing,u,-3.56,.08,1.12,2.24)
+ for(const v of [-4.1,-3.02])front.part(blueTrim,u,1.12,v,.12,2.26,.11)
+ for(const h of [.12,1.02,2.18])front.part(blueTrim,u,h,-3.55,.12,.13,1.14)}
+ front.part(blueTrim,22.93,2.29,-2.96,2.54,.12,.18)
+ // Window graphics sit below a continuous row of dark transoms.
+ for(let k=0;k<4;k++){
+ const u=15.2+k*1.85
+ front.part(charcoalWall,u,2.56,-2.91,1.72,.51,.07)
+ front.part(blueTrim,u,2.28,-2.84,1.85,.075,.095)
+ front.part(k%2?0x178ec6:0x155d92,u,1.27,-2.91,1.74,1.93,.045)
+ for(let i=0;i<7;i++)front.part(i%2?0x458fc1:0x79bcd3,u-.72+i*.24,.52+.14*(i%3),-2.87,.21,.34+.21*(i%3),.04)
+ }
+ fascia.part(lettering('SMC',2.25,1,'Arial'),16.17,1.69,-2.78,2.25,1,.025)
+ fascia.part(lettering('FOOD PANTRY',2.98,.43,'Arial'),19.57,1.83,-2.78,2.98,.43,.025)
+ front.part(0x153849,26.18,1.51,-2.86,2.64,1.27,.08)
+ for(let k=0;k<3;k++)poster(fascia,25.41+.76*k,1.54,-2.76,.61,.89,k)
  front.wall(steel,19.5,-2.24,3.8,.79,.06,.73)
  for(let u of [17.83,21.17])for(let v of [-2.53,-1.95])front.part(steel,u,.37,v,.06,.74,.06)
  for(let i=0;i<7;i++){
@@ -2039,9 +2046,28 @@ function eastCampus(){
  put(leaf,[0x659d42,0xff8a26,0xb32e33,0x87b845][i],x,1.21+.066*Math.sin(k),z,.15,.17,.16,k)}}
  // Clothing rail and covered distribution apron, leaving the door clear.
  const pacific=0x087abc
- front.part(pacific,20.94,3.52,-2.75,14.67,.95,.42)
- front.part(pacific,23.91,3.1,-2.38,9.65,.18,1.44)
- front.part(pacific,23.91,3.02,-1.68,9.65,.23,.13)
+ front.part(pacific,21.26,3.64,-2.71,15.2,1.03,.36)
+ front.part(0x15476d,21.26,3.05,-2.1,15.22,.15,2.01)
+ front.part(pacific,21.26,3.57,-1.12,15.24,1.07,.22)
+ front.part(0x4196c4,21.26,4.13,-1.11,15.28,.065,.27)
+ for(const h of [3.12,4.04])front.part(0x227eb6,21.26,h,-.99,15.22,.033,.044)
+ for(const u of [14,18.83,28.6])front.wall(pacific,u,-1.19,.35,.36,3.1)
+ fascia.part(lettering('Bodega',3.57,.81,'Arial'),22.93,3.56,-.982,3.57,.81,.04)
+ // A tree island between the display rack and the crosswalk.
+ const [px,pz]=R.at(22.18,-33.28)
+ cyl(limestone,px,.092,pz,1.64,.16)
+ cyl(0x514637,px,.18,pz,1.51,.033)
+ tree(px,pz);shade(px,pz,6,5)
+ for(let i=0;i<11;i++)agave(px+1.12*Math.cos(i*.57),pz+1.12*Math.sin(i*.57),.61)
+ R.col(22.18,-33.28,2.54,2.54,.42)
+ R.wall(limestone,29.99,-23.45,3.69,8.79,.38)
+ R.part(0x504437,29.99,.4,-23.45,3.39,.055,8.46)
+ for(let i=0;i<26;i++){
+ const [x,z]=R.at(29.93+1.02*Math.sin(i*4.2),-27.14+i*.296)
+ put(leaf,m.foliage,x,.69,z,.86,.49+.44*Math.sin(i*.66)**2,.86,i,0,0,i%2?0x365a37:0x54793c)}
+ for(let i=0;i<2;i++)for(let j of [-1,1]){
+ const [X,Z]=front.at(17.58+j*1.37,-1.04+i*.43)
+ cyl(graphite,X,.095,Z,.091,.16)}
  front.wall(steel,17.58,-.82,3.1,.56,.07,.14)
  for(let u of [16.1,19.06])front.part(aluminum,u,.88,-.82,.057,1.64,.057)
  front.part(steel,17.58,1.7,-.82,3.06,.049,.049)
@@ -2108,21 +2134,29 @@ function eastCampus(){
  supply.wall(pearl,1.7,6,1.16,.23,4.25)
  supply.wall(pearl,7.42,6,1.16,.23,4.25)
  supply.wall(pacific,4.56,6,4.56,.19,1.5,2.74)
- supply.part(pacific,4.56,3.13,7.17,7,.21,2.71)
+ supply.part(pearl,4.56,3.08,7.13,7.1,.19,2.59)
+ supply.part(blueTrim,4.56,3.22,8.4,7.1,.29,.14)
+ supply.part(blueTrim,4.56,3.19,6.16,4.76,.89,.14)
+ supply.part(charcoalWall,7.32,1.93,6.16,.82,.54,.058)
+ for(const u of [3.34,5.78]){
+ supply.wall(blueTrim,u,6,.095,.26,2.81)
+ for(const h of [.17,1.08,2.71])supply.part(blueTrim,u, h,5.52,.12,.095,1.06)
+ supply.part(blueTrim,u,1.36,5.02,.12,2.68,.1)}
+ supply.part(0xbe4034,2.04,1.46,6.19,.44,.48,.22)
  for(let j of [-1,1]){
  supply.wall(pacific,4.56+j*1.75,6,1.02,.15,2.73)
  supply.part(charcoalWall,4.56+j*1.75,1.52,6.1,.89,1.86,.05)
  supply.part(aluminum,4.56+j*1.75,1.07,6.16,.91,.06,.06)}
- depot.label('BODEGA SUPPLY CENTER',5.06,3.24,8.57,4.83,.67,'#123869','white')
+ depot.label('BODEGA SUPPLY CENTER',5.58,3.19,8.57,4.31,.61,'#123869','white')
  for(let i of [-1,1])supply.wall(gold,4.56+i*2.68,6.65,.26,.26,1)
  for(let u of [1,5,9]){
  R.wall(steel,u,-14.54,3.28,1.5,.19)
  for(let k of [-1,0,1])R.wall(0xc89b69,u+k*1.04,-14.54,.98,1.36,1.23,.19)}
  for(const [name,info,u,v,b] of [
- ['Bodega','Garden-facing entrance beside the produce table',19,-32.95,pi-.045],
+ ['Bodega','Garden-facing entrance beside the produce table',19,-34.36,pi-.045],
  ['Health Services','Across the path from Bodega',19,-34,0],
- ['Bodega Supply Center','By the Campus Store, facing across the courtyard',19.1,-31.66,pi/2],
- ['Cayton • Courtyard','Garden path between Bodega and Health Services',25,-33.4,2.29]]){
+ ['Bodega Supply Center','By the Campus Store, facing across the courtyard',19.1,-32.64,pi/2-.01],
+ ['Cayton • Courtyard','Garden path between Bodega and Health Services',28.6,-35.38,2.34]]){
  const [x,z]=R.at(u,v)
  stop(name,info,x,.09,z,a+b)}
  scienceWings()
@@ -2700,10 +2734,10 @@ function scienceWings(){
  for(let j of [-1,1]){
  const z=v+2.75*j
  for(let i of [-1,1]){
- const len=v>0&&j===i?3.66:7.38
+ const len=v<0&&j<0&&i<0?1.98:v>0&&j===i?3.66:7.38
  upper.wall(glazing,i*len/2,z,len,.1,1.16)
  upper.part(steel,i*len/2,1.16,z,len,.084,.12)}
- for(let x=-7;x<=7;x+=1.4)if(!(v>0&&j*x>3.6))upper.part(steel,x,.57,z,.058,1.14,.09)}
+ for(let x=-7;x<=7;x+=1.4)if(!(v>0&&j*x>3.6||v<0&&j<0&&x< -1.98))upper.part(steel,x,.57,z,.058,1.14,.09)}
  }
  room(154,24.9,0,.07).flight(0,0,2.66,11.32,H,28)
  // A second flight climbs from the south bridge to the upper east labs.
@@ -2719,34 +2753,86 @@ function scienceWings(){
  const X=x===155?157:162
  box(steel,X,6.07,z,.28,12.14,.28);block(X,z,.28,.28,12)
  box(aluminum,x,12.25,z,8.36,.19,.21,0,0,x<159?-.21:.21)}}
- for(let x of [154.4,163.5])for(let z of [0,14,52,66]){
+ for(let x of [154.4,163.5])for(let z of [14,52,66]){
+ if(z===14&&x<159)continue
  if(z===52&&x>159)continue
  box(m.grass,x,.053,z,4.69,.09,11)
  if(z!==14||x>159){
  const Z=z===0?(x<159?4:2):z
  tree(x,Z);shade(x,Z,6,7)}
  for(let h of [-1,1])box(limestone,x+2.36*h,.082,z,.12,.149,11)}
- // Glazed upper connector over the open north science entrance.
+ // North Science court. The two offset reflective bays span a shaded walk.
  const portal=siteFrame(159,-9.6,pi)
- portal.part(lettering('SCIENCE',6.22,.85,'Arial','#859096'),12.02,2.12,.9,6.22,.85,.04)
- for(let side of [-1,1]){
- portal.solid(0x636a70,side*6.88,-.62,1.14,1.44,4.61)
- portal.part(steel,side*6.88,7.1,-.06,.63,5.48,.67)
- for(let v of [-3,-7.8,-12]){
- portal.part(steel,side*6.9,2.27,v,.56,4.55,.57)
- portal.part(m.bulb,side*4.73,4.29,v,3.14,.05,.18)}}
- for(let i=0;i<5;i++)portal.part(graphite,0,4.49,-2.3*i,14.98,.35,.45)
- portal.part(pearl,0,4.72,-5,15,.33,10)
- curtain(portal,0,7.19,.23,12.92,4.76,4,2,blueWall,graphite)
- portal.part(white,0,9.76,-4.3,16.72,.37,11.7)
- portal.solid(pearl,14.7,.44,14.45,.82,9.6)
- for(let z of [2,9,16,23,30,44,51,58,65]){
- cyl(0xbdb5a5,165.62,2.4,z,.44,4.8)
- block(165.62,z,.83,.83,4.8)
- for(let i=0;i<12;i++)box(i%2?0x87857c:0xa09c92,165.86,5.28+i*.75,z,.19,.7,4.36)
- for(let i of [-1,1])box(graphite,165.62,9.54,z+i*2.23,.15,9.39,.11)}
+ const mirror=standard(white,{metalness:.21,roughness:.17,map:paint(512,768,(c,w,h)=>{
+ const sky=c.createLinearGradient(0,0,0,h)
+ sky.addColorStop(0,'#5995c3');sky.addColorStop(.57,'#a1c7de');sky.addColorStop(1,'#d3d6ce')
+ c.fillStyle=sky;c.fillRect(0,0,w,h)
+ // Reflected parapets and floors across the court.
+ c.transform(1,.36,0,1,0,286)
+ for(let i=0;i<4;i++){
+ c.fillStyle='#bac5ca';c.fillRect(0,i*132,320,132)
+ c.fillStyle='#657e8c';c.fillRect(0,i*132+19,320,89)
+ c.fillStyle='#aec4cc'
+ for(let x=0;x<320;x+=51)c.fillRect(x,i*132+19,5,89)
+ c.fillStyle='#e2e3dc';c.fillRect(0,i*132,330,11)}
+ })})
+ for(const side of [-1,1]){
+ portal.solid(0x696b6d,side*5.64,-.48,1.12,1.52,4.48)
+ portal.part(0xb3aca2,side*5.64,2.23,.31,1.06,4.46,.06)
+ for(const y of [.84,2.87])portal.part(steel,side*5.64,y,.35,1.08,.025,.02)
+ for(const v of [-5.8,-11.9]){
+ portal.solid(0x999894,side*6.67,v,.8,.91,4.52)
+ portal.part(m.bulb,side*3.62,4.04,v,3.23,.06,.14)}
+ const u=side*3.53,v=side>0?.43:1.12
+ portal.part(graphite,u,9.35,v-.42,6.97,9.64,.65)
+ portal.part(mirror,u,9.28,v,6.51,9.26,.18)
+ for(let i=0;i<4;i++){
+ portal.part(steel,u,4.64+i*2.32,v+.13,6.63,.067,.16)}
+ for(const j of [-1,1])portal.part(aluminum,u+j*3.31,9.27,v,.094,9.32,.24)}
+ // Light returns tie the projecting glass bays into both wings.
+ for(const side of [-1,1]){
+ portal.part(steel,side*7.08,9.26,-5,.55,9.42,10.89)
+ portal.part(pearl,side*7.21,2.07,-4.6,.58,4.12,8.96)
+ for(let h of [4.6,9.23,13.87])portal.part(aluminum,side*7.2,h,-3.8,.69,.18,9.03)}
+ portal.part(charcoalWall,0,9.32,-.12,.79,9.48,.23)
+ portal.part(pearl,0,14.29,-5.2,15.16,.39,14.47)
+ portal.part(steel,0,4.45,-6.04,15,.58,14.38)
+ for(let i=0;i<58;i++)portal.part(0xb5b4ac,0,4.14,1-i*.245,14.79,.083,.225)
+ for(let i=0;i<5;i++)portal.part(graphite,0,4.08,.64-i*3.31,14.97,.17,.31)
+ // Recessed single window and panel joints on the sign wall.
+ portal.solid(pearl,16.95,.59,18.96,1.04,9.83)
+ for(let i=0;i<4;i++)for(let j=0;j<3;j++)
+ portal.part(0xebe9e4,9.85+i*4.73,1.66+j*3.27,1.13,4.71,3.245,.11)
+ portal.part(steel,13.47,6.97,1.21,2.56,2.09,.12)
+ portal.part(blueWall,13.47,6.99,1.29,2.36,1.88,.04)
+ portal.part(aluminum,13.47,5.94,1.48,2.61,.13,.63)
+ portal.part(lettering('S C I E N C E',4.86,.69,'Arial','#a8a9a9'),12.29,2.21,1.23,4.86,.69,.048)
+ portal.part(m.grass,16.75,.057,3.5,17.64,.083,4.55)
+ portal.label('P3',-5.64,1.79,.39,.62,.52,'#1f5788','white')
+ // The broad first stair lands on the north bridge, beside the through walk.
+ room(155.02,8.99,0,.07).flight(0,0,3.7,11.21,H,28)
+ // Continuous undercroft paving and narrow metal benches beside planting.
+ box(m.path,159,.064,4.26,14.9,.046,8.5)
+ for(let z of [13,21,28,35,48,55,62]){
+ box(0x514437,163.79,.11,z,1.25,.12,4.49)
+ for(let i=0;i<7;i++){
+ const Z=z-1.8+i*.6
+ put(leaf,m.foliage,163.79+.24*Math.cos(i*4),.31,Z,.46,.32,.53,i,0,0,i%2?0x536538:0x365936)}}
 
- place('Life & Physical Science','Lecture halls, laboratories and central passage',159,-19,pi-.34)
+ for(let z of [9.3,16.3,23.3,30.3,58.3,65.3]){
+ cyl(0xbdb5a5,164.94,2.4,z,.55,4.8)
+ block(164.94,z,1.07,1.07,4.8)
+ box(steel,165.34,4.79,z,2.47,.38,7)
+ for(let i=0;i<13;i++)box(i%2?0x79766e:0x908c82,164.42,5.24+i*.71,z,.17,.676,3.15)
+ for(let y of [5.05,9.62]){
+ box(aluminum,164.24,y,z,.36,.126,7)
+ for(let i=0;i<4;i++)box(steel,164.24,y+.2+i*.21,z,.054,.047,6.96)}
+ for(const d of [-1,1])box(graphite,164.31,9.54,z+d*1.64,.15,9.39,.11)
+ if(z<20||z>50){
+ box(limestone,162.16,.21,z,1.53,.31,3.35)
+ for(let i=0;i<9;i++)box(aluminum,161.52+i*.157,.42,z,.128,.092,3.42)
+ block(162.16,z,1.53,3.35,.48)}}
+ place('Life & Physical Science','Lecture halls, laboratories and central passage',159,-19,pi-.39)
  stop('Science • Bridge','Elevated walk between laboratories and lecture rooms',159,4.87,40,0)
 }
 function stageFront(){
@@ -3355,6 +3441,7 @@ function referenceWalks(){
  box(limestone,x,.29,z,w,.49,d);box(0x66513f,x,.54,z,w-.3,.042,d-.3)
  block(x,z,w,d,.54)
  for(let k=0;k<10;k++)put(leaf,m.foliage,x+(w-1)*.43*Math.sin(k*6.9),.76,z+(d-1)*.45*Math.cos(k*2.1),.6,.46,.62,k,0,0,k%2?0x718146:0x435f33)}
+ litterBin(152.22,-4.2,0x1f5449);litterBin(152.22,-3.12,0x322f2c)
  // Expanded metal roof grid, recessed sunscreens and climbing vines, IMG_4978–79.
  const lib=siteFrame(33,91,pi/2)
  for(let i=0;i<59;i++)lib.part(aluminum,-16.23+i*.56,11.77,3.86,.078,.115,7.61)
@@ -3502,7 +3589,7 @@ function planting(){
 
  for(let x of [92,105,116,142]){tree(x,174);bench(x,172)}
  for(let [x,z] of [[95,76],[101,82],[133,99],[123,103],[146,105],[157,103]])tree(x,z)
- for(let x of [136,149,166]){table(x,-13.8)}
+
  for(let x of [-124,-136,-158,-176]){lamp(x,-72);bench(x,-70)}
  for(let x of [23,27,30]){agave(x,41,1.4);shade(x,41,2,2)}
  for(let i=0;i<750;i++){
@@ -4460,7 +4547,7 @@ function pollPad(dt){
 class PlayerController extends Student{
  constructor(){super('',0);this.zoom=5.35;this.distance=5;this.travel(places[0])}
  travel(a){
- this.p.set(a.x,a.level??groundAt(a.x,a.z,0),a.z);this.yaw=this.goal=a.yaw;this.pitch=this.tilt=({'Health Services':-.028,'Cayton • Courtyard':.076,'Bodega Supply Center':-.058,'Bodega':.02,'MSB • Tutoring':.14,'MSB • Science Labs':.08,'MSB • Level 2':.1,'MSB • Level 3':.1,'Library • Reading Gallery':.16,'Cayton • Cafeteria':.19,'Library Commons • Computers':.19,'Main Quad':.125,'Proud to Be SMC':.084,'Microforest':.26,'Pico Gateway':.24,'Pico Pickup':.17,'SSC Fountain':.24,'Cashier’s Office':.085,'Quad Waterfall':.19,'Johan’s Fountain':.19,'Parking Roundabout':.24,'Clock Tower':-.19,'Cayton Center':-.135,'SSC • Roof Terrace':.38,'SSC • Mezzanine':.15,'Art • Stair':-.21,'Art • Lecture Hall':.09,'Cayton • Terrace':.06,'Media Center & IT':-.19,'Core Performance Center':-.19,'Campus Store':.038,'Life & Physical Science':-.06,'Math and Science':-.11,'Moreton Bay Fig':-.212,'Humanities & Social Sciences':-.21,'HSS • Courtyard':-.21,'P3 • Midway Turn':-.11,'Field Walk':-.10,'SMC Library':-.17,'SMC Planetarium':-.16,'Student Services Center':-.18,'Corsair Gym':-.14,'Business':-.17,'Theatre Arts':-.175,'Drescher Hall':-.19})[a.name]??-.04;this.root.rotation.y=a.yaw;this.vy=0;this.distance=this.zoom;resetInput()
+ this.p.set(a.x,a.level??groundAt(a.x,a.z,0),a.z);this.yaw=this.goal=a.yaw;this.pitch=this.tilt=({'Health Services':-.028,'Cayton • Courtyard':-.09,'Bodega Supply Center':-.058,'Bodega':-.05,'MSB • Tutoring':.14,'MSB • Science Labs':.08,'MSB • Level 2':.1,'MSB • Level 3':.1,'Library • Reading Gallery':.16,'Cayton • Cafeteria':.19,'Library Commons • Computers':.19,'Main Quad':.125,'Proud to Be SMC':.084,'Microforest':.26,'Pico Gateway':.24,'Pico Pickup':.17,'SSC Fountain':.24,'Cashier’s Office':.085,'Quad Waterfall':.19,'Johan’s Fountain':.19,'Parking Roundabout':.24,'Clock Tower':-.19,'Cayton Center':-.135,'SSC • Roof Terrace':.38,'SSC • Mezzanine':.15,'Art • Stair':-.21,'Art • Lecture Hall':.09,'Cayton • Terrace':.06,'Media Center & IT':-.19,'Core Performance Center':-.19,'Campus Store':.038,'Life & Physical Science':-.23,'Math and Science':-.11,'Moreton Bay Fig':-.212,'Humanities & Social Sciences':-.21,'HSS • Courtyard':-.21,'P3 • Midway Turn':-.11,'Field Walk':-.10,'SMC Library':-.17,'SMC Planetarium':-.16,'Student Services Center':-.18,'Corsair Gym':-.14,'Business':-.17,'Theatre Arts':-.175,'Drescher Hall':-.19})[a.name]??-.04;this.root.rotation.y=a.yaw;this.vy=0;this.distance=this.zoom;resetInput()
  }
  move(dx,dz,dt){
  const p=this.p
