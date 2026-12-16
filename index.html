@@ -518,17 +518,34 @@ function libraryInside(){
  part([blue,oak,0x417f87][k],x,1.68,z+(z<91?.22:-.22),1.33,1.84,.036)
  for(let i=0;i<5;i++)part(white,x,2.28-.16*i,z+(z<91?.25:-.25),1-i*.094,.05,.04)}}
  part(ink,29.86,.021,91,6.33,.04,8.4)
- for(let z of [85,91,97])L.light(29.8,z,3.72,4.7)
- for(let z of [87.7,94.3])wall(aluminum,25.5,z,1.22,.19,1.35)
+ // Main entry, facing west. Wood soffit, vestibule clock and paired gates.
+ const libraryCarpet=standard(white,{map:paint(256,256,c=>{
+ c.fillStyle='#898580';c.fillRect(0,0,256,256)
+ for(let i=0;i<8200;i++){
+ c.fillStyle=i%2?'#332f2d30':'#e4ded731'
+ c.fillRect((i*43.73)%256,128+127*Math.sin(i*12.21),1,3)}
+ })})
+ libraryCarpet.map.repeat.set(11,15)
+ const maple=0xd3ac78,cement=0x99948d,denim=0x284966,steelBlue=0x38526a
+ for(let i=0;i<22;i++)part(maple,26.78+i*.286,4.03,91,.276,.12,17.56)
+ for(let z of [85,91,97])L.light(29.8,z,3.92,4.9)
+ for(let z of [88.9,93.1]){
+ sign('ENTRANCE',26.74,base+1.27,z,1.84,.27,pi/2,'#e9e7e1','#243a4f')
+ part(glazing,26.65,1.37,z,.085,2.72,1.98)
+ wall(aluminum,25.3,z,1.38,.12,1.44)
+ for(let h of [.22,1.3])part(pearl,25.3,h,z,1.51,.13,.158)}
+ for(let z of [89.78,92.22])part(aluminum,26.69,1.35,z,.12,2.72,.081)
+ part(ink,30,2.92,99.68,.86,.86,.09)
+ part(pearl,30,2.92,99.61,.76,.76,.05)
+ part(ink,30,3.04,99.57,.035,.26,.02)
+ part(ink,30.12,2.93,99.57,.25,.04,.02)
+ for(let x of [30,31.36]){
+ wall(oak,x,99.32,1.25,.86,1.13)
+ for(let h of [.3,.64,.98])part(0x664023,x,h,98.88,1.08,.22,.03)}
+ sign('WELCOME',24.9,base+1.8,87.95,1.25,.35,pi/2)
+ for(let k=0;k<4;k++)part(k%2?white:blue,24.88,.24+.42*k,87.95,.09,.4,1.22)
  libraryPorch()
  for(let z of [83.6,98.4])sign(z<91?'HOURS':'BOOK RETURN',33.23,2.28,z,2.34,.53,pi/2)
- for(let z of [83,99]){
- wall(oak,20.9,z,2.12,7.4,1.03)
- part(pearl,20.9,1.08,z,2.28,.11,7.6)
- for(let k of [-2,0,2])part(ink,21,1.41,z+k,.18,.58,.84)
- sign(z===83?'CIRCULATION':'REFERENCE',21.5,3.66,z,5.9,.69,pi/2,'#244e68')
- for(let j of [-2,2])part(steel,21.5,3.67,z+j,.034,1.34,.034)}
- for(let z of [78.2,104])L.table(27,z,1,3.34)
  // IMG_4978: longitudinal descent beside the vine wall, level walk on the Quad side.
  const {start,end,left,north,south,door}=libraryRamp
  const mid=(start+end)/2,run=start-end,drop=.065-(base-H)
@@ -586,66 +603,248 @@ function libraryInside(){
  sign('EMERGENCY EXIT ONLY',0,base-H+3.33,door-.12,3.85,.52,pi,'#973a30')
  for(let x of [5,15,20,23]){cyl(pearl,x,1.94,45.17,.165,3.88);block(x,45.17,.33,.33,4)}
  // Lower commons, entry floor and a glass-railed upper reading gallery.
- B.floor(carpet,9,94,48,78)
+ B.floor(libraryCarpet,9,94,48,78)
  for(let x of [-14.95,32.95])B.wall(plaster,x,94,.22,78,H)
  B.wall(plaster,9,133,48,.22,H)
  B.wall(plaster,-8.5,55,13,.22,H);B.wall(plaster,17.5,55,31,.22,H)
  sign('EXIT',0,-.77,55.18,2,.57,0,'#8e2723')
+ // The upstairs reading walk wraps an open two-storey room. Keep both
+ // stair openings cut all the way through the slab and the ceiling grid.
+ function slab(r,x1,x2,z1,z2){
+ r.floor(libraryCarpet,(x1+x2)/2,(z1+z2)/2,x2-x1,z2-z1)}
+ function glassRail(r,x,z,w,d){
+ r.wall(glazing,x,z,w,d,1.12)
+ r.part(aluminum,x,1.13,z,w+.04,.073,d+.04)
+ r.part(cement,x,.115,z,w+.045,.23,d+.045)
+ const n=Math.ceil(Math.max(w,d)/1.64)
+ for(let i=0;i<=n;i++)r.part(steel,x+(i/n-.5)*w,.57,z+(i/n-.5)*d,.049,1.1,.049)}
+ slab(L,-15,33,55,63);slab(L,-15,-2,63,75);slab(L,2,33,63,75);slab(L,-15,33,75,133)
+ for(let x of [-2,2])glassRail(L,x,69,.09,12)
+ glassRail(L,0,63,4,.09)
+ B.flight(0,63,3.8,12,H)
+ slab(U,-15,33,55,65);slab(U,-15,-4,65,87);slab(U,18,33,65,75)
+ slab(U,22,33,75,87);slab(U,-15,33,87,102)
+ slab(U,-15,-10,102,114);slab(U,-6,33,102,114);slab(U,-15,33,114,133)
+ for(const [x,z,w,d] of [[-4,76,.1,22],[7,65,22,.1],[18,70,.1,10],[22,81,.1,12],[7,87,22,.1],[-10,108,.1,12],[-6,108,.1,12],[-8,102,4,.1]])glassRail(U,x,z,w,d)
+ function staircase(x,z,dir){
+ const stair=room(x,z,dir<0?pi:0,base)
+ stair.flight(0,0,3.8,12,H,28)
+ for(let i=0;i<28;i++)stair.part(ink,0,(i+.54)*H/28,i*12/28-.012,3.68,.147,.032)
+ for(let side of [-1,1]){
+ const u=side*1.86
+ stair.part(glazing,u,2.92,6,.068,1.02,12.81,0,-Math.atan2(H,12))
+ stair.part(aluminum,u,3.41,6,.085,.083,12.89,0,-Math.atan2(H,12))}}
+ staircase(20,87,-1);staircase(-8,102,1)
+ // Grey exposed bays and suspended light bars above both levels.
+ wall(plaster,9,94,48,78,.27,2*H)
  for(let r of [L,U]){
- const upper=r===U
- for(let [x,z,w,d] of [[9,59,48,8],[9,104,48,58],[-8.5,69,13,12],[25,69,16,12]])r.floor(carpet,x,z,w,d)
- if(!upper)r.floor(carpet,9.5,69,15,12)
- for(let x of (upper?[-2,17]:[-2,2]))r.wall(glazing,x,69,.12,12,1.09)
- for(let x of (upper?[-2,17]:[-2,2]))r.part(steel,x,1.1,69,.093,.084,12)
- for(let z of [63,75]){
- if(!upper&&z===75)continue
- r.wall(glazing,upper?5.5:0,z,upper?15:4,.095,1.1)
- r.part(steel,upper?5.5:0,1.12,z,upper?15:4,.1,.13)}
  r.wall(plaster,9,132.9,48,.23,H)
  r.wall(glazing,-15,94,.17,78,H)
- if(upper)r.wall(glazing,33,94,.17,78,H)
+ if(r===U)r.wall(glazing,33,94,.17,78,H)
  else {r.wall(glazing,33,68.5,.17,27,H);r.wall(glazing,33,116.5,.17,33,H)}
- r.windowRun(9,55,48,H)
+ r.windowRun(9,55,48,H)}
+ for(const [r,y] of [[B,base-H],[L,base],[U,base+H]]){
+ for(let z=56;z<133;z+=2){
+ const cut=r===B&&z>=63&&z<=75?[-2,2]:r===L&&z>=65&&z<=87?[-4,z<75?18:22]:r===L&&z>=102&&z<=114?[-10,-6]:null
+ for(const [a,b] of cut?[[-15,cut[0]],[cut[1],33]]:[[-15,33]]){
+ r.part(cement,(a+b)/2,4.25,z,b-a,.46,.17)
+ if(z%4===0)for(let x=a+3;x<b-2;x+=6){
+ if(z<96&&r!==B){
+ r.part(0x726f6b,x,3.97,z+.82,5.88,.25,.57)
+ for(let j of [-2,0,2])cyl(strips,x+j,y+3.83,z+.82,.115,.04)
+ }else r.light(x,z+.82,3.99,4.55)}}}
+ for(let x of [-12,-4,4,12,18,24,32]){
+ for(let z of [60,76,94,121]){
+ if((r===B&&x===4&&z===76)||(r===L&&z===76&&x>=-4&&x<=22))continue
+ r.part(cement,x,4.16,z,.32,.55,z===121?23:z===94?13:z===76?21:9)}}
+ for(let [x,z] of [[-4,65],[-4,87],[18,65],[18,87],[26,87],[26,97],[4,97],[4,116],[24,116],[-4,116]]){
+ cyl(cement,x,y+H/2,z,.36,H);r.col(x,z,.69,.69,H)}
+ // Elevator at the gallery end, visible from the same lobby on each level.
+ r.wall(cement,28,60.4,6.2,4.4,H)
+ for(let side of [-1,1])r.part(aluminum,28+side*.59,1.39,62.65,1.14,2.78,.12)
+ r.part(ink,29.54,1.33,62.66,.19,.58,.11)
+ sign('ELEVATOR',28,y+3.12,62.75,2.48,.37,0,'#393e40')
  }
- B.flight(0,63,3.8,12,H)
- L.flight(15,63,3.8,12,H)
- for(let i=0;i<14;i++)for(let x of [13.01,16.99]){
- const h=H*(i+.5)/14
- L.part(glazing,x,h+.53,63+12*(i+.5)/14,.048,1.03,.86)}
- for(let x of [1.9,6.7])U.table(x,61,3,3.92)
- for(let x of [-1.8,17.0])for(let z of [63,75])wall(pearl,x,z,.44,.44,2*H)
- wall(plaster,9,94,48,78,.27,2*H)
- for(let r of [B,L,U]){
- for(let x of [-10,0,10,20,28])for(let z=59;z<132;z+=7){
- if(z>=63&&z<=75&&x>=0&&x<20)continue
- r.light(x,z,4.29,4.85)}
- for(let x of [-6,23])for(let z of [79,96,113,129])r.wall(pearl,x,z,.47,.47,H)
- for(let x of [-10,24])for(let z of [83,89,95,101,107,113,119,125]){
- if(r!==L||x<0||z>105)r.table(x,z,r===B?1:r===U?3:0,3.5)}
- }
- for(let r of [L,U])for(let x of [0,5,13,18])for(let z of [88,99,110,121]){
- if(r===L&&z===88)continue
- r.wall(oak,x,z,.78,7.88,2.18)
- for(let j of [-1,1])for(let k of [-2,0,2])r.part(shelf,x+j*.41,1.13,z+k,1.96,2.01,.032,pi/2)}
- for(let x of [0,6,13,19])for(let z=82;z<130;z+=5)B.table(x,z,1,4)
- for(let x of [-10,23])for(let z of [60,66,72])U.table(x,z,3,3)
- for(let [r,x,z,label,y] of [[B,9,78,'COMPUTER COMMONS',base-H]]){
- r.wall(oak,x,z,8,1.34,1.03);r.part(pearl,x,1.08,z,8.2,.1,1.46)
- for(let k of [-2,0,2])r.part(graphite,x+k,1.43,z,.68,.45,.13)
- sign(label,x,y+2.77,z-.2,6,.7,pi,'#244e68')
- for(let k of [-2,2])r.part(steel,x+k,3.63,z-.2,.022,1.34,.022)}
+ registerLift('SMC Library',L.at,[[28,64,base-H],[28,64,base],[28,64,base+H]],pi)
+ // Curved reserves desk, hold shelves and the freestanding help island.
+ for(let i=0;i<9;i++){
+ const a=(i-4)*.18,x=18+9*Math.sin(a),z=106-9*Math.cos(a)
+ const segment=room(x,z,-a,base)
+ segment.wall(oak,0,0,1.66,.93,1.02)
+ segment.part(maple,0,1.06,0,1.82,.094,1.18)
+ if(i%2){segment.part(ink,0,1.41,.03,.72,.45,.09);segment.part(steel,0,1.17,.03,.1,.23,.09)}}
+ part(white,18,3.45,97,14,1.02,1)
+ sign('RESERVES   CIRCULATION',18,base+3.42,96.44,9,.64,pi,'#faf8ef','#343432')
+ for(let x of [14,17,20,23]){
+ cyl(ink,x,base+.49,95,.051,.97);cyl(ink,x,base+.04,95,.23,.069)
+ if(x<23)part(ink,x+1.5,.9,95,3,.083,.065)}
+ wall(maple,10,91.46,2.24,5.39,1.03)
+ part(pearl,10,1.07,91.46,2.5,.1,5.59)
+ for(let z of [89.7,91.5]){part(ink,10,1.35,z,.14,.51,.88);L.seat(8.52,z)}
+ part(blue,10.91,1.57,93.12,.13,.93,1.57)
+ sign('ASK US',11.02,base+1.59,93.12,1.29,.38,pi/2)
+ function stacks(r,x,z,n=3){
+ r.wall(oak,x,z,.86,n*2,2.1)
+ for(let i=0;i<n;i++)for(let side of [-1,1])
+ r.part(shelf,x+side*.445,1.07,z+2*i-n+1,1.985,2,.036,pi/2)}
+ for(let x of [-11,-7,-3,1,5,9])for(let z of [104,122]){
+ if((x===-7||x===-11)&&z===104)continue
+ stacks(U,x,z,4)}
+ for(let x of [-11,-7,-3,1,5,9,13,17,21]){
+ if(x>0)stacks(L,x,106,3)
+ stacks(L,x,123,4)}
+ for(let x of [25,29])stacks(U,x,96)
+ for(let x of [6,2,-2]){
+ wall(maple,x,96,4,.87,2.33)
+ for(let i=0;i<4;i++){
+ const xx=x-1.5+i
+ part(0x593d28,xx,1.07,95.535,.93,1.94,.055)
+ for(let j=0;j<4;j++){
+ const h=.19+j*.48
+ part(oak,xx,h,95.38,.97,.058,.34)
+ part([0x648597,0x98402e,0xe1c585,0x467a68][(i+j)%4],xx,h+.21,95.37,.31,.35,.042,0,-.23)
+ part(white,xx,h+.29,95.31,.27,.05,.035)}}}
+ // Course reserves shelving behind the circulation counter.
+ for(let x of [22,26,30])stacks(L,x,103)
+
+ wall(maple,18,99.38,11.98,1.28,.8)
+ for(let x of [14,18,22]){
+ part(ink,x,1.18,99.38,.64,.42,.091)
+ part(steel,x,.92,99.38,.054,.24,.084)
+ part(oak,x,.78,99.38,3.98,.11,1.28)}
+ for(let j=0;j<4;j++){
+ const x=6+j*2.56
+ wall(denim,x,85.94,1.76,.69,.45)
+ part(steelBlue,x,.72,86.26,1.76,.84,.16)}
+
+ // Lounge groups, pale display cases and planted divider along the main stair.
+ for(let x of [2,8,14])for(let z of [80,84]){
+ const chair=room(x,z,z===80?pi:0,base)
+ chair.wall(denim,0,0,3.08,1.02,.48)
+ chair.part(steelBlue,0,.81,.45,3.08,.78,.21)
+ for(let j of [-1,1])chair.part(denim,j*1.47,.59,0,.19,.43,1)
+ if(z===80)wall(maple,x,82,1.44,.78,.45)}
+ for(let x of [2,5,8,11,14]){
+ wall(maple,x,77.26,2.48,1.07,1.33)
+ part(white,x,1.37,77.26,2.44,.044,1.03)
+ part(ink,x,1.4,77.26,.46,.025,.31)}
+ wall(cement,17.14,81,1.44,10.49,1.02)
+ part(0x766757,17.14,1.04,81,1.23,.05,10.17)
+ for(let i=0;i<30;i++){
+ const x=17.14+.37*Math.sin(i*2),z=76.21+i*.325
+ put(leaf,m.foliage,x,base+1.23,z,.28,.18+.31*(i%3)/3,.33,i,0,0,i%3?0x49864a:0x8ba75a)}
+ for(let i=0;i<2;i++)wall(i?blue:graphite,23-i*.75,86.6,.63,.64,1.01)
+ // Open study bays at the rear of the lower floor.
+ for(let x of [-10,-5,6,11,16,21]){
+ B.table(x,59,3,3.72)
+ B.part(0x58758e,x,1.89,55.18,3.82,1.7,.1)}
+ for(let x of [4,11,18]){
+ const f=siteFrame(x,55.39,0)
+ poster(f,0,base+1.84,0,1.71,1.96,x%5)}
+ for(let x of [-11,-7,6,11,15])for(let z of [67.6,72.4])L.table(x,z,1,3.4)
+ for(let z of [80,85,91,98,105,112,119,126])L.table(-12,z,4,3.5)
+ // Silent zone and carrels looking into the atrium.
+ U.wall(white,21.94,72.27,1.37,.24,2)
+ for(const [i,label] of ['SILENT','STUDY','ZONE'].entries())sign(label,21.94,base+H+1.36-.26*i,72.42,1.23,.28,0,'#fffef8','#234567')
+ U.part(0xb3342d,21.94,1.93,72.27,1.38,.13,.26)
+ for(let x of [-1,3.3,7.6,11.9,16.2]){
+ U.table(x,63.5,3,3.96)
+ U.table(x,88.37,3,3.96)}
+ for(let z of [68,73,78,83])room(-5.42,z,pi/2,base+H).table(0,0,3,3.92)
+ for(let x of [-10,-5,0,5,10,15])U.table(x,58.2,3,3.96)
+ // Glazed study rooms, wood screens, and the daylit passage to the rear stairs.
+ for(let z of [70,78,86]){
+ const study=room(26.7,z,-pi/2,base+H)
+ study.windowRun(0,0,8,H,2.1)
+ for(let j of [-1,1])study.wall(plaster,4*j,-3.1,.16,6.2,H)
+ study.table(0,-4.36,4,3.22)
+ study.part(white,3.88,1.68,-3,.06,1.39,3.78)
+ sign('STUDY ROOM',26.54,base+H+3.11,z,2.43,.38,-pi/2,'#3a4247')}
+ for(let z of [96,103,110,117,124]){
+ U.table(14.72,z,3,4.22)
+ U.table(20.5,z,3,4.22)
+ U.part(maple,12.22,3.95,z,.35,1.32,7)
+ for(let i=0;i<6;i++)U.part(oak,12.22,1.05+.105*i,z,.19,.06,4.22)
+ U.wall(maple,12.22,z,.22,1.08,H)
+ U.part(maple,12.22,.44,z,.22,.87,6.95)
+ U.part(glazing,12.23,2.15,z,.14,2.34,5.75)
+ cyl(steel,10.58,base+H+3.92,z,.025,1.33)
+ cyl(0xe2ab48,10.58,base+H+3.31,z,.37,.14)
+ cyl(strips,10.58,base+H+3.22,z,.31,.038)}
+ for(let z of [95,102,109,116,123]){
+ U.part(0x6a645e,10.6,4.41,z,2.56,.21,7)
+ U.part(strips,10.6,4.28,z,2.31,.052,6.79)}
+ for(let i=0;i<4;i++){
+ const f=siteFrame(-11+i*2.94,132.6,pi)
+ poster(f,0,base+H+1.74,.02,1.85,1.26,i)}
+ for(let x of [-11,-6,0,5,10,15,20,25,30])for(let z of [83,89,95,101,107,113,119,125]){
+ if(x===30&&z<95)continue
+ B.table(x,z,1,3.84)}
+ B.wall(maple,9,78,8,1.34,1.03)
+ B.part(pearl,9,1.08,78,8.2,.1,1.46)
+ for(let k of [-2,0,2])B.part(graphite,9+k,1.43,78,.68,.45,.13)
+ sign('COMPUTER COMMONS',9,base-H+2.77,77.8,6,.7,pi,'#244e68')
+ for(let k of [-2,2])B.part(steel,9+k,3.63,77.8,.022,1.34,.022)
+ for(let x of [-10,15,21,27])for(let z of [68,73])B.table(x,z,1,3.7)
+ // Display cases on the west return by the rear staircase.
+ for(let z of [96,100,104,108,112,116,120,124]){
+ U.wall(maple,-13.96,z,1.1,3.85,.84)
+ U.part(glazing,-13.96,1.59,z,1.03,1.49,3.74)
+ for(let i of [-1,0,1]){
+ U.part(oak,-13.96,.94,z+i,.75,.18,.79)
+ U.part([0x847260,0xb9874c,0x9e5244][i+1],-13.96,1.28,z+i,.34,.61,.42,.53*i)}
+ U.part(steel,-13.96,2.34,z,1.09,.075,3.8)}
+ // Shared service core off the south aisle, with a recessed wash area.
+ for(const [r,y] of [[L,base],[U,base+H]]){
+ r.wall(plaster,23.42,109.3,.22,5.4,H)
+ r.wall(plaster,23.42,123.42,.22,18.7,H)
+ r.wall(plaster,28.26,106.58,9.54,.2,H)
+ r.wall(plaster,28.26,126.8,9.54,.2,H)
+ r.wall(plaster,27.73,114.14,5.16,.2,H)
+ r.wall(plaster,23.42,113.05,.22,2.14,1.99,2.71)
+ sign('RESTROOMS',23.23,y+3.04,113.05,2.3,.37,-pi/2,'#444845')
+ r.wall(cement,28.36,107.28,5.34,1.08,.94)
+ r.part(0x94adbb,28.36,1.86,106.75,5.23,1.41,.073)
+ for(let x of [26.6,28.36,30.12]){
+ r.part(pearl,x,.98,107.36,1.08,.085,.62)
+ r.part(steel,x,1.09,107.13,.075,.26,.074)}
+ for(let z of [115.5,118.2,120.9,123.6]){
+ r.wall(0x879695,26.56,z,5.62,.093,2.08)
+ r.wall(0x879695,29.32,z+1.09,.1,2.11,2)
+ r.wall(white,24.62,z+1.31,1.09,.65,.49)
+ r.part(pearl,24.03,.76,z+1.31,.22,.91,.71)}
+ // Concrete panel joints along the elevator lobby
+ for(let h of [.65,1.85,3.65])r.part(0x746f66,28,h,62.61,6.18,.02,.022)
+ for(let x of [25.48,26.28,29.83,30.53])for(let h of [.49,1.62,2.88,3.9])
+ r.part(0x676762,x,h,62.63,.05,.05,.02)}
+ // Copier bays and recycling by the Commons help desk.
+ for(let x of [17,18.56,20.12]){
+ B.wall(pearl,x,77.45,1.39,1.14,1.22)
+ B.part(steel,x,1.27,77.45,1.42,.17,1.04)
+ B.part(pearl,x,1.45,77.45,1.23,.25,.91)
+ B.part(ink,x,1.06,76.86,.8,.17,.04)}
+ for(let x of [13.91,14.66])B.wall(x<14?blue:steel,x,77.42,.66,.74,.98)
+ sign('PRINT  /  COPY',18.56,base-H+2.94,77.46,3.76,.49,pi)
+ for(let x of [17,20])B.part(steel,x,3.63,77.5,.04,1.47,.04)
+ // Bulletin boards, returns and periodicals flanking the lobby.
+ for(let i=0;i<3;i++)poster(siteFrame(30+i,82.29,0),0,base+1.87,0,.82,1.14,i)
+ for(let x of [27.6,28.69]){
+ wall(steelBlue,x,82.84,1,.87,1.25)
+ part(ink,x,.95,83.29,.78,.14,.025)}
+ for(let i=0;i<5;i++){
+ const x=1.92+i*3.1
+ const f=siteFrame(x,87.12,0)
+ poster(f,0,base+H+.44,0,1.92,.89,i)}
  for(let x of [-14.69,32.69]){
  for(let z=56;z<=132;z+=2.9)if(x<0||z<82||z>100)wall(aluminum,x,z,.15,.091,9.01)
  for(let h of [1.32,4.67,6])if(x<0||h>4)part(oak,x,h,94,.28,.38,78)}
- for(let x of [-6,23])for(let z of [79,96,113]){
- for(let r of [U,L]){r.part(oak,x,1.41,z,.51,2.82,.51);r.part(aluminum,x,3.87,z,.82,.85,.82)}}
  sign('COMPUTER COMMONS   ↓',0,3.92,75.5,5,.58,0,'#234156')
- sign('READING ROOM   ↑',15,3.86,62.4,4,.53,pi,'#234156')
- for(let x of [13.28,16.72])part(steel,x,3.87,62.4,.038,1.55,.04)
- for(let x of [-2.28,2.28])part(steel,x,3.88,75.5,.038,1.49,.04)
+ for(let j of [-1,1])part(steel,20+j*1.54,3.49,87.17,.031,.86,.031)
+ sign('SILENT STUDY   ↑',20,3.79,87.19,3.44,.45,0,'#234156')
+ stop('Library • Atrium','Circulation, reference and lounge seating',18.62,base,90.65,.916)
  stop('Library • Exit Ramp','Quad side • downhill to the exit-only doors',36.8,.065,42.75,pi/2)
  stop('Library Commons • Computers','Lower level • computer stations',9,base-H,69,pi)
- stop('Library • Reading Gallery','Upper floor • study carrels and stacks',15,base+H,78,pi-.35)
+ stop('Library • Reading Gallery','Upper floor • study carrels and stacks',19.41,base+H,72.95,pi-.68)
 }
 
 function libraryCommons(){
@@ -1349,7 +1548,7 @@ function chooseLevel(){
  floors.replaceChildren()
  lift.stops.forEach((stop,i)=>{
  const button=document.createElement('button')
- button.textContent=String(i+1)
+ button.textContent=lift.name==='SMC Library'?['B','1','2'][i]:String(i+1)
  button.disabled=lift.index===i
  button.onclick=()=>{$('liftPanel').close();player.travel(stop);$('liftCall').blur()}
  floors.append(button)})
@@ -4855,6 +5054,7 @@ class UIManager{
  if(p.x>=33&&p.x<46&&p.z>72&&p.z<101)zone='SMC Library'
  if(p.x>=libraryRamp.left&&p.x<38&&p.z>=libraryRamp.north&&p.z<(p.x<libraryRamp.end?libraryRamp.door:libraryRamp.south))zone='Library • Exit Ramp'
  else if(p.x>-15&&p.x<33&&p.z>=43&&p.z<=133)zone=p.y<-.8?'Library Commons • Computers':p.y>4?'Library • Reading Gallery':'SMC Library'
+ if(p.y>.56&&p.y<4&&p.x> -4&&p.x<25.9&&p.z>65&&p.z<97)zone='Library • Atrium'
  if(p.x>66&&p.x<184&&p.z>81&&p.z<152&&p.y>3.7)zone=p.y>8?'MSB • Level 3':'MSB • Level 2'
  if(!zone.startsWith('SSC •')&&zone!=='Visitor Information'&&p.x>96&&p.x<119&&p.z> -131&&p.z< -100)zone='Student Services Center'
  const garage=onLowerDeck(p.x,p.z)?3:p.x>=-237.5&&p.x<=-124.5&&p.z>=-167.5&&p.z<=-132.5?4:0
@@ -4917,7 +5117,7 @@ function frame(){
 $('loading').hidden=true
 // Shareable starting points keep a single canonical game URL.
 function openStartPoint(){
- const target=new Map([['#quad','Main Quad'],['#library-ramp','Library • Exit Ramp'],['#cayton','Cayton • Courtyard'],['#ssc','SSC • Elevators']]).get(location.hash)
+ const target=new Map([['#quad','Main Quad'],['#library-ramp','Library • Exit Ramp'],['#library','SMC Library'],['#atrium','Library • Atrium'],['#gallery','Library • Reading Gallery'],['#commons','Library Commons • Computers'],['#cayton','Cayton • Courtyard'],['#ssc','SSC • Elevators']]).get(location.hash)
  const stop=places.find(place=>place.name===target)
  if(!stop)return
  if(!playing)$('start').click()
