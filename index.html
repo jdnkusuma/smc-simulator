@@ -406,39 +406,72 @@ function put(g,col,x,y,z,w,h,d,ry=0,rx=0,rz=0,tint){
  return matrix
 }
 const box=(...a)=>put(cube,...a),cyl=(c,x,y,z,r,h)=>put(round,c,x,y,z,r,h,r),blue=0x064599,navy=0x153650,gold=0xffbb14,white=0xfffdf5,steel=0x425563
-// Keep the static instance data so each device only submits nearby detail. Refresh
-// the selection after travel or a few metres of walking, never for camera turns.
-const localBatches=[],lastSelection=new V(Infinity,0,0)
+// Refresh distance eligibility after six metres as before. Camera motion
+// only tests eligible objects, without touching the rest of the campus.
+const localBatches=[],activeBatches=[],lastSelection=new V(Infinity,0,0)
+const view=new T.Frustum(),viewMatrix=new T.Matrix4(),lastView=new T.Matrix4()
+let lastShadowPass=false
 function selectDetail(point){
- if(point.distanceToSquared(lastSelection)<36)return
- const distanceScale=(touch?[.74,1,1.43]:[.96,1.48,2.25])[quality],detail=distanceScale**2
+ const refresh=point.distanceToSquared(lastSelection)>=36
+ if(refresh){
+ const scale=(touch?[.74,1,1.43]:[.96,1.48,2.25])[quality]
  lastSelection.copy(point)
- for(const {mesh,matrices,colors,ranges,maxRange} of localBatches){
+ activeBatches.length=0
+ for(const batch of localBatches){
+ const {mesh,matrices,ranges,maxRange,near}=batch
  const sphere=mesh.boundingSphere
  const dx=point.x-sphere.center.x,dz=point.z-sphere.center.z
- if(dx*dx+dz*dz>(sphere.radius+maxRange*distanceScale)**2){
  mesh.visible=false
- continue
- }
- let n=0
+ if(dx*dx+dz*dz>(sphere.radius+maxRange*scale)**2)continue
+ let count=0
  for(let i=0;i<ranges.length;i++){
  const x=matrices[i*16+12]-point.x,z=matrices[i*16+14]-point.z
- if(x*x+z*z>ranges[i]*detail)continue
+ if(x*x+z*z<=ranges[i]*scale*scale)near[count++]=i
+ }
+ if(count){batch.count=count;activeBatches.push(batch)}
+ }
+ }
+ // An offscreen object can cast a visible shadow. Supply every eligible
+ // caster on shadow refresh frames and restore the camera set afterwards.
+ const shadows=renderer.shadowMap.enabled&&renderer.shadowMap.needsUpdate
+ if(!refresh&&shadows===lastShadowPass&&lastView.equals(viewMatrix))return
+ lastView.copy(viewMatrix);lastShadowPass=shadows
+ for(const {mesh,near,packed,count,bounds,matrices,colors} of activeBatches){
+ const cast=shadows&&mesh.castShadow
+ if(!cast&&!view.intersectsSphere(mesh.boundingSphere)){mesh.visible=false;continue}
  const target=mesh.instanceMatrix.array
- for(let k=0;k<16;k++)target[n*16+k]=matrices[i*16+k]
- if(colors)for(let k=0;k<3;k++)mesh.instanceColor.array[n*3+k]=colors[i*3+k]
+ let n=0,first=count,end=0
+ for(let j=0;j<count;j++){
+ const i=near[j],k=i*4
+ if(!cast&&!inView(bounds[k],bounds[k+1],bounds[k+2],bounds[k+3]))continue
+ if(packed[n]!==i){
+ packed[n]=i
+ first=Math.min(first,n);end=n+1
+ for(let a=0;a<16;a++)target[n*16+a]=matrices[i*16+a]
+ if(colors)for(let a=0;a<3;a++)mesh.instanceColor.array[n*3+a]=colors[i*3+a]
+ }
  n++
  }
  mesh.count=n;mesh.visible=n>0
- if(n){
- const attr=mesh.instanceMatrix
- attr.clearUpdateRanges();attr.addUpdateRange(0,n*16);attr.needsUpdate=true
- if(colors){
- const color=mesh.instanceColor
- color.clearUpdateRanges();color.addUpdateRange(0,n*3);color.needsUpdate=true
+ if(first<end){
+ upload(mesh.instanceMatrix,first,end)
+ if(colors)upload(mesh.instanceColor,first,end)
  }
  }
+}
+function inView(x,y,z,r){
+ for(let i=0;i<6;i++){
+ const p=view.planes[i],v=p.normal
+ if(v.x*x+v.y*y+v.z*z+p.constant < -r)return false
  }
+ return true
+}
+function upload(attr,first,end){
+ // Keep changes pending until Three actually submits the buffer.
+ const prev=attr.updateRanges[0],stride=attr.itemSize
+ let start=first*stride,stop=end*stride
+ if(prev){start=Math.min(start,prev.start);stop=Math.max(stop,prev.start+prev.count)}
+ attr.clearUpdateRanges();attr.addUpdateRange(start,stop-start);attr.needsUpdate=true
 }
 async function flush(){
  const tint=new T.Color()
@@ -454,12 +487,21 @@ async function flush(){
  mesh.computeBoundingSphere()
  mesh.matrixAutoUpdate=false
  let maxRange=0
- const ranges=Float32Array.from(items,([matrix])=>{
+ const bounds=new Float32Array(items.length*4)
+ const center=new V(),wind=mat===m.foliage ? .12 : 0
+ let padding=0
+ const ranges=Float32Array.from(items,([matrix],i)=>{
+ center.copy(g.boundingSphere.center).applyMatrix4(matrix)
+ center.toArray(bounds,4*i)
  const size=matrix.getMaxScaleOnAxis()
+ padding=Math.max(padding,wind*size+.01)
+ bounds[4*i+3]=(g.boundingSphere.radius+wind)*size+.01
  const range=g===feather?67:size<.45?26:size<1?39:size<2?52:size<5?82:size<9?115:185+size
  maxRange=Math.max(maxRange,range)
  return range*range})
- localBatches.push({mesh,ranges,maxRange,matrices:mesh.instanceMatrix.array.slice(),colors:mesh.instanceColor?.array.slice()})
+ mesh.boundingSphere.radius+=padding
+ const near=new Uint32Array(items.length),packed=new Int32Array(items.length).fill(-1)
+ localBatches.push({mesh,ranges,maxRange,bounds,near,packed,count:0,matrices:mesh.instanceMatrix.array.slice(),colors:mesh.instanceColor?.array.slice()})
  }
  mesh.receiveShadow=true;mesh.castShadow=mat!==softShadow&&mat!==m.path&&mat!==m.paving&&mat!==m.grass;scene.add(mesh)}
  batches.clear()
@@ -1468,6 +1510,60 @@ function board(subject){
  const surface=standard(white,{map,emissiveMap:map,emissive:0x383838})
  courseBoards.set(subject,surface);return surface
 }
+// IMG_4972: the lawn-side seat runs past the tower. Both clock faces use
+// the campus time setting, with the minute hand on the outside.
+const clockHands=new T.InstancedMesh(cube,material(0x1d2a37),4)
+clockHands.frustumCulled=false
+scene.add(clockHands)
+function setClock(t){
+ let i=0
+ for(const side of [-1,1])for(const [length,angle] of [[.56,t*pi/6],[.77,t*tau]]){
+ const a=side*angle
+ dummy.position.set(109+.5*length*Math.sin(a),15.1+.5*length*Math.cos(a),79+side*(.86+.04*(i%2)))
+ dummy.rotation.set(0,0,-a)
+ dummy.scale.set(i%2?.052:.078,length,.052);dummy.updateMatrix()
+ clockHands.setMatrixAt(i++,dummy.matrix)
+ }
+ clockHands.instanceMatrix.needsUpdate=true
+}
+function clockLawn(){
+ box(white,109,8.2,79,2.42,16.4,1.55);block(109,79,2.42,1.55,17)
+ box(white,109,16.43,79,2.5,.55,1.55,0,0,.09)
+ for(let side of [-1,1]){
+ box(graphite,109,13.35,79+side*.79,.54,.14,.045)
+ box(ink,109,15.1,79+side*.9,.12,.12,.11)
+ for(let i=0;i<12;i++){
+ const a=i*pi/6
+ box(graphite,109+.84*Math.sin(a),15.1+.84*Math.cos(a),79+side*.812,.073,i%3?.17:.22,.071,0,0,-a)}
+ box(pearl,109+side*1.175,8.27,79,.105,16.54,1.67)}
+ box(m.grass,111,.009,81,26,.04,31)
+ for(let i=0;i<4;i++){
+ const x=101.48+2.83*i
+ box(0xd2d0c7,x,.24,77.8,2.81,.43,.65)
+ box(pearl,x,.478,77.8,2.81,.058,.69)
+ block(x,77.8,2.81,.69,.49,true)
+ shade(x,77.8,4.55,1.42)}
+ // Keep a clear route from Cayton past the tower and under the MSB.
+ lane([[108,61],[111,67],[113.1,72],[113.7,75],[114,79],[114.6,84],[116.3,89],[119.6,93],[124.2,96],[130.8,97]],3.68,m.path,.041)
+ lane([[98,76],[105,75],[113.7,75]],3.08,m.path,.039)
+ lane([[114.6,84],[112,91],[111,96],[111.7,101],[114,107],[116,115]],3.53,m.path,.04)
+ for(const [x,z] of [[112,81],[111.42,81.91],[111.35,82.69]]){
+ box(aluminum,x,.052,z,.51,.035,.39,.16)
+ box(pearl,x,.074,z,.46,.012,.33,.16)}
+ // Temporary study-abroad board beside the saucer lamp in the walk-through.
+ lamp(116.88,83.52)
+ const board=siteFrame(116.79,82.56,pi+.12)
+ board.part(white,0,.62,0,.82,1.18,.07)
+ board.part(white,0,1.23,0,.78,.052,.32)
+ board.part(white,0,.62,-.37,.82,1.18,.062)
+ board.part(0x2e7387,0,.92,.055,.72,.36,.035)
+ board.label('Taiwan',0,.58,.051,.72,.185,'#fffdf4','#a52e23')
+ for(let j=0;j<4;j++)board.part(steel,0,.38-j*.048,.054,.59-j*.038,.018,.021)
+ block(116.79,82.7,.84,.54,1.23)
+ cyl(0x264e41,118.29,.61,87.35,.42,1.14);cyl(ink,118.29,1.21,87.35,.45,.065)
+ block(118.29,87.35,.85,.85,1.24)
+ place('Clock Tower','Garden walk south of Cayton',119,64,pi-.56)
+}
 function scienceCourt(){
  moretonFig()
  // Based on the three levels of SMC's 251-math-science-map. The upper
@@ -1751,24 +1847,12 @@ function scienceCourt(){
  stop('MSB • Level 2','Anatomy and molecular genetics',137,level(1),128,-pi/2)
  stop('MSB • Level 3','Physics, astronomy and geology',137,level(2),128,-pi/2)
  lamp(115,168);lamp(140,168)
- // Freestanding clock with a bevelled crest and inset dedication plaque
- box(white,109,8.2,79,2.42,16.4,1.55);block(109,79,2.42,1.55,17)
- box(white,109,16.43,79,2.5,.55,1.55,0,0,.18)
- box(graphite,109,1.5,79.8,.86,1.4,.04)
- for(let side of [-1,1]){
- for(let i=0;i<12;i++){
- const a=i*pi/6
- box(graphite,109+.83*Math.sin(a),15.1+.83*Math.cos(a),79+side*.82,.088,.26,.1,0,0,-a)}
- for(let [l,a] of [[.77,.85],[.54,-1.17]])box(graphite,109+.5*l*Math.sin(a),15.1+.5*l*Math.cos(a),79+side*.86,.076,l,.09,0,0,-a)}
- box(white,109,.16,79,3.4,.32,2.6)
- box(m.grass,111,.009,81,26,.04,31)
- path([108,61],[117,99],3.4)
- place('Clock Tower','Garden walk south of Cayton',119,64,pi-.29)
+ clockLawn()
  for(let i=0;i<48;i++){
  const t=i/47,x=100+3*Math.sin(t*pi),z=70+26*t
- tuft(x,z,.66);tuft(117+4*t,z,.59)
- if(i%4===0){bush(x-.6,.43,z,.66);agave(118+4*t,z,.54)}}
- for(let k=0;k<5;k++){if(k<3)tree(127+rand()*4,72+6*k);agave(115,70+6*k,1.25)}
+ tuft(x,z,.66);tuft(117+4*t+(t>.6?8:0),z,.59)
+ if(i%4===0){bush(x-.6,.43,z,.66);agave(118+4*t+(t>.6?8:0),z,.54)}}
+ for(let k=0;k<5;k++){if(k<3)tree(127+rand()*4,72+6*k);agave(k<3?118:105,70+6*k,1.25)}
 }
 function theatre(){
  stageFront()
@@ -2338,7 +2422,9 @@ function eastCampus(){
  room(...R.at(outer,q*end),q>0?a+pi:a,.09+H/2).flight(0,0,2.64,run,H/2,14)
  landing.floor(m.stone,mid,q*(end+1.32),5.69,2.68,.13)
  // Open steel balustrades and stringers at the exposed stair.
- landing.wall(steel,mid,q*(end+2.6),5.73,.091,1.11)
+ landing.col(mid,q*(end+2.6),5.73,.091,1.11)
+ for(const h of [.18,.4,.62,.84,1.08])landing.part(steel,mid,h,q*(end+2.6),5.73,.062,.076)
+ for(let j=-2;j<=2;j++)landing.part(steel,mid+1.4*j,.56,q*(end+2.6),.083,1.12,.081)
  for(let u of [28.34,33.82]){
  landing.col(j*u,q*(end+1.31),.12,2.7,1.1)
  for(let h of [.2,.41,.62,.84,1.08])landing.part(aluminum,j*u,h,q*(end+1.31),.07,.051,2.7)
@@ -2380,12 +2466,20 @@ function eastCampus(){
  face.label('ELEVATOR',x,3.42,-1.88*q,2.6,.48,'#126094','white',q<0?pi:0)
  registerLift('Cayton Center',R.at,[[x,-.83*q,.09],[x,-.83*q,H+.09]],a+j*pi/2)
  const endSign=siteFrame(...R.at(mid,q*(end+2.74)),q>0?a:a+pi)
+ if(j>0){
  endSign.part(white,0,2.67,0,5.96,1.66,.23)
  endSign.part(lettering('CAYTON',5.58,1.45,'Georgia','#152134'),0,2.7,.14,5.58,1.45,.04)
- if(j===1){
  const banner=siteFrame(...R.at(34,-8.68),a+pi/2)
  banner.part(white,0,3.09,.04,2.94,1.1,.26)
  banner.part(lettering('CAYTON',2.78,.85,'Georgia','#1a2535'),0,3.11,.19,2.78,.85,.03)}
+ if(j<0){
+ // West gate is swung clear of the stair, leaving the climbing lane open.
+ const gate=siteFrame(...R.at(-31.19,1.44),a-pi/2)
+ for(let h of [.16,1.06])gate.part(steel,0,h,0,1.48,.083,.082)
+ for(let n=0;n<=10;n++)gate.part(steel,-.72+n*.144,.62,0,.047,.95,.047)
+ gate.label('EXIT ONLY',0,.86,.071,1.07,.24,'#fffef6','#383c3c')
+ R.col(-31.19,1.44,.085,1.48,1.06)
+ }
  face.label('STAIRS  ↑   LOUNGE',x,4.32,1.72*q,3.06,.37,'#103654','white',q>0?pi:0)
  // Student lounge terrace with slatted benches and umbrella tables.
  for(let v of [-5.4,-10.33]){
@@ -3535,9 +3629,38 @@ function stageFront(){
 
  const warm=0x8b7867
  volume(0x747676,69,-66,37,35,14.5,.19)
- volume(warm,63,-44,16,13,9)
- for(let j=0;j<56;j++)box(0x75665c,63,j*.16,-37.47,16,.024,.08)
- box(lettering('Theatre Arts',6.7,.86),62,4.25,-37.38,6.7,.86,.074)
+ // IMG_4961. Open the recess below the folded glass instead of filling
+ // the entry with a full-height wall. A side ramp joins the stair landing.
+ const lobby=room(62,-39,0,.69)
+ lobby.floor(limestone,0,-4.8,12,12)
+ lobby.wall(0x515960,0,-9.12,12,.22,3.56)
+ lobby.windowRun(0,-6.29,11.9,3.24,3.34)
+ lobby.wall(white,0,-4.84,12,12,.23,3.28)
+ lobby.wall(pearl,4,-5.8,.25,4.64,3.3)
+ lobby.light(0,-2.4,3,3.89)
+ room(62.08,-35.45,pi,.065).flight(0,0,7.68,2.36,.625,5,true)
+ for(let x of [66.18,68.37]){
+ box(steel,x,1.36,-34.07,.062,.062,7.51,0,Math.atan2(.625,7.46))
+ for(let i=0;i<=6;i++){
+ const z=-30.34-i*1.24,h=.625*i/6
+ cyl(steel,x,.56+h,z,.041,.99)
+ block(x,z,.09,.1,1.01,false,h)}
+ }
+ const rise=Math.atan2(.625,7.46)
+ box(limestone,67.27,.291,-34.07,2.17,.17,7.49,0,rise)
+ for(let j=0;j<32;j++)block(67.27,-30.34-(j+.5)*7.46/32,2.17,7.46/32,.065+.625*(j+1)/32,true)
+ box(pearl,68.17,.34,-39.8,.45,.68,4)
+ block(68.17,-39.8,.45,4,.68)
+ // Pale ribbed blade wall and horizontal window divisions.
+ volume(limestone,57.01,-40.9,2.02,8.76,7.56)
+ for(let i=0;i<35;i++)box(0x918a7d,57,1.03+i*.19,-36.47,2.03,.036,.16)
+ for(let h of [5.95,8.06,10.11])box(aluminum,60.51,h,-36.89,10.74,.053,.078)
+ for(let j=0;j<14;j++){
+ const u=66.2+j*.36,h=12.62-j*.24
+ box(white,u,(h+4.08)/2,-42.82,.37,h-4.08,11.52)
+ box(0xbfc2bf,u,4.1+(h-4.1)/2,-37,.041,h-4.12,.13)}
+ box(pearl,61.94,4.09,-37.38,7.74,.35,1.61)
+ for(let x of [55.01,58.14,65.8])box(pearl,x,2,-37.37,.26,4,.24)
  for(let [x,front,side] of [[48,-39.4,-1],[79,-37.8,1]]){
  const r=room(x,front,0,.69),f=siteFrame(x,front,0)
  r.floor(m.stone,0,-7.4,15.8,15.21)
@@ -4934,6 +5057,7 @@ class EnvironmentSystem{
  }
  time(){
  const t=+$('time').value,night=clamp((t-18.4)/1.6,0,1),warm=clamp((t-16)/2.6,0,1)
+ setClock(t)
  this.night=night;renderer.shadowMap.needsUpdate=true
  const elev=(73-(t-12)*10.9)*pi/180
  this.dir=new V(-Math.cos(elev)*.87,Math.sin(elev),Math.cos(elev)*.49).normalize()
@@ -4984,7 +5108,8 @@ let quality=1,playing=false,composer,bloom,fxaa
 // Avoid full-scene reflection probes and offscreen postprocessing on phones.
 function enableEffects(){
  if(touch||!floatTargets||composer)return
- for(const {mesh,matrices,colors} of localBatches){
+ for(const {mesh,matrices,colors,packed} of localBatches){
+ packed.fill(-1)
  mesh.count=matrices.length/16;mesh.visible=true
  mesh.instanceMatrix.array.set(matrices);mesh.instanceMatrix.clearUpdateRanges();mesh.instanceMatrix.needsUpdate=true
  if(colors){mesh.instanceColor.array.set(colors);mesh.instanceColor.clearUpdateRanges();mesh.instanceColor.needsUpdate=true}}
@@ -5080,13 +5205,14 @@ class Student{
  }
  say(msg){this.text.textContent=msg;this.text.hidden=false;this.until=performance.now()+4700}
  animate(dt,t,speed,jump=false){
- this.phase+=dt*(speed>5?13:8)
+ const stride=clamp((speed-2.75)/4.05,0,1)
+ this.phase+=dt*(8+5*stride)
  let power=Math.min(1,speed/3),wave=Math.sin(this.phase)*power
  this.torso.position.y=.88+.012*Math.sin(t*2.6)+Math.abs(wave)*.055
  this.torso.rotation.x=jump?-.15:-speed*.019
  this.torso.rotation.y=.12*wave
  for(const {leg,knee,arm,elbow,a} of this.limbs){
- leg.rotation.x=jump?.4+a*.51:a*wave*(speed>5?.94:.6)
+ leg.rotation.x=jump?.4+a*.51:a*wave*(.6+.34*stride)
  knee.rotation.x=jump?-.85:Math.min(0,-a*Math.cos(this.phase))*.93*power
  arm.rotation.x=jump?-2.45:-wave*a*.76;elbow.rotation.x=.14+power*.51
  }
@@ -5097,7 +5223,7 @@ function initPeople(){
  for(const [g,parts] of bodyBatch){
  const mesh=new T.InstancedMesh(g,standard(white),parts.length)
  mesh.frustumCulled=false;mesh.castShadow=false;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
- parts.forEach(([o,col],i)=>mesh.setColorAt(i,new T.Color(col)));parts.mesh=mesh;scene.add(mesh)}
+ parts.forEach(([o,col],i)=>mesh.setColorAt(i,new T.Color(col)));mesh.instanceColor.setUsage(T.DynamicDrawUsage);parts.mesh=mesh;scene.add(mesh)}
 }
 const ray=new T.Ray(),hit=new V(),origin=new V(),direction=new V()
 let rayId=0
@@ -5148,11 +5274,12 @@ for(let a of places){
 const keys=new Set(),panel=$('panel')
 // Track movement and camera touches independently, even when fingers cross.
 const stick=$('stick'),knob=stick.querySelector('i'),lookPointers=new Map()
-const motion={x:0,z:0,run:false}
+let lastDrag=-Infinity
+const motion={x:0,z:0,sprint:0}
 let stickPointer=null,stickBounds
 function stopStick(){
  stickPointer=null
- motion.x=motion.z=0;motion.run=false
+ motion.x=motion.z=motion.sprint=0
  knob.style.transform='';stick.classList.remove('fast')
 }
 function resetInput(){
@@ -5171,8 +5298,9 @@ function moveThumb(e){
  knob.style.transform='translate('+x*k+'px,'+z*k+'px)'
  const force=clamp((len/radius-.1)/.45,0,1)
  motion.x=x/(len||1)*force;motion.z=z/(len||1)*force
- motion.run=len>radius*.72
- stick.classList.toggle('fast',motion.run)
+ const boost=clamp((len/radius-.60)/.24,0,1)
+ motion.sprint=boost*boost*(3-2*boost)
+ stick.classList.toggle('fast',motion.sprint>.5)
 }
 function travelMap(){
  const search=$('directorySearch'),paper=$('paper'),viewport=$('viewport'),target=$('destination')
@@ -5339,6 +5467,7 @@ function setupControls(canvas){
  const before=Math.hypot(prev.x-other.x,prev.y-other.y),after=Math.hypot(e.clientX-other.x,e.clientY-other.y)
  if(before>5&&after>5)player.zoom=clamp(player.zoom*before/after,1.7,14)
  }else{
+ lastDrag=performance.now()
  const sensitivity=+speed.value*(e.pointerType==='touch'?.007:.005)
  player.goal-=(e.clientX-prev.x)*sensitivity
  player.tilt=clamp(player.tilt+(e.clientY-prev.y)*sensitivity,-1.12,1.22)
@@ -5402,7 +5531,7 @@ function pollPad(dt){
 class PlayerController extends Student{
  constructor(){super('',0);this.zoom=5.35;this.distance=5;this.travel(places[0])}
  travel(a){
- this.p.set(a.x,a.level??groundAt(a.x,a.z,0),a.z);this.yaw=this.goal=a.yaw;this.pitch=this.tilt=({'Health Services':-.028,'Cayton • Courtyard':-.034,'Bodega Supply Center':-.058,'Bodega':-.05,'MSB • Tutoring':.14,'MSB • Science Labs':.08,'MSB • Level 2':.1,'MSB • Level 3':.1,'Library • Exit Ramp':.18,'Library • Reading Gallery':.16,'Cayton • Cafeteria':.19,'Library Commons • Computers':.19,'Main Quad':.125,'Proud to Be SMC':.084,'Microforest':.26,'Pico Gateway':.24,'Pico Pickup':.17,'SSC Fountain':.24,'Cashier’s Office':.085,'Quad Waterfall':.19,'Johan’s Fountain':.19,'Parking Roundabout':.24,'Clock Tower':-.19,'Cayton Center':-.135,'SSC • Roof Terrace':.38,'SSC • Mezzanine':.15,'Art • Stair':-.21,'Art • Lecture Hall':.09,'Cayton • Terrace':.06,'Media Center & IT':-.19,'Core Performance Center':-.19,'Campus Store':.038,'Life & Physical Science':-.23,'Math and Science':-.11,'Moreton Bay Fig':-.212,'Humanities & Social Sciences':-.21,'HSS • Courtyard':-.21,'P3 • Midway Turn':-.11,'Field Walk':-.10,'SMC Library':-.17,'SMC Planetarium':-.16,'Student Services Center':-.18,'Corsair Gym':-.14,'Business':-.17,'Theatre Arts':-.175,'Drescher Hall':-.19})[a.name]??-.04;this.root.rotation.y=a.yaw;this.vy=0;this.distance=this.zoom;resetInput()
+ this.p.set(a.x,a.level??groundAt(a.x,a.z,0),a.z);this.yaw=this.goal=a.yaw;this.pitch=this.tilt=({'Health Services':-.028,'Cayton • Courtyard':-.034,'Bodega Supply Center':-.058,'Bodega':-.05,'MSB • Tutoring':.14,'MSB • Science Labs':.08,'MSB • Level 2':.1,'MSB • Level 3':.1,'Library • Exit Ramp':.18,'Library • Reading Gallery':.16,'Cayton • Cafeteria':.19,'Library Commons • Computers':.19,'Main Quad':.125,'Proud to Be SMC':.084,'Microforest':.26,'Pico Gateway':.24,'Pico Pickup':.17,'SSC Fountain':.24,'Cashier’s Office':.085,'Quad Waterfall':.19,'Johan’s Fountain':.19,'Parking Roundabout':.24,'Clock Tower':-.19,'Cayton Center':-.135,'SSC • Roof Terrace':.38,'SSC • Mezzanine':.15,'Art • Stair':-.21,'Art • Lecture Hall':.09,'Cayton • Terrace':.06,'Media Center & IT':-.19,'Core Performance Center':-.19,'Campus Store':.038,'Life & Physical Science':-.23,'Math and Science':-.11,'Moreton Bay Fig':-.212,'Humanities & Social Sciences':-.21,'HSS • Courtyard':-.21,'P3 • Midway Turn':-.11,'Field Walk':-.10,'SMC Library':-.17,'SMC Planetarium':-.16,'Student Services Center':-.18,'Corsair Gym':-.14,'Business':-.17,'Theatre Arts':-.175,'Drescher Hall':-.19})[a.name]??-.04;this.root.rotation.y=a.yaw;this.grounded=false;this.vy=0;this.distance=this.zoom;resetInput()
  }
  move(dx,dz,dt){
  const p=this.p
@@ -5425,16 +5554,21 @@ class PlayerController extends Student{
  }
  update(dt,t){
  const ease=1-Math.exp(-16*dt)
- this.yaw+=(this.goal-this.yaw)*ease;this.pitch+=(this.tilt-this.pitch)*ease
+ // Track the finger closely, while keeping the avatar turn and camera
+ // collision recovery independently damped.
+ const look=(lookPointers.size||performance.now()-lastDrag<75)?1-Math.exp(-70*dt):ease
+ this.yaw+=(this.goal-this.yaw)*look;this.pitch+=(this.tilt-this.pitch)*look
+ if(Math.abs(this.goal-this.yaw)<1e-5)this.yaw=this.goal
+ if(Math.abs(this.tilt-this.pitch)<1e-5)this.pitch=this.tilt
  const pressed=(a,b)=>+(keys.has(a)||keys.has(b))
  let x=pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft'),z=pressed('KeyS','ArrowDown')-pressed('KeyW','ArrowUp')
  if(!x&&!z){x=motion.x;z=motion.z}
  if(!x&&!z){x=gamepad.x;z=gamepad.z}
- const speed=Math.min(1,Math.hypot(x,z))*(motion.run||gamepad.run||pressed('ShiftLeft','ShiftRight')?6.8:2.75)
+ const speed=Math.min(1,Math.hypot(x,z))*(gamepad.run||pressed('ShiftLeft','ShiftRight')?6.8:2.75+4.05*motion.sprint)
  let v=new V(x,0,z).normalize().applyAxisAngle(up,this.yaw)
  if(speed){let d=Math.atan2(-v.x,-v.z)-this.root.rotation.y;this.root.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*ease}
  const steps=Math.max(1,Math.ceil(dt/.012))
- for(let i=0;i<steps;i++)this.move(v.x*speed*dt/steps,v.z*speed*dt/steps,dt/steps)
+ if(speed||!this.grounded||this.vy)for(let i=0;i<steps;i++)this.move(v.x*speed*dt/steps,v.z*speed*dt/steps,dt/steps)
  this.animate(dt,t,speed,!this.grounded)
  const target=this.p.clone();target.y+=playing?(this.firstPerson?1.7:1.38):1.24
  const pitch=playing?this.pitch:-.026
@@ -5472,13 +5606,19 @@ class NPCManager{
  let a=new Student(n,i+1),r=routes[i%4];a.route=r.concat(r.slice(1,-1).reverse())
  a.index=Math.floor(i/4*a.route.length/5);a.speed=1.1+rand()*.65;let [x,z]=a.route[a.index],[nx,nz]=a.route[(a.index+1)%a.route.length],f=.14+rand()*.7;a.p.set(x+(nx-x)*f,.07,z+(nz-z)*f);a.next=3+i*2;return a})
  }
+ visible(a){
+ const p=a.p
+ a.draw=p.distanceToSquared(player.p)<6400&&p.distanceToSquared(camera.position)>=6.25&&inView(p.x,p.y+1,p.z,1.7)
+ return a.draw
+ }
  update(dt,t){
- for(let a of this.staff)if(a.p.distanceToSquared(player.p)<6600)a.animate(dt,t,0)
+ for(let a of this.staff)if(this.visible(a))a.animate(dt,t,0)
  for(let a of this.list){
  const [x,z]=a.route[a.index],v=new V(x,.07,z).sub(a.p)
  if(v.length()<.15)a.index=(a.index+1)%a.route.length
  else{a.p.addScaledVector(v.normalize(),dt*a.speed);a.root.rotation.y=Math.atan2(-v.x,-v.z)}
- if(a.p.distanceToSquared(player.p)<6600)a.animate(dt,t,a.speed)
+ if(this.visible(a))a.animate(dt,t,a.speed)
+ else a.phase+=dt*8
  if(t>a.next){a.next=t+26+rand()*25;a.say(['Heading to CS 81','Studying on 2nd floor Library','Meet at Cayton patio?','Coffee after class?','See you at the Quad!'][Math.floor(rand()*5)])}
  }}
 }
@@ -5546,8 +5686,16 @@ class UIManager{
  c.font='bold 11px Arial';c.fillText('17th',-105,-149);c.fillText('17th',-19,197)
  }
  update(){
- const p=player.p,c=$('map').getContext('2d');c.drawImage(this.base,0,0,520,400);c.save();c.translate(284+p.x*.855,172+p.z*.87);c.rotate(-player.yaw)
+ const p=player.p
+ if(!this.radar){
+ this.radar=document.createElement('canvas');this.radar.width=520;this.radar.height=400
+ this.radar.getContext('2d').drawImage(this.base,0,0,520,400)
+ }
+ if(p.x!==this.mx||p.z!==this.mz||player.yaw!==this.myaw){
+ this.mx=p.x;this.mz=p.z;this.myaw=player.yaw
+ const c=$('map').getContext('2d');c.drawImage(this.radar,0,0);c.save();c.translate(284+p.x*.855,172+p.z*.87);c.rotate(-player.yaw)
  c.beginPath();c.moveTo(0,-19);c.lineTo(13,14);c.lineTo(0,9);c.lineTo(-13,14);c.closePath();c.strokeStyle='white';c.lineWidth=6;c.stroke();c.fillStyle='#0046dd';c.fill();c.restore()
+ }
  let zone='Main Quad',best=Infinity
  for(let a of places){let dist=Math.hypot(p.x-a.x,p.z-a.z,3*((a.level??.065)-p.y));if(dist<best){zone=a.name;best=dist}}
  if(p.x> -42&&p.x< -8&&p.z>=-88&&p.z< -4){
@@ -5588,7 +5736,8 @@ class UIManager{
  Math.abs((p.x-62)*Math.sin(.24)+(p.z-12)*Math.cos(.24))<11.6)zone='Campus Store'
  if($('zone').textContent!==zone)$('zone').textContent=zone
  for(let a of actors){
- if(performance.now()>a.until)a.text.hidden=true
+ if(!a.text.hidden&&performance.now()>a.until)a.text.hidden=true
+ if(a!==player&&!a.draw){if(!a.tag.hidden)a.tag.hidden=true;continue}
  const v=a.p.clone();v.y+=2.18
  const d=v.distanceTo(camera.position),pt=v.clone().project(camera)
  a.tag.hidden=d>26||d<3.15||Math.abs(pt.x)>1||Math.abs(pt.y)>1||pt.z>1||pt.z<0||obstruction(camera.position,v.sub(camera.position).normalize(),d)<d-.2
@@ -5613,15 +5762,22 @@ function renderFrame(){
  for(const {panel,s} of exitDoors){
  const open=Math.abs(x)<1.65&&y< -2.8&&z<libraryRamp.door+3.2&&(z>=libraryRamp.door||z>libraryRamp.door-1.4&&Math.abs(panel.position.x)>.8)
  panel.position.x=T.MathUtils.damp(panel.position.x,s*(open?2.09:.7),14,dt)}
- player.update(dt,t);contact.visible=player.grounded;contact.position.set(player.p.x,player.p.y+.012,player.p.z);npcs.update(dt,t);env.update(t,player.p)
- for(const a of actors)a.draw=a===player?player.distance>=1.6:a.p.distanceToSquared(player.p)<6400&&a.p.distanceToSquared(camera.position)>=6.25
+ player.update(dt,t);contact.visible=player.grounded;contact.position.set(player.p.x,player.p.y+.012,player.p.z)
+ viewMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
+ view.setFromProjectionMatrix(viewMatrix)
+ npcs.update(dt,t);env.update(t,player.p)
+ player.draw=player.distance>=1.6
  for(const parts of bodyBatch.values()){
  let i=0
  for(const [o,col,a] of parts)if(a.draw){
  parts.mesh.setMatrixAt(i,o.matrixWorld)
  parts.mesh.setColorAt(i++,actorColor.set(col))}
  parts.mesh.count=i
- parts.mesh.instanceColor.needsUpdate=parts.mesh.instanceMatrix.needsUpdate=true}
+ if(i){
+ upload(parts.mesh.instanceMatrix,0,i)
+ upload(parts.mesh.instanceColor,0,i)
+ }
+ }
  if(playing){if(t>=(ui.next??0)){ui.update();ui.next=t+1/24}
  $('liftCall').hidden=!nearLift(player.p)||panel.open||$('liftPanel').open||$('preferences').open}
  selectDetail(player.p)
