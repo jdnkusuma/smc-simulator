@@ -19,9 +19,12 @@ const {outputFiles} = await build({
 const game = await asset('game.js', outputFiles[0].contents)
 html = html.replace(/<script type="importmap">.*?<\/script>/, '')
   .replace(moduleTag, '<script type="module" src="'+game+'"></script>')
+// Show the same scene immediately while its full-size image is in flight.
+const preview = await readFile('quad-preview.webp')
+html = html.replace('url(quad-preview.webp)', 'url(data:image/webp;base64,' + preview.toString('base64') + ')')
 let guide = await readFile("campus-guide.html", "utf8")
 for (const source of ['node_modules/@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2',
-                      'node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2','node_modules/@fontsource/yellowtail/files/yellowtail-latin-400-normal.woff2','quad.jpg']) {
+                      'node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2','node_modules/@fontsource/yellowtail/files/yellowtail-latin-400-normal.woff2','quad.webp']) {
   const file = await asset(source.split('/').pop(), await readFile(source))
   html = html.replaceAll(source,file)
   guide = guide.replaceAll('/'+source,'/'+file)

@@ -8,6 +8,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="quad.webp" as="image" fetchpriority="high">
+<link rel="preload" href="node_modules/@fontsource/yellowtail/files/yellowtail-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="author" content="Jayden Kusuma">
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:site_name" content="SMC Simulator">
@@ -37,7 +39,7 @@ button:active{transform:translateY(2px)}
 a{color:inherit}
 @font-face{font-family:Yellowtail;src:url(node_modules/@fontsource/yellowtail/files/yellowtail-latin-400-normal.woff2);font-display:swap}
 #intro{--edge:max(5vw,var(--left));--ocean:#063979;background:var(--ocean);isolation:isolate;display:grid;align-items:center;padding-left:var(--edge)}
-#intro:before{content:"";position:absolute;inset:0 0 0 36%;background:url(quad.jpg) 70% center/cover no-repeat;clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);z-index:-1}
+#intro:before{content:"";position:absolute;inset:0 0 0 36%;background-image:url(quad.webp),url(quad-preview.webp);background-size:cover;background-position:70% center;background-repeat:no-repeat;clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);z-index:-1}
 #intro:after{content:"";position:absolute;inset:0 auto 0 36%;width:9.04%;background:#ffcd37;clip-path:polygon(94% 0,100% 0,6% 100%,0 100%);z-index:-1}
 .mast,footer{position:absolute;left:var(--edge);right:max(3vw,var(--right));display:flex;align-items:center;justify-content:space-between}
 .mast{top:max(4vh,var(--top));font-weight:650;letter-spacing:.015em;font-size:clamp(14px,1.24vw,20px);gap:10px}
@@ -192,6 +194,25 @@ header{position:sticky;z-index:1;top:0;padding:15px 0 10px;background:#fffdf8}
  #route{padding:10px;gap:6px}#detail{grid-column:1/3}#go{grid-row:1;padding:8px 12px}
 }
 @media(max-height:480px){#panel header,#route{padding:4px 10px}#panel h2,#detail{display:none}#panel #directorySearch{order:0;flex:1}#go{padding:8px 14px}}
+#start{position:relative;overflow:hidden}
+#choose[aria-busy=true]{color:var(--gold)}
+#choose[aria-busy=true] svg{display:none}
+#choose[aria-busy=true]:before{content:"";width:.8em;height:.8em;border:2px solid #ffda6266;border-top-color:var(--gold);border-radius:50%}
+@media(prefers-reduced-motion:no-preference){#choose[aria-busy=true]:before{animation:spin .8s linear infinite}}
+#start[aria-busy=true]{cursor:progress}
+#start[aria-busy=true] svg{display:none}
+#start[aria-busy=true] span{font-size:.81em}
+#start[aria-busy=true]:after{content:"";position:absolute;bottom:0;left:0;width:100%;height:4px;background:#925611;transform:scaleX(var(--done,.04));transform-origin:left}
+@media(prefers-reduced-motion:no-preference){
+ #start[aria-busy=true]:after{transition:transform .16s linear}
+ #start[aria-busy=true]:before{content:"";position:absolute;right:1em;height:.62em;width:.62em;border:.1em solid #05275755;border-top-color:#052757;border-radius:50%;animation:spin .8s linear infinite}
+ @keyframes spin{to{transform:rotate(360deg)}}
+}
+#loading{z-index:8;inset:auto 0 0;line-height:1.3}
+.booting #preferences :is(.row,#message,#fullscreen){display:none}
+#launch #loading{position:static;grid-column:1/-1;font-size:14px;text-align:left;background:none;padding:0}
+#launch.failed :is(#choose,#help){display:none}
+@media(max-width:360px),(max-height:460px){#launch #loading{font-size:12px}}
 </style>
 <canvas id="world"></canvas><div id="labels" hidden></div>
 <svg style="display:none"><symbol id="pin" viewBox="0 0 24 24"><path d="M20 10Q20 15 12 22Q4 15 4 10A8 8 0 1 1 20 10Z"/><circle cx="12" cy="10" r="2.6"/></symbol></svg>
@@ -200,8 +221,8 @@ header{position:sticky;z-index:1;top:0;padding:15px 0 10px;background:#fffdf8}
 <div id="launch">
 <h1><strong>SMC</strong> <b>Simulator<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 15Q118 -2 293 6L300 10Q149 6 5 20Z"/></svg></b></h1>
 <div class="actions">
-<button disabled id="start">Play<svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
-<button disabled id="choose"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zm6-2v15m6-12v15"/></svg>Fast travel</button>
+<button id="start"><span id="playText" role="status">Play</span><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+<button id="choose"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zm6-2v15m6-12v15"/></svg>Fast travel</button>
 <button id="help"><svg viewBox="0 0 24 24"><path d="M8 6h8q4 0 5 6l1 5q-1 5-6-1H8q-5 6-6 1l1-5q1-6 5-6zM6 11h4m-2-2v4m7-1h.1m2-2h.1"/></svg>Controls</button>
 </div></div>
 <footer><span><a href="/campus-guide.html">Campus guide</a> <a href="https://jaydenkusuma.com/projects/smc-simulator">Unofficial game by Jayden Kusuma</a></span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
@@ -240,12 +261,66 @@ header{position:sticky;z-index:1;top:0;padding:15px 0 10px;background:#fffdf8}
 <form id="message"><input id="chat" placeholder="Local chat" maxlength="86" aria-label="Local chat"><button id="send">Send</button></form>
 </dialog>
 <noscript>Enable JavaScript and WebGL 2 to play SMC Simulator.</noscript>
-<div id="loading">Loading campus<progress></progress></div>
+<div id="loading" role="alert" hidden></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script>
-window.addEventListener('error',e=>{if((e.target===window||e.target?.tagName==='SCRIPT')&&!document.querySelector('#loading').hidden)document.querySelector('#loading').textContent='Could not load the campus. Check WebGL and your internet connection, then reload.'},true)
+// The menu works while the game module is still on the network.
+window.campusBoot=(()=>{
+ const get=id=>document.getElementById(id)
+ const play=get('start'),map=get('choose'),text=get('playText'),dialog=get('preferences')
+ document.documentElement.classList.add('booting')
+ document.documentElement.classList.toggle('touch',matchMedia('(any-pointer: coarse)').matches||navigator.maxTouchPoints>0)
+ let pending=null,stage='Loading game…',ready=false,failed=false
+ function status(label,progress){
+ if(failed)return
+ stage=label
+ if(pending==='start'&&text.textContent!==label)text.textContent=label
+ play.style.setProperty('--done',progress)
+ }
+ function request(action){
+ pending=action
+ play.setAttribute('aria-busy','true')
+ text.textContent=stage
+ if(action==='choose'){
+ play.removeAttribute('aria-busy');text.textContent='Play'
+ map.setAttribute('aria-busy','true')
+ }else map.removeAttribute('aria-busy')
+ }
+ if(['#quad','#library-ramp','#library','#atrium','#gallery','#commons','#cayton','#ssc'].includes(location.hash))request('start')
+ play.onclick=()=>request('start')
+ map.onclick=()=>request('choose')
+ get('help').onclick=()=>{
+ pending=null;play.removeAttribute('aria-busy');map.removeAttribute('aria-busy')
+ if(!failed)text.textContent='Play'
+ get('optionsTitle').textContent='Controls';get('message').hidden=true;dialog.showModal()
+ }
+ dialog.querySelector('.dismiss').onclick=()=>dialog.close()
+ function fail(error){
+ if(failed)return
+ failed=true
+ console.error(error)
+ get('launch').classList.add('failed')
+ play.parentElement.append(get('loading'))
+ get('loading').hidden=false
+ get('loading').textContent=/webgl/i.test(error?.message||'')?'3D graphics unavailable. Enable WebGL 2 or try another browser.':'Couldn’t load the game. Check your connection and try again.'
+ play.removeAttribute('aria-busy');play.disabled=false;text.textContent='Retry'
+ play.onclick=()=>location.reload();map.disabled=true;map.removeAttribute('aria-busy')
+ }
+ window.addEventListener('error',e=>{
+ if(!ready&&e.target?.tagName==='SCRIPT')fail(e.error)
+ },true)
+ return {status,fail,finish(){
+ ready=true
+ document.documentElement.classList.remove('booting')
+ play.removeAttribute('aria-busy');map.removeAttribute('aria-busy')
+ text.textContent='Play'
+ return failed?null:pending
+ }}
+})()
 </script>
 <script type="module">
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import * as T from 'three'
 import {Sky} from 'three/addons/objects/Sky.js'
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js'
@@ -254,9 +329,17 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js'
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js'
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js'
 import {FXAAShader} from 'three/addons/shaders/FXAAShader.js'
+async function initialize(boot){
+ // Yield to input and paint between real startup milestones.
+ async function stage(name,label,progress){
+ performance.mark('smc-'+name)
+ boot.status(label,progress)
+ if(window.scheduler?.yield)await window.scheduler.yield()
+ else await new Promise(resolve=>setTimeout(resolve,0))
+ }
+ await stage('engine','Starting graphics…',.1)
 const $=s=>document.getElementById(s),V=T.Vector3,pi=Math.PI,tau=2*pi,clamp=T.MathUtils.clamp,rand=T.MathUtils.seededRandom
-const touch=matchMedia('(any-pointer: coarse)').matches||navigator.maxTouchPoints>0
-document.documentElement.classList.toggle('touch',touch)
+const touch=document.documentElement.classList.contains('touch')
 rand(81)
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(54,1,.06,950),renderer=new T.WebGLRenderer({canvas:$('world'),powerPreference:'high-performance'})
 const floatTargets=renderer.extensions.has('EXT_color_buffer_float')||renderer.extensions.has('EXT_color_buffer_half_float')
@@ -273,11 +356,15 @@ function paint(w,h,fn){
 class ProceduralMaterials{
  constructor(){
  const surface=(color,type,repeat,bump=.04)=>{
- const tex=paint(1024,1024,(c,w,h)=>{
+ const tex=paint(512,512,(c,w,h)=>{
+ c.scale(.5,.5);w*=2;h*=2
  c.fillStyle='#dedede';c.fillRect(0,0,w,h)
- for(let i=0;i<75000;i++){
+ for(let i=0;i<14500;i++){
  c.fillStyle=rand()<.5?'#ffffff55':'#11111118'
- c.fillRect(rand()*w,rand()*h,type==='cement'?rand()*15:rand()*5,type==='grass'?rand()*12:2)}
+ c.fillRect(rand()*w,rand()*h,type==='cement'?rand()*25:rand()*11,type==='grass'?rand()*22:4)}
+ // Keep the campus seed independent of how many flecks we rasterize.
+ const skip=(75000-14500)*(type==='grass'?5:4)
+ for(let i=0;i<skip;i++)rand()
  c.fillStyle='#0003'
  if(type==='paver'||type==='cement')for(let y=0;y<h;y+=128){
  c.fillRect(0,y,w,3);for(let x=type==='paver'&&y%256?128:0;x<w;x+=256)c.fillRect(x,y,3,128)}
@@ -305,6 +392,7 @@ class ProceduralMaterials{
  this.foliage.onBeforeCompile=s=>{s.uniforms.wind=this.wind;s.vertexShader='uniform float wind;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed.y+=0.12*uv.x*sin(wind*1.7+instanceMatrix[3].x+position.x);')}
  }
 }
+await stage('materials','Starting graphics…',.17)
 const m=new ProceduralMaterials(),cube=new T.BoxGeometry(),round=new T.CylinderGeometry(1,1,1,touch?10:18),ball=new T.SphereGeometry(1,touch?8:12,touch?6:8),leaf=new T.IcosahedronGeometry(1,0),matCache=new Map(),batches=new Map(),dummy=new T.Object3D()
 function material(k){if(k.isMaterial)return k;if(!matCache.has(k))matCache.set(k,standard(k));return matCache.get(k)}
 function put(g,col,x,y,z,w,h,d,ry=0,rx=0,rz=0,tint){
@@ -323,9 +411,15 @@ const box=(...a)=>put(cube,...a),cyl=(c,x,y,z,r,h)=>put(round,c,x,y,z,r,h,r),blu
 const localBatches=[],lastSelection=new V(Infinity,0,0)
 function selectDetail(point){
  if(point.distanceToSquared(lastSelection)<36)return
- const detail=(touch?[.74,1,1.43]:[.96,1.48,2.25])[quality]**2
+ const distanceScale=(touch?[.74,1,1.43]:[.96,1.48,2.25])[quality],detail=distanceScale**2
  lastSelection.copy(point)
- for(const {mesh,matrices,colors,ranges} of localBatches){
+ for(const {mesh,matrices,colors,ranges,maxRange} of localBatches){
+ const sphere=mesh.boundingSphere
+ const dx=point.x-sphere.center.x,dz=point.z-sphere.center.z
+ if(dx*dx+dz*dz>(sphere.radius+maxRange*distanceScale)**2){
+ mesh.visible=false
+ continue
+ }
  let n=0
  for(let i=0;i<ranges.length;i++){
  const x=matrices[i*16+12]-point.x,z=matrices[i*16+14]-point.z
@@ -336,21 +430,36 @@ function selectDetail(point){
  n++
  }
  mesh.count=n;mesh.visible=n>0
- mesh.instanceMatrix.needsUpdate=true
- if(colors)mesh.instanceColor.needsUpdate=true
+ if(n){
+ const attr=mesh.instanceMatrix
+ attr.clearUpdateRanges();attr.addUpdateRange(0,n*16);attr.needsUpdate=true
+ if(colors){
+ const color=mesh.instanceColor
+ color.clearUpdateRanges();color.addUpdateRange(0,n*3);color.needsUpdate=true
+ }
+ }
  }
 }
-function flush(){
+async function flush(){
+ const tint=new T.Color()
+ let lastYield=performance.now()
  for(const {g,mat,items} of batches.values()){
+ if(performance.now()-lastYield>18){
+ await stage('instances','Preparing the scene…',.77)
+ lastYield=performance.now()
+ }
  const mesh=new T.InstancedMesh(g,mat,items.length)
- items.forEach(([matrix,t],i)=>{mesh.setMatrixAt(i,matrix);if(t!==undefined)mesh.setColorAt(i,new T.Color(t))})
+ items.forEach(([matrix,t],i)=>{mesh.setMatrixAt(i,matrix);if(t!==undefined)mesh.setColorAt(i,tint.set(t))})
  {
  mesh.computeBoundingSphere()
+ mesh.matrixAutoUpdate=false
+ let maxRange=0
  const ranges=Float32Array.from(items,([matrix])=>{
  const size=matrix.getMaxScaleOnAxis()
  const range=g===feather?67:size<.45?26:size<1?39:size<2?52:size<5?82:size<9?115:185+size
+ maxRange=Math.max(maxRange,range)
  return range*range})
- localBatches.push({mesh,ranges,matrices:mesh.instanceMatrix.array.slice(),colors:mesh.instanceColor?.array.slice()})
+ localBatches.push({mesh,ranges,maxRange,matrices:mesh.instanceMatrix.array.slice(),colors:mesh.instanceColor?.array.slice()})
  }
  mesh.receiveShadow=true;mesh.castShadow=mat!==softShadow&&mat!==m.path&&mat!==m.paving&&mat!==m.grass;scene.add(mesh)}
  batches.clear()
@@ -359,7 +468,8 @@ const signs=new Map()
 function sign(label,x,y,z,w,h,angle=0,bg='#003c89',fg='white'){
  let key=label+bg+fg
  if(!signs.has(key)){
- const map=paint(1536,Math.max(60,Math.round(1536*h/w)),(c,W,H)=>{
+ const width=Math.min(touch?384:768,Math.max(96,label.length*28,Math.round(w*72)))
+ const map=paint(width,clamp(Math.round(width*h/w),40,384),(c,W,H)=>{
  c.fillStyle=bg;c.fillRect(0,0,W,H);c.fillStyle=fg;c.font='bold '+Math.floor(H*.65)+'px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(label,W/2,H*.54,W*.94)})
  signs.set(key,standard(white,{map,emissiveMap:map,emissive:0x888888}))
  }
@@ -413,6 +523,7 @@ function table(x,z){
  block(x,z,2,2.7,.92);block(x,z,3.7,3.7,.75,false,2.64)
 }
 // Campus-specific architecture. +Z faces Pearl, dimensions are in metres.
+await stage('textures','Starting graphics…',.23)
 const pearl=0xe5e1d8,aluminum=0xb9bfc1,graphite=0x343c44,sand=0xd6b387,
  atrium=standard(0x4c9daa,{metalness:.48,roughness:.16,envMapIntensity:1.45}),
  cobalt=standard(0x32567b,{metalness:.47,roughness:.19}),
@@ -2931,7 +3042,8 @@ const blueWall=facadeGlass('#0e3154','#537f95','#354640')
 const bronzeWall=facadeGlass('#344552','#a49976','#4c4435')
 const charcoalWall=facadeGlass('#13232e','#475669','#223338')
 function lettering(name,w,h,font='Arial',color='#fffcf2'){
- const map=paint(1024,Math.max(64,Math.round(1024*h/w)),(c,W,H)=>{
+ const width=Math.min(768,Math.max(96,name.length*40))
+ const map=paint(width,clamp(Math.round(width*h/w),64,384),(c,W,H)=>{
  c.font=Math.floor(H*.8)+'px '+font;c.textAlign='center';c.textBaseline='middle'
  c.fillStyle='#0b1422';c.fillText(name,W/2+2,H*.58,W*.96)
  c.fillStyle=color;c.fillText(name,W/2,H*.54,W*.96)})
@@ -4180,7 +4292,6 @@ function gardenCourt(){
  for(let a of [-1,1])box(0x77644e,x+a,.26,z+.28,.14,.52,.51)}
 }
 
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 const jets=[]
 const spray=new T.MeshBasicMaterial({color:0xd5fbff,transparent:true,opacity:.72})
 // Local metres, aligned to Pico. Street anchors from OSM, program and construction from SMC Main Map 8-26C.
@@ -4232,6 +4343,8 @@ function planting(){
 
  for(let x of [-124,-136,-158,-176]){lamp(x,-72);bench(x,-70)}
  for(let x of [23,27,30]){agave(x,39.67,.73);shade(x,39.67,1.5,1.5)}
+ // All solid geometry is complete. Reuse the physics grid for scattered leaves and arrivals.
+ indexSolids()
  for(let i=0;i<750;i++){
  let x=rand()*84-39,z=rand()*138-96
  if((i%3===0||Math.abs(x)>15)&&openSpot(x,z,.1))
@@ -4599,8 +4712,23 @@ function perimeter(){
  tree(208+(z+130)*.036,z)
  }
 }
+// Index each rotated solid by its world bounds. Query locally on each physics substep.
+const spatial=new Map()
+const cellKey=(i,j)=>i*2048+j
+function indexSolids(){
+for(const b of solids){
+ const dx=Math.abs(b.c??1)*b.w/2+Math.abs(b.s??0)*b.d/2+1
+ const dz=Math.abs(b.s??0)*b.w/2+Math.abs(b.c??1)*b.d/2+1
+ for(let i=Math.floor((b.x-dx)/8);i<=Math.floor((b.x+dx)/8);i++)
+ for(let j=Math.floor((b.z-dz)/8);j<=Math.floor((b.z+dz)/8);j++){
+ const k=cellKey(i,j)
+ if(!spatial.has(k))spatial.set(k,[])
+ spatial.get(k).push(b)}
+}
+}
+function nearby(x,z){return spatial.get(cellKey(Math.floor(x/8),Math.floor(z/8)))||[]}
 class CampusBuilder{
- constructor(){
+ async build(){
  seventeenth()
  perimeter()
  for(let i=0;i<100;i++){
@@ -4608,21 +4736,38 @@ class CampusBuilder{
  if(x< -240&&z< -120&&z> -215){x-=76;z-=36}
  box(i%2?m.wall:m.stone,x,h/2,z,18+rand()*28,h,32,a);tree(x*.86,z*.85)
  }
- this.buildings();this.athletics();this.quad();this.details();planting();flush()
+ await this.buildings()
+ await stage('field','Building campus…',.64)
+ this.athletics()
+ await stage('quad','Building campus…',.67)
+ this.quad()
+ await stage('paths','Building campus…',.69)
+ this.details();planting()
+ await stage('batches','Preparing the scene…',.74)
+ await flush()
  }
- buildings(){
+ async buildings(){
+ await stage('parking','Building campus…',.31)
  place('Main Quad','Central lawns and fountain walk',3.7,9,pi+.26)
  parkingDeck(4,-181,-150,113,35)
  parkingDeck(3,-128,-29,130,49)
+ await stage('west','Building campus…',0.36)
  westernCampus()
  lowCampus();picoOffices()
  picoClassrooms()
+ await stage('north','Building campus…',0.41)
  theatre();ssc()
  artStudios();artWalk()
- eastCampus();picoFrontage();westRoads();microforest()
+ await stage('east','Building campus…',0.46)
+ eastCampus()
+ await stage('gardens','Building campus…',.49)
+ picoFrontage();westRoads();microforest()
+ await stage('library','Building campus…',0.52)
  libraryCommons();theatreRestroom()
+ await stage('media','Building campus…',.55)
  mediaCenter();pearlStreet()
  athleticFacade()
+ await stage('science','Building campus…',0.58)
  scienceCourt();gardenCourt()
  for(let i=0;i<5;i++){box(m.grass,113,.13,-29-i*6,15,.24,4);for(let j=0;j<10;j++)bush(107+rand()*12,.55,-29-i*6,.68)}
  place('Organic Learning Garden','Raised beds next to the Art Complex',111,-19)
@@ -4768,7 +4913,9 @@ class CampusBuilder{
  block(124,-65,3,3,4)
  }
 }
-new CampusBuilder()
+await stage('streets','Building campus…',.27)
+await new CampusBuilder().build()
+await stage('lighting','Preparing the scene…',.8)
 scene.add(new T.Mesh(mergeGeometries(jets),spray));jets.forEach(g=>g.dispose());jets.length=0
 const sky=new Sky(),sun=new T.DirectionalLight(),hemi=new T.HemisphereLight(0xc8e4ff,0xffd2a6,1.75)
 class EnvironmentSystem{
@@ -4832,14 +4979,15 @@ function campusReflections(){
 }
 
 const env=new EnvironmentSystem()
+await stage('people','Preparing the scene…',.87)
 let quality=1,playing=false,composer,bloom,fxaa
 // Avoid full-scene reflection probes and offscreen postprocessing on phones.
 function enableEffects(){
  if(touch||!floatTargets||composer)return
  for(const {mesh,matrices,colors} of localBatches){
  mesh.count=matrices.length/16;mesh.visible=true
- mesh.instanceMatrix.array.set(matrices);mesh.instanceMatrix.needsUpdate=true
- if(colors){mesh.instanceColor.array.set(colors);mesh.instanceColor.needsUpdate=true}}
+ mesh.instanceMatrix.array.set(matrices);mesh.instanceMatrix.clearUpdateRanges();mesh.instanceMatrix.needsUpdate=true
+ if(colors){mesh.instanceColor.array.set(colors);mesh.instanceColor.clearUpdateRanges();mesh.instanceColor.needsUpdate=true}}
  campusReflections()
  composer=new EffectComposer(renderer)
  bloom=new UnrealBloomPass(new T.Vector2(500,300),.17,.42,.93)
@@ -4865,8 +5013,7 @@ function resize(){
  composer?.setSize(Math.floor(w*ratio),Math.floor(h*ratio))
  camera.clearViewOffset();camera.aspect=w/h
  camera.fov=touch?clamp(55+26*(1-w/h),55,75):54
- if(!playing&&w<h)camera.setViewOffset(w,h,0,h*.16,w,h)
- else if(!playing&&(touch||w>660))camera.setViewOffset(w,h,-w*.17,0,w,h)
+
  camera.updateProjectionMatrix()
  if(fxaa)fxaa.uniforms.resolution.value.set(1/(w*ratio),1/(h*ratio))
 }
@@ -4886,7 +5033,6 @@ function setQuality(q){
 function save(k,v){try{localStorage.setItem('smc-'+k,String(v))}catch{}}
 function saved(k,fallback){try{return localStorage.getItem('smc-'+k)??fallback}catch{return fallback}}
 setQuality(clamp(parseInt(saved('quality',1))||0,0,2));window.onresize=resize
-import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 const soft=new RoundedBoxGeometry(1,1,1,1,.18),actors=[],bodyBatch=new Map()
 class Student{
  constructor(name,i,staff=false){
@@ -4978,7 +5124,8 @@ function overlaps(b,x,z,r=.34){
 }
 function lift(b,x){return b.grade?(x-b.x)*b.grade:0}
 function openSpot(x,z,r=.65,y=groundAt(x,z,0)){
- return !solids.some(b=>b.y+lift(b,x)<y+1.9&&b.h+lift(b,x)>y+(b.walk?.12:.001)&&overlaps(b,x,z,r))
+ const candidates=spatial.size&&r<=.7?nearby(x,z):solids
+ return !candidates.some(b=>b.y+lift(b,x)<y+1.9&&b.h+lift(b,x)>y+(b.walk?.12:.001)&&overlaps(b,x,z,r))
 }
 places.unshift(places.splice(places.findIndex(a=>a.name==='Main Quad'),1)[0])
 const arrivals={
@@ -4998,19 +5145,6 @@ for(let a of places){
  const {x,z}=a
  for(let i=1;i<1400&&!openSpot(a.x,a.z);i++){a.x=x+.54*Math.sqrt(i)*Math.sin(i*2.4);a.z=z+.54*Math.sqrt(i)*Math.cos(i*2.4)}
 }
-// Index each rotated solid by its world bounds. Query locally on each physics substep.
-const spatial=new Map()
-const cellKey=(i,j)=>i*2048+j
-for(const b of solids){
- const dx=Math.abs(b.c??1)*b.w/2+Math.abs(b.s??0)*b.d/2+1
- const dz=Math.abs(b.s??0)*b.w/2+Math.abs(b.c??1)*b.d/2+1
- for(let i=Math.floor((b.x-dx)/8);i<=Math.floor((b.x+dx)/8);i++)
- for(let j=Math.floor((b.z-dz)/8);j<=Math.floor((b.z+dz)/8);j++){
- const k=cellKey(i,j)
- if(!spatial.has(k))spatial.set(k,[])
- spatial.get(k).push(b)}
-}
-function nearby(x,z){return spatial.get(cellKey(Math.floor(x/8),Math.floor(z/8)))||[]}
 const keys=new Set(),panel=$('panel')
 // Track movement and camera touches independently, even when fingers cross.
 const stick=$('stick'),knob=stick.querySelector('i'),lookPointers=new Map()
@@ -5352,11 +5486,23 @@ const npcs=new NPCManager();initPeople()
 class UIManager{
  constructor(){
  $('liftCall').onclick=chooseLevel
- $('start').onclick=()=>{playing=true;$('intro').hidden=true;$('hud').hidden=$('labels').hidden=false;resize()
+ $('start').onclick=()=>{
+ if(playing)return
+ if($('preferences').open)$('preferences').close()
+ playing=true
+ $('start').setAttribute('aria-busy','true')
+ $('playText').textContent='Entering campus…'
+ $('start').style.setProperty('--done',.97)
+ $('choose').disabled=$('help').disabled=true
+ resize()
+ }
+ this.reveal=()=>{
+ performance.mark('smc-playable')
+ $('intro').hidden=true;$('hud').hidden=$('labels').hidden=false
  setTimeout(()=>$('hints').classList.add('dismissed'),9000)
  if($('padToggle').checked){$('gestureTip').hidden=false;setTimeout(()=>$('gestureTip').hidden=true,4800)}}
  $('time').oninput=()=>env.time();$('quality').onclick=()=>{setQuality((quality+1)%3);save('quality',quality)}
- $('start').disabled=$('choose').disabled=false
+
  setupControls($('world'))
  const chat=$('chat')
  chat.onfocus=()=>keys.clear()
@@ -5449,11 +5595,18 @@ class UIManager{
  if(!a.tag.hidden){a.tag.style.left=(pt.x+1)*50+'%';a.tag.style.top=(1-pt.y)*50+'%'}}
  }
 }
+await stage('controls','Preparing the scene…',.91)
 const actorColor=new T.Color(),ui=new UIManager(),clock=new T.Clock()
+// Draw once behind the menu. Leave the GPU idle until Play or fast travel.
+let warmed=false
 function frame(){
+ if(warmed)return renderFrame()
+ try{renderFrame()}catch(error){boot.fail(error)}
+}
+function renderFrame(){
  const delta=clock.getDelta(),dt=Math.min(.075,delta),t=clock.elapsedTime
  pollPad(dt)
- if(!playing||document.hidden||panel.open||$('preferences').open||$('liftPanel').open){
+ if(document.hidden||panel.open||$('preferences').open||$('liftPanel').open||(!playing&&warmed)){
  requestAnimationFrame(frame);return}
  adapt(delta)
  const {x,z,y}=player.p
@@ -5473,9 +5626,10 @@ function frame(){
  $('liftCall').hidden=!nearLift(player.p)||panel.open||$('liftPanel').open||$('preferences').open}
  selectDetail(player.p)
  if(quality===2&&composer)composer.render();else renderer.render(scene,camera)
+ warmed=true
+ if(playing&&!$('intro').hidden)ui.reveal()
  requestAnimationFrame(frame)
 }
-$('loading').hidden=true
 // Shareable starting points keep a single canonical game URL.
 function openStartPoint(){
  const target=new Map([['#quad','Main Quad'],['#library-ramp','Library • Exit Ramp'],['#library','SMC Library'],['#atrium','Library • Atrium'],['#gallery','Library • Reading Gallery'],['#commons','Library Commons • Computers'],['#cayton','Cayton • Courtyard'],['#ssc','SSC • Elevators']]).get(location.hash)
@@ -5485,6 +5639,11 @@ function openStartPoint(){
  player.travel(stop);ui.next=0
 }
 window.addEventListener('hashchange',openStartPoint)
+const action=boot.finish()
+performance.mark('smc-ready')
 openStartPoint()
-frame()
+if(action&&!playing)$(action).click()
+requestAnimationFrame(frame)
+}
+initialize(window.campusBoot).catch(window.campusBoot.fail)
 </script></html>
