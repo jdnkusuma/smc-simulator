@@ -101,25 +101,14 @@ dialog::backdrop{background:#02162cb0}
 h2{margin:0;letter-spacing:-.8px;font-size:26px;font-weight:800;line-height:44px}
 dialog button{background:#e2ecf9;padding:11px 14px;min-height:44px;border-radius:5px}
 #close,.dismiss{float:right;font-size:25px;width:44px;border-radius:50%;padding:0}
-#panel{padding-top:0}
+
 header{position:sticky;z-index:1;top:0;padding:15px 0 10px;background:#fffdf8}
 #directorySearch,#chat{display:block;color:var(--ink);background:white;border:1px solid #c4d3e8;padding:11px 12px;font-size:16px;height:46px;border-radius:5px;width:100%;min-width:0;user-select:text;-webkit-user-select:text}
 #directorySearch{margin:12px 0}
-#filters,#floors,#message{display:flex;gap:8px;overflow:auto;scrollbar-width:thin}
-#filters{gap:18px;scrollbar-width:none;border-bottom:1px solid #c7cdd7}
-#filters button{padding:0 1px;white-space:nowrap;background:none;color:#516072;border-radius:0;border-bottom:3px solid transparent}
-#filters button[aria-pressed=true]{color:#053979;border-color:#053979}
+#floors,#message{display:flex;gap:8px;overflow:auto;scrollbar-width:thin}
 #send,#floors button,#quality{background:#063979;color:white}
-#cards{display:flex;flex-direction:column;margin:4px 0 18px}
-#cards button{border-radius:0;text-align:left;color:var(--ink);background:none;border-bottom:1px solid #d9dce1;font-size:17px;padding:14px 40px 14px 4px;position:relative}
-#cards button:after{content:'→';position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:22px;color:#154e88}
-#cards button:is(:focus-visible,:hover){background:#edf2f7}
-#cards button:focus-visible{outline-offset:-3px}
 #floors button:disabled{background:#f6cd43;color:#122848}
 #floors button{min-width:46px}
-#panelHelp{font-variant-numeric:tabular-nums}
-@media(max-width:510px) and (min-height:480px){#filters{display:grid;grid-template-columns:repeat(3,1fr);gap:0}#filters button{font-size:14px}#directorySearch{margin:8px 0 0}}
-#filters button:focus-visible{outline-offset:-4px}
 #hints{transition:opacity .35s}
 #hints.dismissed{opacity:0}
 @media(prefers-reduced-motion:no-preference){
@@ -128,15 +117,14 @@ header{position:sticky;z-index:1;top:0;padding:15px 0 10px;background:#fffdf8}
  #start svg{transition:transform .2s}
  @keyframes enter{from{opacity:0;transform:translateY(8px)}}
  @keyframes confirm{50%{box-shadow:0 0 0 3px var(--gold)}}}
-#cards span{display:block;font-size:13px;font-weight:450;margin-top:5px;color:#475f77;line-height:1.35}
 #preferences,#liftPanel{width:min(440px,calc(100vw - var(--left) - var(--right)))}
-#preferences p,#panelHelp{line-height:1.5;color:#475f77}#floors{margin-bottom:15px}
+#preferences p{line-height:1.5;color:#475f77}#floors{margin-bottom:15px}
 .row{display:flex;align-items:center;justify-content:space-between;min-height:50px;gap:9px;font-weight:650;border-bottom:1px solid #dbe5f3;padding:6px 0}
 .row input{accent-color:var(--blue);min-width:0;width:42%;height:28px;cursor:pointer}
 .row input[type=checkbox]{width:24px}
 #message{margin-top:15px}
 #fullscreen{width:100%;margin-top:12px}
-@media(hover:hover){#cards button:hover,dialog button:hover{background:#cee5ff;filter:none}}
+@media(hover:hover){dialog button:hover{background:#cee5ff;filter:none}}
 @media(max-width:780px){#hints{display:none}dialog{padding:16px}h2{font-size:22px}footer{font-size:11px}}
 .touch .zone{font-size:14px;padding:0 12px}
 .touch #hints{display:none}
@@ -157,15 +145,14 @@ header{position:sticky;z-index:1;top:0;padding:15px 0 10px;background:#fffdf8}
  .touch #gestureTip,.touch #liftCall{bottom:var(--bottom)}
  .touch .radar{top:calc(var(--top) + 52px)}
  .touch #map{width:81px}
- #panelHelp{display:none}header{padding:5px 0}#directorySearch{margin:5px 0}
+ header{padding:5px 0}#directorySearch{margin:5px 0}
 }
 @media(max-height:360px){
  .touch #map{display:none}.touch #directory{min-width:82px;height:40px}
  .touch #gestureTip{display:none}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}}
-#panel button:focus-visible,dialog input:focus-visible{scroll-margin-top:196px}
-#panel{scroll-padding-bottom:12px}
+
 #padHelp{font-size:14px;margin:12px 0;cursor:pointer}
 .instructions>div{display:flex;align-items:center;justify-content:space-between;padding:4px 0}
 .instructions kbd{border-color:#a7b6c5;margin:0}
@@ -173,9 +160,38 @@ header{position:sticky;z-index:1;top:0;padding:15px 0 10px;background:#fffdf8}
 
 @media(orientation:portrait) and (max-height:700px){h1{font-size:min(36vw,15vh)}footer span{font-size:11px}}
 @media(max-width:360px){.actions{font-size:13px}}
-#cards button:focus-visible{outline-color:var(--blue)}
-#panel a{text-underline-offset:3px}
 
+
+#panel{width:min(827px,calc(100vw - var(--left) - var(--right)));height:min(810px,calc(100dvh - var(--top) - var(--bottom)));padding:0}
+#panel[open]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+#panel header{display:flex;gap:14px;align-items:center;padding:12px 16px}
+#panel h2{white-space:nowrap}
+#panel #directorySearch{margin:0;flex:1}
+#close{flex:none}
+#viewport{display:grid;grid-template-columns:100%;align-items:safe center;cursor:grab;overflow:auto;overscroll-behavior:contain;background:#bacbd2;scrollbar-width:thin;height:100%}
+#paper{min-width:660px;aspect-ratio:1.3;position:relative;margin:auto}
+#atlas{position:absolute;inset:0;width:100%;height:100%}
+#plot{background:#bacbd2;position:relative;min-height:0;min-width:0}
+#paper .pin{position:absolute;transform:translate(-50%,-50%);color:white;background:#082e57;font-size:13px;border-radius:4px;min-height:34px;padding:5px 9px;box-shadow:0 1px 4px #07264255;border:1px solid white}
+#paper .pin:is(:hover,[aria-pressed=true]),#go{background:#ffd449;color:#092e54}
+#paper .pin[aria-pressed=true]{border:2px solid #082e57;z-index:1}
+#landing,#here{position:absolute;transform:translate(-50%,-50%);background:#e74b28;width:14px;height:14px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 2px #902e18;pointer-events:none;z-index:2}
+#here{background:#0276fc;box-shadow:0 0 0 5px #0072ff55}
+#landing{z-index:0}
+#mapCredit{position:absolute;bottom:9px;left:9px;color:#174665;font:11px Arial;background:#f6f2dfde;padding:4px}
+#zoom{position:absolute;bottom:8px;right:12px;display:flex;gap:2px;z-index:3}
+#zoom button{background:white;width:44px;padding:0;font-size:22px;box-shadow:0 1px 5px #062f5d40}
+#route{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:12px 16px;gap:5px 12px;align-items:center}
+#destination{border:1px solid #c4d3e8;border-radius:4px;background:white;color:var(--ink);min-width:0;width:100%;font:700 16px Outfit,sans-serif;padding:9px 6px;opacity:1}
+#detail{font-size:13px;line-height:1.25}
+#go{grid-column:2;grid-row:1/3;font-size:17px;padding:14px 28px}
+@media(max-width:600px){
+ #panel header{flex-wrap:wrap;gap:5px;padding:6px 10px 10px}
+ #panel #directorySearch{order:3;flex-basis:100%}#close{margin-left:auto}
+ #paper .pin{padding:4px 6px;font-size:12px}
+ #route{padding:10px;gap:6px}#detail{grid-column:1/3}#go{grid-row:1;padding:8px 12px}
+}
+@media(max-height:480px){#panel header,#route{padding:4px 10px}#panel h2,#detail{display:none}#panel #directorySearch{order:0;flex:1}#go{padding:8px 14px}}
 </style>
 <canvas id="world"></canvas><div id="labels" hidden></div>
 <svg style="display:none"><symbol id="pin" viewBox="0 0 24 24"><path d="M20 10Q20 15 12 22Q4 15 4 10A8 8 0 1 1 20 10Z"/><circle cx="12" cy="10" r="2.6"/></symbol></svg>
@@ -205,7 +221,11 @@ header{position:sticky;z-index:1;top:0;padding:15px 0 10px;background:#fffdf8}
 </div>
 <button id="liftCall" hidden>Elevators  ·  E</button>
 <dialog id="liftPanel"><h2>Parking Structure 3</h2><p>Choose a floor</p><div id="floors"></div><form method="dialog"><button>Cancel</button></form></dialog>
-<dialog id="panel" aria-label="Fast travel"><header><button id="close" aria-label="Close">×</button><h2>Fast travel</h2><input type="search" placeholder="Search by building, room or service" aria-label="Find a destination" id="directorySearch"><div id="filters" aria-label="Categories"></div></header><span id="panelHelp" role="status"></span><div id="cards"></div><p id="emptySearch" hidden>No destinations found.</p><a href="https://www.openstreetmap.org/copyright" target="_blank">Street layout © OpenStreetMap contributors</a></dialog>
+<dialog id="panel" aria-label="Fast travel">
+<header><h2>Fast travel</h2><input type="search" placeholder="Find a building or room" aria-label="Find a destination" id="directorySearch"><button id="close" autofocus aria-label="Close">×</button></header>
+<div id="plot"><div id="viewport"><div id="paper"><canvas id="atlas" width="1560" height="1200"></canvas><div id="here" title="You are here"></div><div id="landing"></div></div></div>
+<a id="mapCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><div id="zoom"><button id="smaller" aria-label="Zoom out">−</button><button id="larger" aria-label="Zoom in">+</button></div></div>
+<div id="route"><select id="destination" aria-label="Destination at selected landmark"></select><span id="detail" role="status"></span><button id="go">Go →</button></div></dialog>
 <dialog id="preferences" aria-labelledby="optionsTitle">
 <button class="dismiss" aria-label="Close settings">×</button><h2 id="optionsTitle">Settings</h2>
 <p class="touchOnly">Drag the stick to walk. Push to the edge to sprint. Swipe to look, pinch to zoom and tap the arrow to jump.</p>
@@ -552,10 +572,10 @@ function libraryInside(){
  part(ink,29.86,.021,91,6.33,.04,8.4)
  // Main entry, facing west. Wood soffit, vestibule clock and paired gates.
  const libraryCarpet=standard(white,{map:paint(256,256,c=>{
- c.fillStyle='#898580';c.fillRect(0,0,256,256)
+ c.fillStyle='#a09b93';c.fillRect(0,0,256,256)
  for(let i=0;i<8200;i++){
- c.fillStyle=i%2?'#332f2d30':'#e4ded731'
- c.fillRect((i*43.73)%256,128+127*Math.sin(i*12.21),1,3)}
+ c.fillStyle=i%2?'#332f2d19':'#e4ded720'
+ c.fillRect((i*43.73)%256,(i*85.69+i*i*.327)%256,1,3)}
  })})
  libraryCarpet.map.repeat.set(11,15)
  const maple=0xd3ac78,cement=0x99948d,denim=0x284966,steelBlue=0x38526a
@@ -614,10 +634,8 @@ function libraryInside(){
  box(pearl,x,.44,40.42,6.92,.31,.86)
  block(x,40.42,6.92,.86,.59,true)
  for(let j of [-1,1])box(m.stone,x+j*2,.2,40.42,.37,.4,.68)}
- for(let x of [5.7,11.7,17.7,23.7]){
- box(graphite,x,1.94,45.9,6,.21,3.78)
- for(let i=0;i<5;i++)box(steel,x-2.4+1.2*i,1.94,45.68,.085,3.83,.26)}
- wall(pearl,11.5,45.9,27,.24,3.74,-.78)
+ wall(m.glass,6.5,46,17,.22,3.87)
+ wall(pearl,20,45.9,10,.24,3.74)
  sign('RAMP UP  →',0,-2.16,41.14,2.94,.43,0,'#144676')
  sign('EXIT ONLY',-1.88,-2.21,42.72,2.46,.47,pi/2,'#842d26')
  B.light(0,50,4.16,2.42)
@@ -650,10 +668,18 @@ function libraryInside(){
  r.part(cement,x,.115,z,w+.045,.23,d+.045)
  const n=Math.ceil(Math.max(w,d)/1.64)
  for(let i=0;i<=n;i++)r.part(steel,x+(i/n-.5)*w,.57,z+(i/n-.5)*d,.049,1.1,.049)}
- slab(L,-15,33,55,63);slab(L,-15,-2,63,75);slab(L,2,33,63,75);slab(L,-15,33,75,133)
- for(let x of [-2,2])glassRail(L,x,69,.09,12)
- glassRail(L,0,63,4,.09)
- B.flight(0,63,3.8,12,H)
+ // Enter from +X, then turn right at the paired stair landing.
+ // Keep the stairwell, ceiling cut, rails and workstations on the same grid.
+ const down=15,foot=75,head=87
+ slab(L,-15,33,55,foot);slab(L,-15,down-2,foot,head)
+ slab(L,down+2,33,foot,head);slab(L,-15,33,head,133)
+ for(const x of [down-2,down+2])glassRail(L,x,81,.09,12)
+ glassRail(L,down,foot,4,.09)
+ B.flight(down,foot,3.8,head-foot,H,28)
+ for(let i=0;i<28;i++)B.part(ink,down,(i+.5)*H/28,foot+i*12/28-.009,3.7,.151,.028)
+ for(const x of [15,20]){
+ part(0xd5b04e,x,.009,87.21,3.77,.016,.18)
+ for(let j=-7;j<=7;j++)part(ink,x+.23*j,.019,87.21,.039,.009,.16)}
  slab(U,-15,33,55,65);slab(U,-15,-4,65,87);slab(U,18,33,65,75)
  slab(U,22,33,75,87);slab(U,-15,33,87,102)
  slab(U,-15,-10,102,114);slab(U,-6,33,102,114);slab(U,-15,33,114,133)
@@ -677,7 +703,7 @@ function libraryInside(){
  r.windowRun(9,55,48,H)}
  for(const [r,y] of [[B,base-H],[L,base],[U,base+H]]){
  for(let z=56;z<133;z+=2){
- const cut=r===B&&z>=63&&z<=75?[-2,2]:r===L&&z>=65&&z<=87?[-4,z<75?18:22]:r===L&&z>=102&&z<=114?[-10,-6]:null
+ const cut=r===B&&z>=foot&&z<=head?[down-2,down+2]:r===L&&z>=65&&z<=87?[-4,z<75?18:22]:r===L&&z>=102&&z<=114?[-10,-6]:null
  for(const [a,b] of cut?[[-15,cut[0]],[cut[1],33]]:[[-15,33]]){
  r.part(cement,(a+b)/2,4.25,z,b-a,.46,.17)
  if(z%4===0)for(let x=a+3;x<b-2;x+=6){
@@ -687,9 +713,9 @@ function libraryInside(){
  }else r.light(x,z+.82,3.99,4.55)}}}
  for(let x of [-12,-4,4,12,18,24,32]){
  for(let z of [60,76,94,121]){
- if((r===B&&x===4&&z===76)||(r===L&&z===76&&x>=-4&&x<=22))continue
+ if((r===B&&x===12&&z===76)||(r===L&&z===76&&x>=-4&&x<=22))continue
  r.part(cement,x,4.16,z,.32,.55,z===121?23:z===94?13:z===76?21:9)}}
- for(let [x,z] of [[-4,65],[-4,87],[18,65],[18,87],[26,87],[26,97],[4,97],[4,116],[24,116],[-4,116]]){
+ for(let [x,z] of [[-4,65],[-4,87],[18,65],[17.57,87],[26,87],[26,97],[4,97],[4,116],[24,116],[-4,116]]){
  cyl(cement,x,y+H/2,z,.36,H);r.col(x,z,.69,.69,H)}
  // Elevator at the gallery end, visible from the same lobby on each level.
  r.wall(cement,28,60.4,6.2,4.4,H)
@@ -744,27 +770,33 @@ function libraryInside(){
  part(ink,x,1.18,99.38,.64,.42,.091)
  part(steel,x,.92,99.38,.054,.24,.084)
  part(oak,x,.78,99.38,3.98,.11,1.28)}
- for(let j=0;j<4;j++){
- const x=6+j*2.56
- wall(denim,x,85.94,1.76,.69,.45)
- part(steelBlue,x,.72,86.26,1.76,.84,.16)}
-
- // Lounge groups, pale display cases and planted divider along the main stair.
- for(let x of [2,8,14])for(let z of [80,84]){
+ // IMG_5069, 00:20–00:41. Paired lounge groups with a clear cross aisle,
+ // a planter beside the descent and an open bank of public computers.
+ for(let x of [-2,5])for(let z of [80,84]){
  const chair=room(x,z,z===80?pi:0,base)
  chair.wall(denim,0,0,3.08,1.02,.48)
  chair.part(steelBlue,0,.81,.45,3.08,.78,.21)
  for(let j of [-1,1])chair.part(denim,j*1.47,.59,0,.19,.43,1)
  if(z===80)wall(maple,x,82,1.44,.78,.45)}
- for(let x of [2,5,8,11,14]){
- wall(maple,x,77.26,2.48,1.07,1.33)
- part(white,x,1.37,77.26,2.44,.044,1.03)
- part(ink,x,1.4,77.26,.46,.025,.31)}
- wall(cement,17.14,81,1.44,10.49,1.02)
- part(0x766757,17.14,1.04,81,1.23,.05,10.17)
- for(let i=0;i<30;i++){
- const x=17.14+.37*Math.sin(i*2),z=76.21+i*.325
- put(leaf,m.foliage,x,base+1.23,z,.28,.18+.31*(i%3)/3,.33,i,0,0,i%3?0x49864a:0x8ba75a)}
+ for(let x of [-2,1,4,7,10]){
+ wall(maple,x,76.6,2.38,1.07,1.26)
+ part(white,x,1.28,76.6,2.36,.044,1.03)
+ part(ink,x,1.31,76.6,.46,.025,.31)}
+ wall(cement,12.25,81,1.24,10.49,1.02)
+ part(0x665544,12.25,1.04,81,1.15,.05,10.17)
+ for(let i=0;i<34;i++){
+ const x=12.25+.28*Math.sin(i*2),z=76.21+i*.286
+ put(leaf,m.foliage,x,base+1.21,z,.25,.18+.31*(i%3)/3,.33,i,0,0,[0x49864a,0x91a657,0x6b853c,0xbb986a][i%4])}
+ for(const x of [-11,-6,-1,4,9,14])for(const z of [59,63,67,71])L.table(x,z,1,3.76)
+
+ // White circulation soffit, slatted oak return and the vestibule directory.
+ part(white,18,3.91,100,15,.23,6.57)
+ for(let i=0;i<9;i++)part(strips,12+i*1.5,3.78,98.12,.29,.045,.29)
+ for(let i=0;i<21;i++)part(oak,24.64+i*.095,1.65,100.86,.066,3.26,.26)
+ const directory=siteFrame(24.7,94.13,pi/2)
+ directory.solid(pearl,0,0,1.65,.34,2.57)
+ for(const [i,t] of ['2    Silent study','1    Reference','B    Computers'].entries())
+ directory.label(t,0,2.21-i*.48,.2,1.62,.44,i===1?'#eeeeeb':'#29598a',i===1?'#203755':'white')
  for(let i=0;i<2;i++)wall(i?blue:graphite,23-i*.75,86.6,.63,.64,1.01)
  // Open study bays at the rear of the lower floor.
  for(let x of [-10,-5,6,11,16,21]){
@@ -773,7 +805,7 @@ function libraryInside(){
  for(let x of [4,11,18]){
  const f=siteFrame(x,55.39,0)
  poster(f,0,base+1.84,0,1.71,1.96,x%5)}
- for(let x of [-11,-7,6,11,15])for(let z of [67.6,72.4])L.table(x,z,1,3.4)
+
  for(let z of [80,85,91,98,105,112,119,126])L.table(-12,z,4,3.5)
  // Silent zone and carrels looking into the atrium.
  U.wall(white,21.94,72.27,1.37,.24,2)
@@ -809,15 +841,41 @@ function libraryInside(){
  for(let i=0;i<4;i++){
  const f=siteFrame(-11+i*2.94,132.6,pi)
  poster(f,0,base+H+1.74,.02,1.85,1.26,i)}
- for(let x of [-11,-6,0,5,10,15,20,25,30])for(let z of [83,89,95,101,107,113,119,125]){
- if(x===30&&z<95)continue
- B.table(x,z,1,3.84)}
- B.wall(maple,9,78,8,1.34,1.03)
- B.part(pearl,9,1.08,78,8.2,.1,1.46)
- for(let k of [-2,0,2])B.part(graphite,9+k,1.43,78,.68,.45,.13)
- sign('COMPUTER COMMONS',9,base-H+2.77,77.8,6,.7,pi,'#244e68')
- for(let k of [-2,2])B.part(steel,9+k,3.63,77.8,.022,1.34,.022)
- for(let x of [-10,15,21,27])for(let z of [68,73])B.table(x,z,1,3.7)
+ // The lower level reads as one large computer hall. Two long banks
+ // flank an unobstructed spine, with a welcome desk off the landing.
+ const screen=standard(white,{map:paint(256,128,c=>{
+ c.fillStyle='#124575';c.fillRect(0,0,256,128)
+ c.fillStyle='#227e9b';c.beginPath();c.arc(184,152,120,0,tau);c.fill()
+ c.fillStyle='#ffc746';c.beginPath();c.arc(128,52,23,0,tau);c.fill()
+ c.fillStyle='#123659';c.fillRect(96,53,64,6);c.fillRect(96,64,64,5)
+ c.font='bold 14px Arial';c.textAlign='center';c.fillStyle='white';c.fillText('SMC',128,94)
+ })})
+ for(let z of [84,89,94,99,106,111,116,121,126]){
+ for(let x of [-10,-5,0,5,14,19,24,29]){
+ if(z===94&&(x===5||x===24)||z===116&&(x===5||x===24)||z===84&&x===14)continue
+ const bank=room(x,z,pi,base-H)
+ bank.table(0,0,1,4.28)
+ for(let j of [-1,1]){
+ const u=j*1.027
+ bank.part(screen,u,1.24,-.173,.66,.35,.023)
+ bank.part(ink,u+.36,.836,.2,.094,.042,.135)}
+ bank.part(0x4e6c79,0,.92,-.53,4.28,.24,.06)
+ }}
+ B.wall(maple,6,75.8,7,1.34,1.03)
+ B.part(pearl,6,1.08,75.8,7.23,.1,1.46)
+ for(let k of [-2,0,2])B.part(graphite,6+k,1.43,75.8,.68,.45,.13)
+ sign('COMPUTER COMMONS',6,base-H+2.77,75.57,6.87,.7,pi,'#244e68')
+ for(let k of [-2,2])B.part(steel,6+k,3.63,75.57,.026,1.34,.026)
+ for(let x of [-10,-5,23,28])for(let z of [67,72])B.table(x,z,3,3.7)
+ for(const [i,z] of [84,105].entries()){
+ for(const x of [-3,22]){
+ const tone=i?0x266968:0x284966
+ B.part(tone,x,3.24,z,8,.78,.14)
+ sign(i?'SOUTH    /    COMPUTERS':'NORTH    /    COMPUTERS',x,base-H+3.24,z-.1,7.82,.61,pi,i?'#266968':'#284966')
+ for(let j of [-3,3])B.part(steel,x+j,3.98,z,.038,.79,.038)}}
+ for(let z of [68,88,108,126])for(let x of [-14.74,32.74]){
+ B.part(0x486278,x,2.21,z,.12,2.14,10)
+ for(let j=0;j<9;j++)B.part(maple,x+(x<0?.09:-.09),2.21,z-4.8+j*.27,.084,2.23,.13)}
  // Display cases on the west return by the rear staircase.
  for(let z of [96,100,104,108,112,116,120,124]){
  U.wall(maple,-13.96,z,1.1,3.85,.84)
@@ -850,14 +908,14 @@ function libraryInside(){
  for(let x of [25.48,26.28,29.83,30.53])for(let h of [.49,1.62,2.88,3.9])
  r.part(0x676762,x,h,62.63,.05,.05,.02)}
  // Copier bays and recycling by the Commons help desk.
- for(let x of [17,18.56,20.12]){
+ for(let x of [23,24.56,26.12]){
  B.wall(pearl,x,77.45,1.39,1.14,1.22)
  B.part(steel,x,1.27,77.45,1.42,.17,1.04)
  B.part(pearl,x,1.45,77.45,1.23,.25,.91)
  B.part(ink,x,1.06,76.86,.8,.17,.04)}
- for(let x of [13.91,14.66])B.wall(x<14?blue:steel,x,77.42,.66,.74,.98)
- sign('PRINT  /  COPY',18.56,base-H+2.94,77.46,3.76,.49,pi)
- for(let x of [17,20])B.part(steel,x,3.63,77.5,.04,1.47,.04)
+ for(let x of [21,21.78])B.wall(x<21.5?blue:steel,x,77.42,.66,.74,.98)
+ sign('PRINT  /  COPY',24.56,base-H+2.94,77.46,3.76,.49,pi)
+ for(let x of [23,26])B.part(steel,x,3.63,77.5,.04,1.47,.04)
  // Bulletin boards, returns and periodicals flanking the lobby.
  for(let i=0;i<3;i++)poster(siteFrame(30+i,82.29,0),0,base+1.87,0,.82,1.14,i)
  for(let x of [27.6,28.69]){
@@ -870,29 +928,39 @@ function libraryInside(){
  for(let x of [-14.69,32.69]){
  for(let z=56;z<=132;z+=2.9)if(x<0||z<82||z>100)wall(aluminum,x,z,.15,.091,9.01)
  for(let h of [1.32,4.67,6])if(x<0||h>4)part(oak,x,h,94,.28,.38,78)}
- sign('COMPUTER COMMONS   ↓',0,3.92,75.5,5,.58,0,'#234156')
+ sign('COMPUTER COMMONS   ↓',15,3.79,87.19,4.38,.46,0,'#234156')
+ for(let x of [13.16,16.84])part(steel,x,3.58,87.17,.031,1.19,.031)
  for(let j of [-1,1])part(steel,20+j*1.54,3.49,87.17,.031,.86,.031)
  sign('SILENT STUDY   ↑',20,3.79,87.19,3.44,.45,0,'#234156')
- stop('Library • Atrium','Circulation, reference and lounge seating',18.62,base,90.65,.916)
+ stop('Library • Atrium','Circulation, reference and lounge seating',18.62,base,89.34,.19)
  stop('Library • Exit Ramp','Quad side • downhill to the exit-only doors',36.8,.065,42.75,pi/2)
- stop('Library Commons • Computers','Lower level • computer stations',9,base-H,69,pi)
+ stop('Library Commons • Computers','Downstairs • computer stations and print desk',10.5,base-H,82,pi)
  stop('Library • Reading Gallery','Upper floor • study carrels and stacks',19.41,base+H,72.95,pi-.68)
 }
 
 function libraryCommons(){
- // Ribbed, folded metal roof and the deep red prow over Library Commons
+ // IMG_5206 opens on this face. The red canopy is across the Quad.
  libraryInside()
- volume(limestone,-9,49,12,13,7.45)
- volume(limestone,29,52,8,11,8.4)
- volume(atrium,11,48,26,8,8.9,0,3.8)
- for(let x=-2;x<=24;x+=1.3){
- box(aluminum,x,8.3,43.92,.068,9,.14)
- box(0x22555f,x+.12,8.3,43.96,.035,9,.08)}
- for(let y of [3.84,7.65,12.42])box(aluminum,11,y,43.9,26,.09,.16)
- const edge=[[-5,14,36.4],[25,12.65,41.5],[25,12.65,53],[-5,14,53]]
- roofPanel(edge,0xef5429);roofPanel(edge.map(([x,y,z])=>[x,y+.29,z]),0xd44a29)
- for(let i=0;i<4;i++){let a=edge[i],b=edge[(i+1)%4];roofPanel([a,b,[b[0],b[1]+.32,b[2]],[a[0],a[1]+.32,a[2]]],0xed5029)}
- roofPanel([[-2,12.64,44],[24,12.64,44],[24,12.69,44],[-2,13.88,44]],0x358692)
+ volume(limestone,-9,49,12,13,11.6)
+ volume(limestone,29,52,8,11,10.6)
+ volume(limestone,20,50.55,10,9.05,11.52)
+ volume(m.glass,6.5,50.5,17,8.7,7.8,0,3.8)
+ for(let x of [-2,5.9,14.82]){
+ box(pearl,x,5.95,45.81,.38,11.87,.63)
+ for(let y of [3.96,7.82,11.52])box(aluminum,6.5,y,45.81,17,.17,.26)}
+ for(let x=-1;x<15;x+=1.15)box(steel,x,7.68,46,.073,7.61,.19)
+ for(let k=0;k<11;k++)box(aluminum,10.5,4.48+k*.59,45.67,7.85,.055,.31)
+ for(let j=0;j<3;j++)box(pearl,6.5,11.6+j*.17,45.73,17.46,.128,.87)
+ for(let x of [-7,-12,17,21,24])box(0xbab6ac,x,5.78,x<0?42.46:45.99,.037,11.56,.05)
+ for(let h of [3.89,7.78,11.58]){
+ box(pearl,-9,h,42.4,12,.083,.19)
+ box(pearl,20,h,45.89,10,.084,.26)}
+ for(let j=0;j<25;j++)box(graphite,29.01,1+j*.384,46.31,7.94,.086,.24)
+ // Blue emergency phone and hydrant mark the start of the sloping walk.
+ cyl(0xf9b823,34.9,.48,44.98,.19,.85)
+ cyl(0xf9b823,34.9,.89,44.98,.245,.13)
+ box(0xf9b823,34.9,.68,44.98,.67,.19,.19)
+ block(34.9,44.98,.5,.49,.96)
  for(let [u,v,h,j] of [[-15,-4,10,17],[-4,15,17,13],[15,20,13,16],[20,33,16,10]]){
  let angle=Math.atan2(j-h,v-u),len=Math.hypot(v-u,j-h)
  box(aluminum,(u+v)/2,(h+j)/2,91,len,.37,81,0,0,angle)
@@ -905,7 +973,7 @@ function libraryCommons(){
  }
  for(let z of [60,72,109,120])for(let j=0;j<11;j++)box(aluminum,33.63,6.52,z-4+j*.76,.86,5.2,.077)
  for(let z of [61,105,118]){tree(39,z);bench(42,z)}
- sign('L I B R A R Y',-9,3.4,42.42,8.8,1.03,pi,'#d5c8b3','#383e3f')
+
  place('SMC Library',descriptions['SMC Library'],55,91,pi/2)
 }
 const course=standard(0xffffff,{map:paint(1024,512,(c,w,h)=>{
@@ -1243,6 +1311,52 @@ function moretonFig(){
  place('Moreton Bay Fig','Heritage fig beside the Math and Science Building',52,104,-2.4)
 }
 
+const courseBoards=new Map()
+function board(subject){
+ if(courseBoards.has(subject))return courseBoards.get(subject)
+ const map=paint(1024,300,(c,w,h)=>{
+ const dark=['Optics','Orbits','Tectonics'].includes(subject)
+ c.fillStyle=dark?'#193d4b':'#f6f1df';c.fillRect(0,0,w,h)
+ c.strokeStyle=dark?'#cee2dc':'#375d6f';c.lineWidth=4
+ c.fillStyle=c.strokeStyle;c.font='bold 38px Georgia';c.fillText(subject,42,68)
+ c.font='italic 27px Georgia'
+ const line=(...p)=>{c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.stroke()}
+ const circle=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,tau);c.fill()}
+ if(subject==='Orbits'){
+ c.fillText('period   /   distance',42,130);circle(663,150,31,'#efae45')
+ for(let i=1;i<=4;i++){
+ c.beginPath();c.ellipse(663,150,i*74,i*31,-.13,0,tau);c.stroke()
+ circle(663+i*74,150-i*10,i+6,'#8fc1d6')}
+ }else if(subject==='Optics'){
+ c.fillText('angle of incidence',42,130);c.fillText('angle of refraction',42,177)
+ line(420,150,982,150);line(702,22,702,277)
+ c.strokeStyle='#ffcd54';line(485,27,702,150,813,282)
+ c.strokeStyle='#83d6e7';line(702,150,920,27)
+ }else if(subject==='Tectonics'){
+ c.fillText('oceanic crust',42,130);c.fillText('continental crust',42,177)
+ for(let j=0;j<5;j++){c.strokeStyle=['#c78b61','#e2b368','#b26943','#96624c','#734d42'][j];c.lineWidth=19
+ line(360,120+j*20,617,124+j*20,782,238+j*14);line(687,116+j*13,821,59+j*17,991,81+j*15)}
+ }else if(subject==='Perspective'){
+ c.fillText('one vanishing point',42,132)
+ line(364,139,991,139);for(let i=0;i<6;i++)line(355+i*126,269,677,139)
+ for(let y of [155,178,214,265])line(376,y,976,y)
+ }else if(subject==='Trade routes'){
+ c.fillText('ports of the Pacific',42,128)
+ for(let i=0;i<13;i++){
+ const x=405+i*44,y=148+82*Math.sin(i*.47)
+ line(x,y,677,119);circle(x,y,10,'#b55539')}
+ }else if(subject==='Argument'){
+ for(const [i,t] of ['Claim','Evidence','Reasoning'].entries()){
+ const x=300+i*232;c.strokeRect(x,107,191,80);c.fillText(t,x+22,157)
+ if(i<2)line(x+193,147,x+232,147)}
+ }else{
+ c.fillText('price',42,138);c.fillText('quantity',42,193)
+ line(425,28,425,252,990,252);line(446,209,904,39);c.strokeStyle='#ad4d39';line(446,47,920,215)
+ circle(675,128,11,'#d8982d')}
+ })
+ const surface=standard(white,{map,emissiveMap:map,emissive:0x383838})
+ courseBoards.set(subject,surface);return surface
+}
 function scienceCourt(){
  moretonFig()
  // Based on the three levels of SMC's 251-math-science-map. The upper
@@ -1285,7 +1399,15 @@ function scienceCourt(){
  const [X,Z]=r.at(0,half+.115)
  sign('MSB  '+no+(title?'    '+title:''),X,level(k)+3.12,Z,title?5.55:2.5,.58,a,'#334754')
  r.part(ink,0,1.97,-half+.23,w*.63,1.82,.14)
- r.part(white,0,1.97,-half+.32,w*.62,1.71,.04)
+ const subject=({113:'Trade routes',116:'Tectonics',316:'Optics',317:'Tectonics',320:'Orbits'})[no]
+ r.part(subject?board(subject):white,0,1.97,-half+.32,w*.62,1.71,.04)
+ if(no===320){
+ for(let i=0;i<8;i++){
+ const u=-3.5+i,h=1.23+.23*Math.sin(i)
+ r.part(steel,u,3.92-h/2,0,.018,h,.018)
+ const [px,pz]=r.at(u,0)
+ put(ball,[0x998168,0xcd8e53,0x408ac6,0xb54832,0xc69b73,0xd6b578,0x75beb6,0x4675b2][i],px,level(k)+3.92-h,pz,.13+i%3*.045,.13+i%3*.045,.13+i%3*.045)}
+ }
  for(let i=0;i<3;i++)r.part(i===0?blue:steel,-1+i,.99,-half+.4,.53,.043,.05)
  for(let j of [-1,1]){
  const u=j*w*.234
@@ -1687,6 +1809,16 @@ function ssc(){
  s.wall(glazing,j*w*.32,z,w*.36,.083,2.69)
  s.part(steel,j*w*.32,2.67,z,w*.36,.072,.15)
  s.part(steel,j*w*.14,1.35,z,.079,2.69,.14)}}
+ if(id==='256'||id==='221'||id==='110'){
+ const names=id==='256'?['UC','CSU','PRIVATE']:id==='221'?['HONORS','RESEARCH','TRANSFER']:['RESUMES','INTERVIEWS','JOBS']
+ for(let j=0;j<3;j++){
+ const u=-w/2+.24,v=-5-j*2.37
+ s.part(oak,u,1.39,v,.18,2.34,2.08)
+ f.label(names[j],u+.15,F(k)+2.27,v,1.94,.42,['#106293','#843b44','#176359'][j],'white',pi/2)
+ for(let h of [.61,1.09,1.57]){
+ s.part(steel,u+.16,h,v,.24,.09,1.94)
+ for(let b of [-1,0,1])s.part([pearl,0xeda944,0x84bdd1][b+1],u+.13,h+.22,v+.61*b,.073,.37,.49)}
+ }}
  if(w>10)for(let j=0;j<4;j++)poster(f,(j-1.5)*1.81,F(k)+2,-depth+.47,1.42,1.84,j)}
  }
  // Public elevators, then a side passage with a bottle filler and two restrooms.
@@ -2063,6 +2195,15 @@ function eastCampus(){
  R.part(steel,u+q,1.21,-12,1.2,.1,.69)
  R.part(i%2?0xeaa044:0x7a9f4d,u+q,1.29,-12,.89,.075,.44)}
  if(i<2)R.wall(steel,u,-17,9,1,2.1)}
+ // Food trays, cups and napkin holders break up the bare dining tables.
+ if(i<3)for(let j=0;j<3;j++){
+ const X=[-21,-7,7][i],Z=[-3.5,4,12][j]
+ R.part([0xa44826,0x1a6655,0x345078][j],X+.61,.839,Z,.79,.046,.48)
+ R.part(pearl,X+.69,.89,Z,.42,.056,.32)
+ R.part(0xd19640,X+.69,.945,Z,.28,.083,.25)
+ R.part(white,X+.29,.991,Z+.09,.13,.31,.13)
+ R.part(blue,X+.29,1.13,Z+.09,.15,.048,.15)
+ R.part(steel,X-.38,.99,Z,.27,.34,.17)}
  // The terrace opens into a continuous lounge. Only the computer-room side is partitioned.
  U.wall(glazing,u,-3.69,9.23,.102,3.88)
  U.wall(white,u,-3.69,9.24,.14,.77)
@@ -2199,17 +2340,47 @@ function eastCampus(){
  for(let [x,z] of [[43,46],[46,55],[48,64],[46,42],[51,60],[54,65]]){
  planted(x,z,2.7,2.7,10);tree(x,z)
  for(let j of [-1,1])box(pearl,x+1.41*j,.105,z,.14,.19,3)}
- volume(white,62,12,27,23,4.35,a)
- box(cobalt,62-11.55*s,1.69,12-11.55*c,26.8,3.15,.17,a)
- for(let i=-12;i<=12;i+=2){
- box(white,62+i*c-11.71*s,1.75,12-i*s-11.71*c,.1,3.35,.16,a)
- if(i%6===0)cyl(0x1475c8,62+i*c-12*s,1.71,12-i*s-12*c,.16,3.42)}
- box(white,62-12*s,3.5,12-12*c,28,.17,1.76,a)
- door(62-11.83*s,12-11.83*c,a)
+ const store=room(62,12,a+pi,.065)
+ footprints.push({x:62,z:12,w:27,d:23,angle:a})
+ store.floor(m.path,0,0,27,23)
+ store.wall(pearl,0,-11.48,27,.19,4.28)
+ for(let side of [-1,1])store.wall(white,13.4*side,0,.19,23,4.28)
+ store.wall(white,0,0,27.3,23.34,.27,4.07)
+ store.windowRun(0,11.51,26.88,4.07,4.8)
+ store.part(blue,0,3.29,12.15,27.66,.32,2.31)
+ for(let u of [-12,-6,0,6,12])for(let v of [-8,-2,4,9])store.light(u,v,3.86,4.7)
+ const counterFace=siteFrame(62,12,a+pi)
+ for(let u of [-10,-6,-2,2,6,10])for(let v of [-6,1]){
+ store.wall(oak,u,v,.81,4.72,1.63)
+ const number=1+(u+10)/4
+ store.part(0x154370,u,1.29,v+2.39,.77,.57,.063)
+ counterFace.label(String(number),u,1.36,v+2.46,.57,.44,'#154370')
+ for(let k=0;k<3;k++){
+ store.part(0xe9c58e,u,.28+k*.25,v+2.42,.78,.053,.135)
+ store.part([0x438398,0xebb94b,0xb8452a][k],u,.406+k*.25,v+2.42,.49,.21,.065)}
+ for(let j of [-1,1])store.part(shelf,u+j*.41,.84,v,4.65,1.52,.036,pi/2)}
+ store.wall(oak,7,7.81,7,1.07,1.03)
+ store.part(white,7,1.09,7.81,7.14,.12,1.16)
+ for(let u of [5,8.8]){
+ store.part(ink,u,1.43,7.81,.81,.52,.093)
+ store.part(steel,u,1.23,7.81,.08,.25,.085)}
+ counterFace.label('CHECKOUT',7,2.89,7.83,5,.62,'#10476e')
+ counterFace.label('TEXTBOOKS',0,3.12,-11.28,8,.76,'#10476e')
+ for(let i=0;i<3;i++){
+ const v=5.38+i*1.91
+ store.part(steel,-7,1.81,v,5.29,.11,.55)
+ store.col(-7,v,5.29,.55,1.84)
+ for(let j of [-1,1])store.part(steel,-7+j*2.6,.88,v,.068,1.76,.068)
+ for(let j=0;j<8;j++){
+ const u=-9.24+j*.635,tone=[0x2364a1,0xffbe3e,0x173353,0xf3e8cc][(j+i)%4]
+ store.part(tone,u,1.19,v,.47,.83,.24)
+ store.part(tone,u,1.53,v,.618,.239,.29)
+ store.part(pearl,u,1.45,v+.134,.27,.097,.036)
+ store.part(steel,u,1.7,v,.041,.21,.052)}}
  sign('C A M P U S   S T O R E',62-13.51*s,4.14,12-13.51*c,12,1,pi+a,'#ffffff','#259bf4')
  place('Campus Store',descriptions['Campus Store'],58,-13,pi+a)
- for(let z of [23,30,37]){tree(49,z);bench(52,z);planted(49,z,3.7,3.7,15)}
- for(let z of [-3,6,15]){tree(45,z);planted(45,z,3,3,12)}
+ for(let [x,z] of [[46,25],[49,30],[49,37]]){tree(x,z);bench(x+3,z);planted(x,z,3.7,3.7,15)}
+ for(let z of [-3,6,15]){tree(43,z);planted(43,z,3,3,12)}
  const shop=siteFrame(62,12,a+pi)
  for(let u of [-10,9]){
  curtain(shop,u,1.69,11.81,5.84,3.17,4,1,bronzeWall)
@@ -2781,7 +2952,26 @@ function curtain(f,x,y,z,w,h,count,rows=1,surface=blueWall,frame=steel){
  for(let i=0;i<=rows;i++)f.part(frame,x,y+h*(i/rows-.5),z+.12,w+.13,.084,.152)
  f.part(graphite,x,y+h*.5-.07,z+.17,w,.13,.32)
 }
+function galleryPrint(index){
+ const map=paint(512,352,(c,w,h)=>{
+ const tint=index%2===0
+ c.fillStyle=tint?'#adced4':'#c8c6c1';c.fillRect(0,0,w,h)
+ c.fillStyle=tint?'#ffe3ae':'white';c.beginPath();c.arc(100+index*47,110,57,0,tau);c.fill()
+ for(let j=0;j<4;j++){
+ c.fillStyle=(tint?['#8daeb4','#607988','#394a56','#223039']:['#adadac','#797977','#4b4b48','#252525'])[j]
+ c.beginPath();c.moveTo(0,h)
+ for(let x=0;x<=w;x+=4)c.lineTo(x,164+j*46+32*Math.sin(x*.008+j+index)+12*Math.cos(x*.029+index))
+ c.lineTo(w,h);c.fill()}
+ for(let i=0;i<=index%3;i++){
+ const x=75+(index*119+i*68)%350,y=87+i*44
+ c.lineWidth=9;c.strokeStyle='#202529';c.beginPath();c.moveTo(x,y);c.lineTo(x+29,h);c.stroke()
+ for(let q=0;q<10;q++){
+ c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+74*Math.cos(q),y-61+21*Math.cos(q*2),x+67*Math.cos(q),y+42*Math.sin(q));c.stroke()}}
+ })
+ return standard(white,{map})
+}
 function drescherHall(){
+ const prints=Array.from({length:7},(_,i)=>galleryPrint(i))
  const plasterTan=0xd2ae7c,ivory=0xe3d2b6
  const f=siteFrame(-40,-108,0)
  footprints.push({x:-40,z:-123,w:104,d:30,angle:0})
@@ -2850,8 +3040,10 @@ function drescherHall(){
  const X=-21.21,Z=-135+j*4
  box(ink,X,Y+1.91,Z,.08,1.85,2.53)
  box(pearl,X-.054,Y+1.91,Z,.048,1.71,2.41)
- box([0x264258,0x8a7966,0x395457][j%3],X-.096,Y+1.91,Z,.06,1.45,2.12)
- for(let k=0;k<7;k++)box(k%2?0xbba47f:0x536357,X-.146,Y+1.58,Z-.88+k*.29,.049,.18+Math.abs(Math.sin(k+j))*.59,.29)}
+ box(prints[(j+i*3)%7],X-.096,Y+1.91,Z,2.12,1.45,.06,-pi/2)
+ box(pearl,X-.091,Y+.77,Z-.8,.02,.18,.47)
+ r.part(steel,2.98,4.34,-12+j*4,.65,.22,.19)
+ r.part(strips,3.28,4.24,-12+j*4,.14,.18,.13)}
  if(i){
  r.windowRun(0,-14.94,8,4.56)
  r.windowRun(0,14.94,8,4.56)}
@@ -2998,6 +3190,15 @@ function artWalk(){
  if(id!=='ART LECTURE HALL')for(let v of [14.39,18,20.71]){
  top.table(u-2.37,v,4,2.87);top.table(u+2.37,v,4,2.87)}
  for(let z of [14,17,20])top.light(u,z,4.25,w*.61)}
+ // Studio easels, works in progress and the perspective demonstration.
+ for(let [u,v] of [[-18.55,20],[10.23,19.5],[20.89,19.5]]){
+ for(let side of [-1,1])top.part(oak,u+side*.56,1.23,v,.097,2.46,.12,0,-.12)
+ top.part(oak,u,.94,v-.12,1.74,.093,.27)
+ top.part(pearl,u,1.63,v-.19,1.45,1.34,.084)
+ top.part(0xd68552,u-.27,1.69,v-.25,.71,1.11,.04)
+ top.part(0x234665,u+.29,1.39,v-.28,.68,.63,.05)
+ top.col(u,v,1.5,.39,2.35)}
+ top.part(board('Perspective'),15.5,2.19,22.12,6,1.84,.1)
  top.wall(ink,-2.9,22.12,10.72,.16,3.15,.96)
  top.part(white,-2.9,2.56,22,10.34,2.9,.071)
  top.part(0xb55c2e,-4.97,2.52,21.95,3.12,2.24,.037)
@@ -3056,7 +3257,16 @@ function scienceWings(){
  r.wall(0xced2cb,u-7.92,-1.27,.16,15.98,H-.18)
  r.wall(plaster,u,-9.1,16,.19,H-.23)
  r.part(ink,u,2.04,-8.92,9.38,2.34,.13)
- r.part(east?0x254044:white,u,2.06,-8.83,9.12,2.17,.058)
+ r.part(board(east?['Orbits','Tectonics','Optics','Orbits'][q]:'Optics'),u,2.06,-8.83,9.12,2.17,.058)
+ if(east){
+ for(let b of [-1,1])for(let v of [-4.9,-1.4,2.2]){
+ const x=u+b*3.6
+ r.part(pearl,x,.88,v,.43,.11,.29)
+ r.part(steel,x+.14,1.15,v,.09,.52,.09)
+ r.part(ink,x,1.39,v,.39,.1,.15)
+ r.part(white,x-.11,1.28,v,.09,.21,.09)
+ for(let i=0;i<4;i++)r.part([0x73aeca,0xc58b52,0x629988,0xba6236][i],x+b*(1.12+i*.2),.98,v,.116,.3,.12)}
+ }
  for(let h of [-5,1,5])r.light(u,h,H-.36,8.3)
  for(let b of [-1,1]){
  r.wall(pearl,u+5*b,6.66,6,.22,H-.21)
@@ -3191,6 +3401,26 @@ function scienceWings(){
  stop('Science • Bridge','Elevated walk between laboratories and lecture rooms',159,4.87,40,0)
 }
 function stageFront(){
+ // IMG_4961 and IMG_5206. Folded green glass, red soffit and
+ // the rising curved parapet over the recessed main-stage entry.
+ const sea=standard(0x689a97,{metalness:.28,roughness:.24})
+ const corners=[[37,14.8,-31],[67,11.48,-35],[67,11.48,-55],[37,14.8,-55]]
+ roofPanel(corners,0xdc4a23)
+ roofPanel(corners.map(([x,y,z])=>[x,y+.28,z]),0xc9ceca)
+ for(let i=0;i<4;i++){
+ const a=corners[i],b=corners[(i+1)%4]
+ roofPanel([a,b,[b[0],b[1]+.28,b[2]],[a[0],a[1]+.28,a[2]]],0xf26032)}
+ for(let i=0;i<34;i++){
+ const t=(i+.5)/34,x=39+t*27,h=14.5-3*t
+ const lip=4.2+2.25*(1-t)**4,z=-37.07+1.7*Math.sin(t*pi)
+ box(sea,x,(h+4.13)/2,-37.07,.81,h-4.13,.18)
+ box(aluminum,x-.389,(h+4.13)/2,-36.94,.042,h-4.13,.12)
+ box(pearl,x,lip-.52,z,.85,1.09,.33)
+ box(0xb6b3a4,x,lip-1.07,z,.86,.09,.37)
+ box(m.stone,x,3.87,-38,.83,.22,4.6)
+ }
+ for(let x of [39,55,66])volume(pearl,x,-37.22,.44,.5,14.5-(x-39)*.11)
+
  const warm=0x8b7867
  volume(0x747676,69,-66,37,35,14.5,.19)
  volume(warm,63,-44,16,13,9)
@@ -3213,6 +3443,7 @@ function stageFront(){
  curtain(f,0,7.99,.25,15.92,6.5,9,2,blueWall,aluminum)
  const outer=siteFrame(x+side*8,front-7.2,side*pi/2)
  curtain(outer,0,8,.06,15.06,6.45,9,2,blueWall,aluminum)
+ if(side<0){f.label("MAIN STAGE",0,3.69,-6.53,5.18,.61,"#344547","white");continue}
  const pitch=side*.19
  for(let j=0;j<40;j++){
  const X=-7.81+j*.4,H=1.67+X*pitch
@@ -3424,7 +3655,10 @@ function westernCampus(){
  for(let j of [-1,1])for(let v of [-1.45,.14,1.73]){r.wall(0x67828d,j*4.18,v,1.74,.083,2.17);r.wall(0x81969c,j*3.38,v+.74,.08,1.39,2.15)}
  }else{
  r.part(ink,0,1.98,-d/2+.38,w*.67,1.76,.13)
- r.part(white,0,1.98,-d/2+.48,w*.65,1.64,.1)
+ r.part(board(['Argument','Trade routes','Supply & demand'][Math.abs(parseInt(id)||0)%3]),0,1.98,-d/2+.48,w*.65,1.64,.1)
+ r.part(oak,0,1.06,-d/2+.6,w*.65,.058,.22)
+ for(let i=0;i<3;i++)r.part([blue,ink,0xad4933][i],i*.35,1.12,-d/2+.63,.26,.04,.05)
+ for(let j=0;j<4;j++)r.part(0x994931,-w*.44,1.71+j*.42,0,.05,.28,d*.63)
  for(let j of [-1,1])for(let v=-d/2+2;v<d/2-1.4;v+=2.38)if(!bridgeDoor||j<0)r.table(j*w*.24,v,0,w*.33)}
  for(let j of [-1,1])r.light(0,j*d*.24,H-.46,5)
  }
@@ -3636,6 +3870,13 @@ function westernCampus(){
  for(let v of [-7.66,7.66])floor.wall(m.stone,j*7.5,v,3.06,.49,.12,11.73)
  for(let i=0;i<3;i++)floor.part(pearl,j*(6.65+i*.78),11.69,0,.16,.24,16)
  }
+ // Business atrium. Terracotta fins frame a presentation wall.
+ for(let k=0;k<16;k++)floor.part(0x904d38,-8.79,2.3,-11.21+k*.47,.17,4.29,.27)
+ floor.part(board('Supply & demand'),-8.61,2.47,-7.77,5.46,1.82,.12,pi/2)
+ for(let v of [-6.62,6.62])for(let u of [-4,4]){
+ floor.part(0x354251,u,.84,v,1.18,.058,.71)
+ floor.part(0x354251,u,1.17,v-.29,1.18,.71,.057,0,-.13)
+ floor.part(0x639baa,u,1.17,v-.247,1.06,.58,.028,0,-.13)}
  floor.floor(m.path,0,0,18,24,.06)
  floor.flight(4.48,-4.06,2.43,12.08,5.3,31)
  for(let u=-8;u<=8;u+=2)floor.part(pearl,u,11.69,0,.105,.21,24)
@@ -3814,10 +4055,10 @@ function referenceWalks(){
  c.lineTo(x,y)}
  c.strokeStyle=i%3?'#77685c':'#635044';c.lineWidth=i%5?.94:2.63;c.stroke()}
  })})
- box(vine,19.57,5.73,43.84,9.27,11.46,.18)
+ box(vine,20,5.73,45.84,9.78,11.46,.18)
  // The trellis wraps the corner above a trimmed hedge and the low ramp kerb.
  box(vine,21.14,1.92,45.48,7.53,3.84,.19)
- box(vine,29.06,4.18,46.36,7.85,8.36,.18)
+ box(vine,29.06,5.24,46.18,7.85,10.48,.18)
  box(limestone,25.3,.19,44.92,15.2,.69,1.01)
  for(let k=0;k<27;k++)put(leaf,m.foliage,18+k*.55,.97,45.07,.59,.76,.62,k,0,0,k%2?0x435e35:0x4c6b39)
  for(let x of [10,19.5,26.25])autumn(x,39.63,0xdfad3a)
@@ -4799,6 +5040,113 @@ function moveThumb(e){
  motion.run=len>radius*.72
  stick.classList.toggle('fast',motion.run)
 }
+function travelMap(){
+ const search=$('directorySearch'),paper=$('paper'),viewport=$('viewport'),target=$('destination')
+ // One label per landmark. Indoor and stacked stops share a pin, but retain
+ // their exact landing, floor and facing direction when selected.
+ const groups=[
+ ['West',-273,-161,/Facilities Planning|Foundation|Campus Operations/],
+ ['P4',-173,-143,/Structure 4|Roundabout|17th Street/],
+ ['P3',-125,-28,/Structure 3|P3 |Motorcycle/],
+ ['Pool',-212,-82,/Swim/],
+ ['Business',-134,-78,/Business/],
+ ['Drescher',-38,-111,/Drescher|Pico Village/],
+ ['Pico',69,-131,/Pico Classroom|Pico Gateway|Pico Pickup/],
+ ['SSC',143,-110,/SSC|Student Services|Cashier|Visitor/],
+ ['HSS',-27,-51,/HSS|Humanities|Microforest/],
+ ['Theatre',61,-50,/Theatre|Stage|Proud/],
+ ['Art',151,-51,/Art |Garden/],
+ ['Quad',6,3,/Quad|Johan/],
+ ['Cayton',84,35,/Cayton(?! • Courtyard)/],
+ ['Bodega',102,-8,/Bodega|Health Services|Courtyard|Store/],
+ ['Science',164,39,/Life & Physical|Science •/],
+ ['Library',7,86,/Library/],
+ ['MSB',110,119,/Math and Science|MSB|Planetarium|Fig|Clock/],
+ ['Corsair',-145,91,/Stadium|Field Walk|Faculty Village|Maintenance/],
+ ['Gym',-72,77,/Gym|Performance/],
+ ['Pearl',-67,169,/Pearl Annex|ESL/],
+ ['Media',11,161,/Media Center/],
+ ['East',114,196,/Police|1724|Auxiliary|Sustainability/]
+ ].map(([label,x,z,test])=>({label,x,z,test,stops:[]}))
+ function locate(el,x,z){
+ el.style.left=(284+x*.855)/5.2+'%';el.style.top=(172+z*.87)/4+'%'
+ }
+ let selected,zoom=1
+ // Native touch scrolling and a mouse drag share the same zoomed map.
+ viewport.onpointerdown=e=>{
+ if(e.pointerType!=='mouse'||e.button||e.target.closest('button'))return
+ viewport.setPointerCapture(e.pointerId)
+ const x=e.clientX+viewport.scrollLeft,y=e.clientY+viewport.scrollTop
+ viewport.style.cursor='grabbing'
+ viewport.onpointermove=ev=>viewport.scrollTo(x-ev.clientX,y-ev.clientY)
+ }
+ viewport.onlostpointercapture=()=>{viewport.style.cursor='';viewport.onpointermove=null}
+ function show(a,center=false){
+ selected=a
+ for(const g of groups)g.pin.setAttribute('aria-pressed',String(g.results.includes(a)))
+ $('landing').hidden=!a;$('go').disabled=!a
+ target.replaceChildren()
+ const results=groups.find(g=>g.results.includes(a))?.results||[]
+ for(const stop of results)target.add(new Option(stop.name,stop.name,false,stop===a))
+ target.disabled=results.length<2
+ if(!results.length)target.add(new Option('No results'))
+ $('detail').textContent=a?a.info:'No matching places. Try another name.'
+ if(!a)return
+ locate($('landing'),a.x,a.z)
+ if(center){
+ viewport.scrollLeft=$('landing').offsetLeft-viewport.clientWidth/2
+ viewport.scrollTop=$('landing').offsetTop-viewport.clientHeight/2
+ }
+ }
+ for(const a of places){
+ const group=groups.find(g=>g.test.test(a.name))||groups.reduce((b,g)=>
+ Math.hypot(g.x-a.x,g.z-a.z)<Math.hypot(b.x-a.x,b.z-a.z)?g:b)
+ group.stops.push(a)
+ }
+ const mainStops=['SMC Library','Main Quad','Art Complex','Student Services Center','Business','Humanities & Social Sciences','Parking Structure 3','Parking Structure 4','Cayton Center','Bodega','Life & Physical Science','Math and Science','Corsair Stadium','Corsair Gym','Drescher Hall','Theatre Arts','Pico Classroom Complex']
+ for(const g of groups){
+ g.stops.sort((a,b)=>Number(mainStops.includes(b.name))-Number(mainStops.includes(a.name)))
+ const pin=g.pin=document.createElement('button')
+ pin.textContent=g.label;pin.className='pin';locate(pin,g.x,g.z);paper.append(pin)
+ pin.onclick=()=>show(g.results[0],zoom>1)
+ }
+ function filter(){
+ const words=search.value.trim().toLowerCase().split(/\s+/)
+ for(const g of groups){
+ g.results=g.stops.filter(a=>words.every(w=>(g.label+' '+a.name+' '+a.info).toLowerCase().includes(w)))
+ g.pin.hidden=!g.results.length
+ g.pin.title=g.results.map(a=>a.name).join('\n')
+ }
+ const matches=groups.flatMap(g=>g.results)
+ const start=matches.find(a=>a.name.toLowerCase()===search.value.trim().toLowerCase())||
+ matches.find(a=>a.name==='Main Quad')||matches[0]
+ show(start,true)
+ }
+ function scale(n){
+ zoom=clamp(n,1,3)
+ paper.style.minWidth=(innerWidth<600?590:660)*zoom+'px';paper.style.width=zoom*100+'%'
+ $('larger').disabled=zoom===3;$('smaller').disabled=zoom===1
+ show(selected,true)
+ }
+ window.addEventListener('resize',()=>{if(panel.open)scale(zoom)})
+ $('larger').onclick=()=>scale(zoom+.5);$('smaller').onclick=()=>scale(zoom-.5)
+ target.onchange=()=>show(places.find(a=>a.name===target.value),true)
+ search.oninput=filter
+ search.onkeydown=e=>{if(e.key==='Enter'&&selected){e.preventDefault();$('go').click()}}
+ $('go').onclick=()=>{
+ if(!selected)return
+ panel.close();if(!playing)$('start').click()
+ player.travel(selected);ui.next=0;$('directory').blur()
+ const zone=$('zone').parentNode;zone.classList.remove('arrived');requestAnimationFrame(()=>zone.classList.add('arrived'))
+ }
+ $('directory').onclick=$('choose').onclick=()=>{
+ resetInput();search.value='';panel.showModal()
+ $('atlas').getContext('2d').drawImage(ui.base,0,0)
+ $('here').hidden=!playing;locate($('here'),player.p.x,player.p.z)
+ filter();scale(1)
+ }
+ $('close').onclick=()=>panel.close()
+}
 function setupControls(canvas){
  const chat=$('chat'),prefs=$('preferences')
  const left=$('lefty'),speed=$('lookSpeed'),pad=$('padToggle')
@@ -4807,7 +5155,6 @@ function setupControls(canvas){
  function layout(){
  document.documentElement.classList.toggle('lefty',left.checked)
  document.documentElement.classList.toggle('touch',pad.checked)
- $('panelHelp').textContent=pad.checked?'Tap a destination to travel. Use the camera button for first person.':'Select a destination to travel. Press F for first person.'
  $('liftCall').textContent=pad.checked?'Elevators':'Elevators  ·  E'
  resetInput()
  }
@@ -4844,36 +5191,7 @@ function setupControls(canvas){
  stick.onpointermove=moveThumb
  stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(e.pointerId===stickPointer)stopStick()}
  $('map').onclick=()=>$('directory').click()
- const search=$('directorySearch')
- let category='All'
- const filters={
- All:()=>true,
- Highlights:a=>['Bodega','Health Services','Bodega Supply Center','Main Quad','SMC Library','Cayton Center','Student Services Center','Corsair Stadium','SMC Planetarium','Microforest'].includes(a.name),
- Services:a=>/services|ssc|bodega|cashier|welcome|store|information|restroom|proud/i.test(a.name),
- Classes:a=>/class|HSS|science|business|drescher|msb|art|hall|lecture|studios|humanities|library/i.test(a.name),
- Outdoors:a=>/field|fountain|quad|waterfall|microforest|pool|stadium|walk|tree|fig|terrace|garden|outdoor/i.test(a.name),
- Parking:a=>/parking|P[34] |ramp|pickup|motorcycle/i.test(a.name)
- }
- for(const name in filters){
- const b=document.createElement('button');b.textContent=name
- b.onclick=()=>{category=name;filter();b.scrollIntoView({inline:'nearest',block:'nearest'})}
- $('filters').append(b)}
- function filter(){
- const term=search.value.toLowerCase().trim()
- let count=0
- for(const b of $('filters').children)b.setAttribute('aria-pressed',String(category===b.textContent))
- for(const button of $('cards').children){
- button.hidden=!filters[category](button.place)||!term.split(/\s+/).every(word=>button.textContent.toLowerCase().includes(word))
- if(!button.hidden)count++
- }
- $('panelHelp').textContent=count+(count===1?' destination':' destinations');$('emptySearch').hidden=!!count;panel.scrollTop=0
- }
- search.oninput=filter
- $('directory').onclick=$('choose').onclick=()=>{
- resetInput();search.value='';category='All';filter();panel.showModal();$('filters').scrollLeft=0;panel.scrollTop=0
- if(!pad.checked)search.focus()
- }
- $('close').onclick=()=>panel.close()
+ travelMap()
  canvas.onpointerdown=e=>{
  if(!playing||lookPointers.size>=2||e.button!==0)return
  chat.blur();$('gestureTip').hidden=true
@@ -4919,6 +5237,10 @@ function pollPad(dt){
  const pressed=current&~gamepad.buttons
  gamepad.buttons=current
  const down=i=>pressed&(1<<i)
+ if(panel.open&&$('destination').options.length>1&&(down(4)||down(5))){
+ const target=$('destination'),n=target.options.length
+ target.selectedIndex=(target.selectedIndex+n+(down(5)?1:-1))%n
+ target.onchange();return}
  const dialog=panel.open?panel:$('preferences').open?$('preferences'):$('liftPanel').open?$('liftPanel'):null
  if(!playing||dialog){
  if(!pressed)return
@@ -4985,6 +5307,11 @@ class PlayerController extends Student{
  const arm=new V(0,Math.sin(pitch),Math.cos(pitch)).applyAxisAngle(up,this.yaw)
  const length=playing?(this.firstPerson?.12:this.zoom):4.65
  let limit=obstruction(target,arm,length+.08)-.08
+ if(target.y>1&&target.y<4.6&&target.z>82&&target.z<100&&target.x>20&&target.x<39){
+ for(const gate of [26.6,33]){
+ const d=(gate-target.x)/arm.x
+ if(d>.12&&d<limit&&Math.abs(target.z+d*arm.z-91)>1.04)limit=Math.max(.12,d-.28)
+ }}
  if(arm.y<0){
  const ground=groundAt(target.x,target.z,this.p.y)
  limit=Math.min(limit,(target.y-ground-.18)/-arm.y)}
@@ -5031,12 +5358,6 @@ class UIManager{
  $('time').oninput=()=>env.time();$('quality').onclick=()=>{setQuality((quality+1)%3);save('quality',quality)}
  $('start').disabled=$('choose').disabled=false
  setupControls($('world'))
- const priority=['Main Quad','SMC Library','Student Services Center','Cayton • Courtyard','Parking Structure 3','Bodega','Art Complex','Math and Science']
- const rank=a=>priority.includes(a.name)?priority.indexOf(a.name):priority.length
- for(let a of [...places].sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name))){
- const button=document.createElement('button'),desc=document.createElement('span')
- button.place=a;button.textContent=a.name;desc.textContent=a.info;button.append(desc);button.onclick=()=>{panel.close();if(!playing)$('start').click();player.travel(a);ui.next=0;$('directory').blur();const zone=$('zone').parentNode;zone.classList.remove('arrived');requestAnimationFrame(()=>zone.classList.add('arrived'))}
- $('cards').append(button)}
  const chat=$('chat')
  chat.onfocus=()=>keys.clear()
  window.onkeydown=e=>{
@@ -5052,8 +5373,8 @@ class UIManager{
  if(e.code==='Space'&&!e.repeat)jump()
  keys.add(e.code)}
  window.onkeyup=e=>keys.delete(e.code)
- this.base=document.createElement('canvas');this.base.width=520;this.base.height=400
- let c=this.base.getContext('2d');c.fillStyle='#bacbd2';c.fillRect(0,0,520,400)
+ this.base=document.createElement('canvas');this.base.width=1560;this.base.height=1200
+ let c=this.base.getContext('2d');c.scale(3,3);c.fillStyle='#bacbd2';c.fillRect(0,0,520,400)
  c.translate(284,172);c.scale(.855,.87)
  c.fillStyle='#f6f2df';c.beginPath();c.moveTo(-254,-170);c.lineTo(199,-172);c.lineTo(212,175);c.lineTo(-202,187);c.fill()
  c.fillStyle='#86bc89';c.fillRect(-3,-49,22,64);c.fillRect(-184,6,82,164)
@@ -5066,15 +5387,20 @@ class UIManager{
  points.forEach(([x,z])=>c.lineTo(x,z));c.stroke()}
  c.fillStyle='#6f8861';c.fillRect(-77,-90,13,36);c.fillStyle='#7d8790';c.fillRect(-111,-90,34,36);c.fillStyle='#f1e5cb';c.fillRect(-77,-66,12,4);c.fillRect(33,82,10,18);c.fillStyle='#397141';c.beginPath();c.arc(68,122,14,0,tau);c.fill()
  c.beginPath();c.arc(-184.6,-120.25,10.7,0,tau);c.lineWidth=6;c.strokeStyle='#888f98';c.stroke()
- for(let b of footprints){if(b.x>212||b.w<3||b.d<3)continue;c.save();c.translate(b.x,b.z);c.rotate(-b.angle);c.fillStyle='#597997';c.fillRect(-b.w/2,-b.d/2,b.w,b.d);c.restore()}
- c.fillStyle='#84bb7c';c.fillRect(142,-51,18,14);c.fillStyle='#489fca';c.fillRect(-4,-60,20,8);c.fillRect(104,-93,4,16);c.beginPath();c.arc(10,25,6,0,tau);c.fill()
- c.fillStyle='#24435c';c.textAlign='center';c.font='bold 23px Arial'
+ for(let b of footprints){if(b.x>212||b.w<3||b.d<3)continue;c.save();c.translate(b.x,b.z);c.rotate(-b.angle);c.fillStyle='#819fb4';c.strokeStyle='#557994';c.lineWidth=.9;c.strokeRect(-b.w/2,-b.d/2,b.w,b.d);c.fillRect(-b.w/2,-b.d/2,b.w,b.d);c.restore()}
+ c.fillStyle='#84bb7c';c.fillRect(142,-51,18,14)
+ c.fillRect(122,-22,60,11)
+ c.fillStyle='#578764'
+ for(const [x,z] of [[-10,-31],[25,-32],[20,17],[40,35],[45,58],[42,116],[127,-18],[141,-18],[168,-18],[-56,-75],[-56,-65],[-56,-59]]){
+ c.beginPath();c.arc(x,z,3.4,0,tau);c.fill()}
+ c.fillStyle='#489fca';c.fillRect(-4,-60,20,8);c.fillRect(104,-93,4,16);c.beginPath();c.arc(10,25,6,0,tau);c.fill()
+ c.fillStyle='#24435c';c.textAlign='center';c.font='bold 14px Arial'
  for(let [name,x,z,r] of [['Pico Blvd',0,-178,0],['Pearl St',0,211,-.0415],['16th St',-242,0,-1.7],['20th St',266,0,1.54]]){
  c.save();c.translate(x,z);c.rotate(r);c.fillText(name,0,0);c.restore()}
- c.font='bold 16px Arial';c.fillText('17th',-105,-149);c.fillText('17th',-19,197)
+ c.font='bold 11px Arial';c.fillText('17th',-105,-149);c.fillText('17th',-19,197)
  }
  update(){
- const p=player.p,c=$('map').getContext('2d');c.drawImage(this.base,0,0);c.save();c.translate(284+p.x*.855,172+p.z*.87);c.rotate(-player.yaw)
+ const p=player.p,c=$('map').getContext('2d');c.drawImage(this.base,0,0,520,400);c.save();c.translate(284+p.x*.855,172+p.z*.87);c.rotate(-player.yaw)
  c.beginPath();c.moveTo(0,-19);c.lineTo(13,14);c.lineTo(0,9);c.lineTo(-13,14);c.closePath();c.strokeStyle='white';c.lineWidth=6;c.stroke();c.fillStyle='#0046dd';c.fill();c.restore()
  let zone='Main Quad',best=Infinity
  for(let a of places){let dist=Math.hypot(p.x-a.x,p.z-a.z,3*((a.level??.065)-p.y));if(dist<best){zone=a.name;best=dist}}
@@ -5112,6 +5438,8 @@ class UIManager{
  if(east>13&&east<28&&south> -48.85&&south< -40.45)zone='Health Services'
  if(east>2&&east<13.12&&south< -13.43&&south> -35.1)zone='Bodega Supply Center'
  }
+ if(Math.abs((p.x-62)*Math.cos(.24)-(p.z-12)*Math.sin(.24))<13.5&&
+ Math.abs((p.x-62)*Math.sin(.24)+(p.z-12)*Math.cos(.24))<11.6)zone='Campus Store'
  if($('zone').textContent!==zone)$('zone').textContent=zone
  for(let a of actors){
  if(performance.now()>a.until)a.text.hidden=true
