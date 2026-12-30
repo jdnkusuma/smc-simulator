@@ -17,7 +17,7 @@
 <meta property="og:description" content="Walk the Quad, explore campus buildings and find your favorite spot in this free, unofficial browser game.">
 <meta property="og:image" content="https://smc-simulator.vercel.app/share.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="SMC Simulator player overlooking the Quad fountain and library">
+<meta property="og:image:alt" content="SMC Simulator title beside the Quad fountain and library">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"SMC Simulator","url":"https://smc-simulator.vercel.app/","image":"https://smc-simulator.vercel.app/share.jpg","description":"An unofficial 3D exploration game set on Santa Monica College’s main campus.","author":{"@type":"Person","name":"Jayden Kusuma","url":"https://jaydenkusuma.com/"},"isAccessibleForFree":true,"genre":"Exploration","gamePlatform":"Web browser","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"WebGL 2 and JavaScript","playMode":"SinglePlayer","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
@@ -35,55 +35,99 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transit
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #57caff;outline-offset:2px}
 button:active{transform:translateY(2px)}
 a{color:inherit}
-#intro{display:grid;align-content:center;padding:0 max(8vw,var(--left));background:linear-gradient(90deg,#041d42e8 0%,#07336fa8 24%,transparent 60%),linear-gradient(0deg,#02132dac,transparent 18%),url(quad.jpg) 67% center/cover no-repeat}
-.mast{position:absolute;top:calc(1.5vh + var(--top));left:max(4vw,var(--left));right:max(4vw,var(--right));display:flex;align-items:center;justify-content:space-between}
-.mast span,.mast button{display:flex;align-items:center;gap:9px;font-weight:750;font-size:15px;text-shadow:0 1px 6px #071425}
-.mast img{width:40px}.mast button{padding:0 17px;height:46px;border-radius:24px}
-#launch{width:clamp(286px,min(34vw,57vh),540px);text-align:center}
-h1{font:400 1em Anton,Impact,sans-serif;line-height:.98;position:relative;margin:0 0 .22em;transform:skew(-10deg) rotate(-4deg);color:white;filter:drop-shadow(0 .049em 0 #031936) drop-shadow(0 .04em .04em #001b4455);font-size:clamp(132px,min(16vw,27vh),250px)}
-h1 strong{display:block;font-weight:400;letter-spacing:-.022em;-webkit-text-stroke:.075em var(--ink);paint-order:stroke fill;transform:scaleX(1.35);text-shadow:0 .035em #69b6f6}
-h1 b{display:inline-block;vertical-align:top;background:var(--ink);font-size:.331em;font-weight:400;letter-spacing:.063em;padding:.18em .23em .12em .32em;color:var(--gold);border-radius:.08em;line-height:1}
-h1 .stripe{display:flex;justify-content:center;margin-top:-.016em}
-h1 .stripe:before,h1 .stripe:after{content:"";width:.15em;margin:.04em .015em 0;background:linear-gradient(#ffde5a 42%,transparent 42% 57%,#ffb132 57%);transform:skew(-12deg)}
-#launch p{font-size:clamp(16px,1.4vw,23px);text-shadow:0 2px 5px #001939;margin:0 0 1.25em;font-weight:600}
-.actions{display:flex;gap:12px;justify-content:center}
-.actions button{height:clamp(54px,7.6vh,72px);font-size:clamp(16px,1.45vw,23px);display:flex;justify-content:center;align-items:center;gap:9px;border-radius:17px;font-weight:800}
-#start{width:50%;color:#092852;box-shadow:0 5px #d18214,0 10px 20px #03143544;background:linear-gradient(#ffe158,#ffc12e);border:2px solid #ffec90}
-#start svg{fill:currentColor}#choose{width:47%;color:white;border:2px solid #ffffff91;background:#082855e8;box-shadow:0 5px #041b3c}
-#start:disabled,#choose:disabled{cursor:wait;opacity:.75}
-footer{position:absolute;bottom:var(--bottom);left:max(4vw,var(--left));right:max(4vw,var(--right));display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:10px;text-shadow:0 1px 4px #041934}
+@font-face{font-family:Yellowtail;src:url(node_modules/@fontsource/yellowtail/files/yellowtail-latin-400-normal.woff2);font-display:swap}
+#intro{--edge:max(5vw,var(--left));--ocean:#063979;background:var(--ocean);isolation:isolate;display:grid;align-items:center;padding-left:var(--edge)}
+#intro:before{content:"";position:absolute;inset:0 0 0 36%;background:url(quad.jpg) 70% center/cover no-repeat;clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);z-index:-1}
+#intro:after{content:"";position:absolute;inset:0 auto 0 36%;width:9.04%;background:#ffcd37;clip-path:polygon(94% 0,100% 0,6% 100%,0 100%);z-index:-1}
+.mast,footer{position:absolute;left:var(--edge);right:max(3vw,var(--right));display:flex;align-items:center;justify-content:space-between}
+.mast{top:max(4vh,var(--top));font-weight:650;letter-spacing:.015em;font-size:clamp(14px,1.24vw,20px);gap:10px}
+.mast svg{color:var(--gold);width:2.7em;height:2.3em;stroke:none;fill:currentColor}
+.mast span{display:flex;align-items:center;gap:.72em}
+#launch{width:min(29vw,49vh,490px)}
+h1{font:400 min(16.9vw,28.56vh,285px)/1 Anton,Impact,sans-serif;margin:0 0 .25em;color:#fff9e9;position:relative;padding-bottom:.26em;width:max-content;transform:skew(-6deg)}
+h1 strong{font-weight:400;letter-spacing:-.026em}
+h1 b{font:400 .418em/1 Yellowtail,cursive;color:var(--gold);position:absolute;top:1.83em;left:-.05em;transform:rotate(-7deg);text-shadow:-.035em -.03em var(--ocean),.03em .03em var(--ocean)}
+h1 svg{position:absolute;top:1em;left:.46em;width:3.66em;height:.21em;fill:currentColor;stroke:none}
+.actions{display:grid;gap:.36em;font-size:clamp(16px,min(1.55vw,3vh),24px)}
+.actions button{display:flex;align-items:center;gap:.75em;background:none;width:100%;padding:0 .9em;height:clamp(44px,6.1vh,62px);border-radius:4px;text-align:left;font-weight:600}
+.actions svg{width:1.15em;height:1.15em}
+#start{background:var(--gold);color:#052757;height:clamp(52px,8vh,80px);font-weight:800;font-size:1.22em;justify-content:space-between;margin-bottom:.3em}
+#start svg{stroke-width:2.6}
+.actions button:disabled{cursor:wait;opacity:.72}
+footer{bottom:max(3vh,var(--bottom));font-size:clamp(12px,1vw,16px);color:#dfebfc}
+footer a{text-underline-offset:3px}
+footer span{display:flex;gap:1.25em;align-items:center}
+footer>a{color:white;background:#10273ce0;padding:6px 10px;font-size:11px;text-decoration:none}
+@media(hover:hover){.actions button:hover{background:#174b8d;filter:none}#start:hover{background:#ffdc6b}#start:hover svg{transform:translateX(4px)}}
+@media(orientation:portrait){
+ #intro{--edge:max(7vw,var(--left));align-items:end;justify-content:center;padding:0 0 max(9vh,calc(var(--bottom) + 42px))}
+ #intro:before{inset:0 0 53%;background-position:71% center;clip-path:polygon(0 0,100% 0,100% 88%,0 100%)}
+ #intro:after{inset:41.2% 0 auto;width:100%;height:6%;clip-path:polygon(0 92%,100% 0,100% 8%,0 100%)}
+ #launch{width:min(82vw,44vh)}
+ h1{font-size:min(36vw,17.2vh);margin:0 auto .21em}
+ .mast{left:var(--edge);top:var(--top);right:auto;background:var(--ocean);padding:6px 11px;font-size:13px}
+ .actions{grid-template-columns:1fr 1fr;gap:4px;font-size:clamp(14px,3.8vw,19px)}
+ .actions button{justify-content:center;padding:0;gap:.44em;white-space:nowrap}
+ #start{grid-column:1/-1;padding:0 1em;margin:0;height:clamp(46px,6.6vh,70px)}
+ footer{right:var(--edge);justify-content:center;flex-direction:column;gap:4px;bottom:max(1.7vh,var(--bottom))}footer>a{color:#cfdded;background:none;font-size:10px;padding:0}
+}
+@media(max-height:570px) and (orientation:landscape){
+ .mast{top:var(--top);font-size:12px}.mast svg{height:1.8em}
+ #launch{width:30vw}h1{font-size:min(17vw,26vh);margin-bottom:.11em}
+ .actions{font-size:14px;gap:0}.actions button{height:37px}#start{height:42px;margin:0}
+ footer{font-size:11px;bottom:6px}footer span{gap:10px}
+}
+@media(max-height:390px) and (orientation:landscape){.mast{display:none}#intro{padding-bottom:20px}footer span{font-size:10px}}
 #loading{inset:auto 0 7%;text-align:center;font-size:15px;padding:10px;background:#041f46e6;pointer-events:none}
 progress{accent-color:var(--gold);margin-left:12px;vertical-align:middle}
-.glass{border:1px solid #ffffff4d;background:#06244adf;border-radius:16px;box-shadow:0 3px 8px #001c3933}
+.glass{border:1px solid #ffffff4d;background:#071f3eef;border-radius:5px}
 #labels{overflow:hidden}
 #hud>*{position:absolute}
 .top{top:var(--top);left:var(--left);right:var(--right);display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
-.zone{height:46px;display:flex;align-items:center;min-width:0;padding:0 15px;gap:8px;font-size:16px;font-weight:700;border-radius:24px}
+.zone{height:46px;display:flex;align-items:center;min-width:0;padding:0 15px;gap:8px;font-size:16px;font-weight:700;border-radius:4px}
 .zone svg{color:var(--gold);flex-shrink:0;width:19px}
 #zone{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #touchButtons{display:flex;gap:8px;pointer-events:auto}
 #touchButtons button{width:46px;height:46px;border-radius:50%;display:grid;place-content:center}
 #touchButtons button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
 .radar{top:calc(var(--top) + 55px);left:var(--left);padding:5px;overflow:hidden}
-#map{width:clamp(128px,14vw,196px);display:block;border-radius:11px;cursor:pointer;touch-action:manipulation}
+#map{width:clamp(128px,14vw,196px);display:block;border-radius:1px;cursor:pointer;touch-action:manipulation}
 #directory{width:100%;padding:7px 0 4px;background:none;font-size:14px}
 #hints{bottom:var(--bottom);left:50%;transform:translateX(-50%);padding:13px;font-size:13px;white-space:nowrap;pointer-events:none}
 kbd{font:700 11px Arial;border:1px solid #ffffff70;border-radius:5px;padding:4px;margin:0 3px 0 7px}
 #liftCall{position:fixed;bottom:24%;left:50%;transform:translateX(-50%);background:var(--blue);padding:14px 20px;border-radius:14px;z-index:4}
-dialog{border:0;padding:22px;background:#f3f7ff;color:var(--ink);border-radius:22px;width:min(810px,calc(100vw - var(--left) - var(--right)));max-height:calc(100% - var(--top) - var(--bottom));max-height:min(850px,calc(100dvh - var(--top) - var(--bottom)));overscroll-behavior:contain;scrollbar-width:thin;box-shadow:0 20px 70px #0019434d}
+dialog{border:0;padding:22px;background:#fffdf8;color:var(--ink);border-radius:8px;width:min(650px,calc(100vw - var(--left) - var(--right)));max-height:calc(100% - var(--top) - var(--bottom));max-height:min(850px,calc(100dvh - var(--top) - var(--bottom)));overscroll-behavior:contain;scrollbar-width:thin;box-shadow:0 20px 70px #0019434d}
 dialog::backdrop{background:#02162cb0}
 h2{margin:0;letter-spacing:-.8px;font-size:26px;font-weight:800;line-height:44px}
-dialog button{background:#e2ecf9;padding:11px 14px;min-height:44px;border-radius:12px}
+dialog button{background:#e2ecf9;padding:11px 14px;min-height:44px;border-radius:5px}
 #close,.dismiss{float:right;font-size:25px;width:44px;border-radius:50%;padding:0}
 #panel{padding-top:0}
-header{position:sticky;z-index:1;top:0;padding:15px 0 10px;background:#f3f7ff}
-#directorySearch,#chat{display:block;color:var(--ink);background:white;border:1px solid #c4d3e8;padding:11px 12px;font-size:16px;height:46px;border-radius:12px;width:100%;min-width:0;user-select:text;-webkit-user-select:text}
+header{position:sticky;z-index:1;top:0;padding:15px 0 10px;background:#fffdf8}
+#directorySearch,#chat{display:block;color:var(--ink);background:white;border:1px solid #c4d3e8;padding:11px 12px;font-size:16px;height:46px;border-radius:5px;width:100%;min-width:0;user-select:text;-webkit-user-select:text}
 #directorySearch{margin:12px 0}
 #filters,#floors,#message{display:flex;gap:8px;overflow:auto;scrollbar-width:thin}
-#filters button{border-radius:24px;white-space:nowrap;min-height:38px;padding:9px 16px}
-#filters button[aria-pressed=true],#send,#floors button,#quality{background:var(--blue);color:white}
-#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:9px;margin:12px 0 18px}
-#cards button{background:white;text-align:left;border:1px solid #d8e4f3;padding:13px;color:#12529e;font-size:16px}
+#filters{gap:18px;scrollbar-width:none;border-bottom:1px solid #c7cdd7}
+#filters button{padding:0 1px;white-space:nowrap;background:none;color:#516072;border-radius:0;border-bottom:3px solid transparent}
+#filters button[aria-pressed=true]{color:#053979;border-color:#053979}
+#send,#floors button,#quality{background:#063979;color:white}
+#cards{display:flex;flex-direction:column;margin:4px 0 18px}
+#cards button{border-radius:0;text-align:left;color:var(--ink);background:none;border-bottom:1px solid #d9dce1;font-size:17px;padding:14px 40px 14px 4px;position:relative}
+#cards button:after{content:'→';position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:22px;color:#154e88}
+#cards button:is(:focus-visible,:hover){background:#edf2f7}
+#cards button:focus-visible{outline-offset:-3px}
+#floors button:disabled{background:#f6cd43;color:#122848}
+#floors button{min-width:46px}
+#panelHelp{font-variant-numeric:tabular-nums}
+@media(max-width:510px) and (min-height:480px){#filters{display:grid;grid-template-columns:repeat(3,1fr);gap:0}#filters button{font-size:14px}#directorySearch{margin:8px 0 0}}
+#filters button:focus-visible{outline-offset:-4px}
+#hints{transition:opacity .35s}
+#hints.dismissed{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ dialog[open]{animation:enter .18s ease-out}
+ .zone.arrived{animation:confirm .32s ease-out}
+ #start svg{transition:transform .2s}
+ @keyframes enter{from{opacity:0;transform:translateY(8px)}}
+ @keyframes confirm{50%{box-shadow:0 0 0 3px var(--gold)}}}
 #cards span{display:block;font-size:13px;font-weight:450;margin-top:5px;color:#475f77;line-height:1.35}
 #preferences,#liftPanel{width:min(440px,calc(100vw - var(--left) - var(--right)))}
 #preferences p,#panelHelp{line-height:1.5;color:#475f77}#floors{margin-bottom:15px}
@@ -92,24 +136,8 @@ header{position:sticky;z-index:1;top:0;padding:15px 0 10px;background:#f3f7ff}
 .row input[type=checkbox]{width:24px}
 #message{margin-top:15px}
 #fullscreen{width:100%;margin-top:12px}
-@media(hover:hover){#cards button:hover,dialog button:hover{background:#cee5ff;filter:none}.actions button:hover{transform:translateY(-3px);filter:brightness(1.07)}}
+@media(hover:hover){#cards button:hover,dialog button:hover{background:#cee5ff;filter:none}}
 @media(max-width:780px){#hints{display:none}dialog{padding:16px}h2{font-size:22px}footer{font-size:11px}}
-@media(orientation:portrait){
- #intro{justify-content:center;align-content:end;padding-bottom:max(11vh,calc(var(--bottom) + 40px));background:linear-gradient(0deg,#061c3f 0%,#093168ed 22%,transparent 62%),linear-gradient(#06264b88,transparent 16%),url(quad.jpg) 72% top/auto 65% no-repeat,#082959}
- #launch{width:min(85vw,46vh,450px)}
- h1{font-size:min(40vw,19vh,212px);margin-bottom:.18em}
- #launch p{font-size:clamp(14px,3.8vw,19px)}
- .actions button{height:52px;font-size:16px}
- .mast span{font-size:13px}.mast button{font-size:13px;padding:0 11px}
- footer{font-size:10px}
-}
-@media(max-height:560px) and (orientation:landscape){
- #intro{padding-left:max(5vw,var(--left))}#launch{width:clamp(225px,40vw,350px)}
- h1{font-size:min(19vw,30vh);margin-bottom:.17em}
- .mast{top:var(--top)}.mast span{visibility:hidden}footer{font-size:10px;bottom:6px}
- #launch p{font-size:14px;margin-bottom:12px}.actions button{height:44px;font-size:15px;border-radius:12px}
- #loading{bottom:0}
-}
 .touch .zone{font-size:14px;padding:0 12px}
 .touch #hints{display:none}
 .touch #map{width:clamp(96px,25vmin,134px)}
@@ -136,33 +164,38 @@ header{position:sticky;z-index:1;top:0;padding:15px 0 10px;background:#f3f7ff}
  .touch #gestureTip{display:none}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}}
-@media(max-width:360px){.mast img{width:32px}.mast span,.mast button{font-size:12px;gap:5px;white-space:nowrap}.mast button{padding:0 8px}}
-@media(orientation:portrait){#intro{background-position:center,center,78% top,center;background-size:cover,cover,auto 61%,cover}}
-@media(orientation:portrait) and (max-height:680px){#intro{padding-bottom:9vh}h1{font-size:18vh}#launch p{margin-bottom:12px}}
 #panel button:focus-visible,dialog input:focus-visible{scroll-margin-top:196px}
 #panel{scroll-padding-bottom:12px}
-#padHelp{font-size:13px}
+#padHelp{font-size:14px;margin:12px 0;cursor:pointer}
+.instructions>div{display:flex;align-items:center;justify-content:space-between;padding:4px 0}
+.instructions kbd{border-color:#a7b6c5;margin:0}
+#preferences{scrollbar-width:thin}
+
+@media(orientation:portrait) and (max-height:700px){h1{font-size:min(36vw,15vh)}footer span{font-size:11px}}
+@media(max-width:360px){.actions{font-size:13px}}
+#cards button:focus-visible{outline-color:var(--blue)}
+#panel a{text-underline-offset:3px}
+
 </style>
 <canvas id="world"></canvas><div id="labels" hidden></div>
 <svg style="display:none"><symbol id="pin" viewBox="0 0 24 24"><path d="M20 10Q20 15 12 22Q4 15 4 10A8 8 0 1 1 20 10Z"/><circle cx="12" cy="10" r="2.6"/></symbol></svg>
 <main id="intro">
-<div class="mast"><span><img src="icon.svg" alt="" width="40" height="40">Santa Monica College</span>
-<button class="glass" id="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 2.5v.2"/></svg>How to play</button></div>
+<div class="mast"><span><svg viewBox="0 0 52 40" aria-hidden="true"><path d="M6 24a20 20 0 0 1 40 0H6ZM1 27h50l-6 4H7zm10 7h30l-9 4H20z"/></svg>Santa Monica College</span></div>
 <div id="launch">
-<h1><strong>SMC</strong> <span class="stripe"><b>SIMULATOR</b></span></h1>
-<p>Explore Santa Monica College in 3D</p>
+<h1><strong>SMC</strong> <b>Simulator<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 15Q118 -2 293 6L300 10Q149 6 5 20Z"/></svg></b></h1>
 <div class="actions">
-<button disabled id="start"><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8Z"/></svg>Play</button>
-<button disabled id="choose"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zm6-2v15m6-12v15"/></svg>Travel</button>
+<button disabled id="start">Play<svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+<button disabled id="choose"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zm6-2v15m6-12v15"/></svg>Fast travel</button>
+<button id="help"><svg viewBox="0 0 24 24"><path d="M8 6h8q4 0 5 6l1 5q-1 5-6-1H8q-5 6-6 1l1-5q1-6 5-6zM6 11h4m-2-2v4m7-1h.1m2-2h.1"/></svg>Controls</button>
 </div></div>
-<footer><span>Unofficial game · <a href="/campus-guide.html">Campus guide</a></span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
+<footer><span><a href="/campus-guide.html">Campus guide</a> <a href="https://jaydenkusuma.com/projects/smc-simulator">Unofficial game by Jayden Kusuma</a></span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
 </main>
 <div id="hud" hidden><div class="top"><div class="glass zone"><svg><use href="#pin"/></svg><span id="zone"></span></div><div id="touchButtons">
 <button class="glass" id="view" aria-label="First-person view" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg></button>
 <button class="glass" id="options" aria-label="Settings and chat"><svg viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button>
 </div>
 </div>
-<div class="glass radar"><canvas id="map" width="520" height="400"></canvas><button id="directory">Travel ↗</button></div>
+<div class="glass radar"><canvas id="map" width="520" height="400"></canvas><button id="directory">Fast travel</button></div>
 <div class="glass" id="hints"><kbd>WASD</kbd> Move <kbd>Shift</kbd> Sprint <kbd>Space</kbd> Jump <kbd>Drag</kbd> Look <kbd>Scroll</kbd> Zoom <kbd>F</kbd> View</div>
 <div id="stick" aria-label="Drag to move, push to the edge to run" role="group">
  <svg viewBox="0 0 100 100"><path d="M44 11l6-5 6 5 M44 18l6-5 6 5 M44 89l6 5 6-5 M11 44l-5 6 5 6 M89 44l5 6-5 6"/></svg><i></i>
@@ -172,23 +205,22 @@ header{position:sticky;z-index:1;top:0;padding:15px 0 10px;background:#f3f7ff}
 </div>
 <button id="liftCall" hidden>Elevators  ·  E</button>
 <dialog id="liftPanel"><h2>Parking Structure 3</h2><p>Choose a floor</p><div id="floors"></div><form method="dialog"><button>Cancel</button></form></dialog>
-<dialog id="panel" aria-label="Campus Directory"><header><button id="close" aria-label="Close">×</button><h2>Campus Directory</h2><input type="search" placeholder="Find a destination" aria-label="Find a destination" id="directorySearch"><div id="filters" aria-label="Categories"></div></header><span id="panelHelp">Select a destination to travel instantly. Press F for first-person view indoors.</span><div id="cards"></div><p id="emptySearch" hidden>No destinations found.</p><a href="https://www.openstreetmap.org/copyright" target="_blank">Street layout © OpenStreetMap contributors</a> · Approximate campus model · Simulated students</dialog>
+<dialog id="panel" aria-label="Fast travel"><header><button id="close" aria-label="Close">×</button><h2>Fast travel</h2><input type="search" placeholder="Search by building, room or service" aria-label="Find a destination" id="directorySearch"><div id="filters" aria-label="Categories"></div></header><span id="panelHelp" role="status"></span><div id="cards"></div><p id="emptySearch" hidden>No destinations found.</p><a href="https://www.openstreetmap.org/copyright" target="_blank">Street layout © OpenStreetMap contributors</a></dialog>
 <dialog id="preferences" aria-labelledby="optionsTitle">
 <button class="dismiss" aria-label="Close settings">×</button><h2 id="optionsTitle">Settings</h2>
+<p class="touchOnly">Drag the stick to walk. Push to the edge to sprint. Swipe to look, pinch to zoom and tap the arrow to jump.</p>
+<div class="desktopOnly instructions"><div>Move <kbd>W A S D</kbd></div><div>Sprint <kbd>Shift</kbd></div><div>Jump <kbd>Space</kbd></div><div>Look / zoom <kbd>Drag / scroll</kbd></div><div>Switch view <kbd>F</kbd></div><div>Fast travel <kbd>M</kbd></div><div>Elevator <kbd>E</kbd></div></div>
+<details id="padHelp"><summary>Controller</summary><p>Move and look with the sticks. Hold RT to sprint. A jumps, Y switches view and X calls the elevator. View opens fast travel. Menu opens settings.</p></details>
 <div class="row">Graphics<button id="quality"></button></div>
 <label class="row" for="time">Time of day<input type="range" id="time" min="12" max="22" step=".05" value="15.75"><output id="hour"></output></label>
 <label class="row" for="lookSpeed">Camera sensitivity<input id="lookSpeed" type="range" min=".4" max="2" step=".1" value="1"></label>
 <label class="row touchOnly">Left-handed controls<input type="checkbox" id="lefty"></label>
 <label class="row" id="touchToggle">Touch controls<input type="checkbox" id="padToggle"></label>
 <button id="fullscreen" hidden>Full screen</button>
-<p class="touchOnly">Drag the stick to walk and push to the edge to sprint. Swipe to look, pinch to zoom and tap the yellow arrow to jump. Tap the camera to switch views.</p>
-<p class="desktopOnly">Move with WASD or the arrows. Hold Shift to sprint, Space to jump, drag to look and scroll to zoom. Press F to switch views, M to travel or E at an elevator.</p>
-<p>Open the map to visit the Quad, Library, Bodega and other campus locations. Try first person indoors.</p>
-<p id="padHelp">Controller · Move and look with the sticks. A jumps, Y changes view, X calls the elevator, RT sprints. Use View for travel and Menu for settings. Navigate with the D-pad, A and B.</p>
 <form id="message"><input id="chat" placeholder="Local chat" maxlength="86" aria-label="Local chat"><button id="send">Send</button></form>
 </dialog>
 <noscript>Enable JavaScript and WebGL 2 to play SMC Simulator.</noscript>
-<div id="loading">Building Santa Monica College<progress></progress></div>
+<div id="loading">Loading campus<progress></progress></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script>
 window.addEventListener('error',e=>{if((e.target===window||e.target?.tagName==='SCRIPT')&&!document.querySelector('#loading').hidden)document.querySelector('#loading').textContent='Could not load the campus. Check WebGL and your internet connection, then reload.'},true)
@@ -4797,7 +4829,7 @@ function setupControls(canvas){
  }
  $('options').onclick=$('help').onclick=()=>{
  resetInput();$('message').hidden=!playing
- $('optionsTitle').textContent=playing?'Settings':'How to play'
+ $('optionsTitle').textContent=playing?'Settings':'Controls'
  prefs.showModal();prefs.scrollTop=0
  }
  prefs.querySelector('.dismiss').onclick=()=>prefs.close()
@@ -4824,21 +4856,21 @@ function setupControls(canvas){
  }
  for(const name in filters){
  const b=document.createElement('button');b.textContent=name
- b.onclick=()=>{category=name;search.value='';filter()}
+ b.onclick=()=>{category=name;filter();b.scrollIntoView({inline:'nearest',block:'nearest'})}
  $('filters').append(b)}
  function filter(){
  const term=search.value.toLowerCase().trim()
  let count=0
  for(const b of $('filters').children)b.setAttribute('aria-pressed',String(category===b.textContent))
  for(const button of $('cards').children){
- button.hidden=!filters[category](button.place)||!button.textContent.toLowerCase().includes(term)
+ button.hidden=!filters[category](button.place)||!term.split(/\s+/).every(word=>button.textContent.toLowerCase().includes(word))
  if(!button.hidden)count++
  }
- $('emptySearch').hidden=!!count;panel.scrollTop=0
+ $('panelHelp').textContent=count+(count===1?' destination':' destinations');$('emptySearch').hidden=!!count;panel.scrollTop=0
  }
- search.oninput=()=>{category='All';filter()}
+ search.oninput=filter
  $('directory').onclick=$('choose').onclick=()=>{
- resetInput();search.value='';category='All';filter();panel.showModal();panel.scrollTop=0
+ resetInput();search.value='';category='All';filter();panel.showModal();$('filters').scrollLeft=0;panel.scrollTop=0
  if(!pad.checked)search.focus()
  }
  $('close').onclick=()=>panel.close()
@@ -4994,15 +5026,16 @@ class UIManager{
  constructor(){
  $('liftCall').onclick=chooseLevel
  $('start').onclick=()=>{playing=true;$('intro').hidden=true;$('hud').hidden=$('labels').hidden=false;resize()
+ setTimeout(()=>$('hints').classList.add('dismissed'),9000)
  if($('padToggle').checked){$('gestureTip').hidden=false;setTimeout(()=>$('gestureTip').hidden=true,4800)}}
  $('time').oninput=()=>env.time();$('quality').onclick=()=>{setQuality((quality+1)%3);save('quality',quality)}
  $('start').disabled=$('choose').disabled=false
  setupControls($('world'))
- const priority=['Bodega','Health Services','Bodega Supply Center','Cayton • Courtyard','Main Quad','SMC Library','Cayton Center','Student Services Center']
+ const priority=['Main Quad','SMC Library','Student Services Center','Cayton • Courtyard','Parking Structure 3','Bodega','Art Complex','Math and Science']
  const rank=a=>priority.includes(a.name)?priority.indexOf(a.name):priority.length
  for(let a of [...places].sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name))){
  const button=document.createElement('button'),desc=document.createElement('span')
- button.place=a;button.textContent=a.name;desc.textContent=a.info;button.append(desc);button.onclick=()=>{panel.close();if(!playing)$('start').click();player.travel(a);ui.next=0;$('directory').blur()}
+ button.place=a;button.textContent=a.name;desc.textContent=a.info;button.append(desc);button.onclick=()=>{panel.close();if(!playing)$('start').click();player.travel(a);ui.next=0;$('directory').blur();const zone=$('zone').parentNode;zone.classList.remove('arrived');requestAnimationFrame(()=>zone.classList.add('arrived'))}
  $('cards').append(button)}
  const chat=$('chat')
  chat.onfocus=()=>keys.clear()
