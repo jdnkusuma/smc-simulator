@@ -12,7 +12,7 @@ Explore an unofficial 3D reconstruction of Santa Monica College’s main campus.
 
 The [MSB approach](https://smc-simulator.vercel.app/#msb), open court, stairs and labs share a raised base. The rise of 1.155 game meters is an estimate taken from the modeled incline. Changing `msbRise` requires checking the approach, planting beds and entrances against the new height. The site is not a survey or a LiDAR scan.
 
-The [June 2026 campus aerial](https://www.smc.edu/about/campuses/aerial-images/documents/main/2026-Main-Campus-web.pdf) shows the curved walk by the fig, the two domes and the curved seating near Pearl Street. The [MSB floor plans](https://www.smc.edu/about/campuses/documents/251-math-science-map.pdf) and [Yazdani Studio photographs](https://yazdanistudio.com/portfolio/santa-monica-college-math-science-building) informed the massing and interior circulation. The [planetarium](https://www.smc.edu/community/planetarium/directions.php) is on the Pearl Street side in MSB 126.
+The [June 2026 campus aerial](https://www.smc.edu/about/campuses/aerial-images/documents/main/2026-Main-Campus-web.pdf) shows the curved walk by the fig, the rooftop observatory dome, the flat-roofed planetarium drum and the curved seating near Pearl Street. The [MSB floor plans](https://www.smc.edu/about/campuses/documents/251-math-science-map.pdf) and [Yazdani Studio photographs](https://yazdanistudio.com/portfolio/santa-monica-college-math-science-building) informed the massing and interior circulation. The [planetarium](https://www.smc.edu/community/planetarium/directions.php) is on the Pearl Street side in MSB 126.
 
 ## Around Cayton
 
@@ -53,12 +53,12 @@ The [campus map](https://www.smc.edu/about/campuses/documents/SMC-Main-Map4-26C.
 
 ## Campus walks
 
-- Start at **SMC Library** across from Math and Science. Take the steps or the ramp along the building, then pass through the glass vestibule. Inside, the stairs lead to the lower computer commons and upper reading gallery. The door facing the Quad is a one-way exit from the basement.
+- Start at **SMC Library**, north of the steps under the white pergola. Climb the steps or take the ramp along the building, then turn right through the glass vestibule. Inside, the stairs lead to the lower computer commons and upper reading gallery. The door facing the Quad is a one-way exit from the basement.
 - Select **Moreton Bay Fig** to find the tree between the library and MSB.
 - Start at **Humanities & Social Sciences** for the [view along the fountain](https://www.smc.edu/academics/academic-departments/csis/images/mobile-apps-1.jpg). From **HSS • Courtyard**, climb two flights to Level 2, turn left across the bridge and take the switchback stair up to Level 3. The cross-gallery connects both bridges. For the ground-floor restroom, head under the bridge and turn left into the south court.
 - From **Microforest**, walk down the yellow-edged steps through the terraces. The motorcycle court connects to the lower level of Parking Structure 3. **Motorcycle Parking** starts you at the bottom.
-- **Field Walk** follows the corridor between the Core Performance Center and the field fence. At **Corsair Stadium**, look toward Parking Structure 3 and the opposite end zone for the two scoreboards.
-- Start at **MSB • Cayton Stair** for the north approach, or **MSB • Central Stair** for the courtyard. The east wing has lab corridors on three floors. The planetarium has a separate entry.
+- **Field Walk** follows the corridor between the Core Performance Center and the field fence. At **Corsair Stadium**, look toward Parking Structure 3 and the opposite end zone for the two scoreboards. Climb the concrete grandstand on the 16th Street side for a view over the track.
+- Start at **MSB • Cayton Stair** for the north approach, or **MSB • Central Stair** for the courtyard. The east wing has lab corridors on three floors. On Level 2, its far end leads to the bridge into the Science lab wing. The planetarium has a separate entry.
 - Start at **Drescher Hall** and take the stairs along the left wall to the second-floor photography display. The return flight leads to the third floor.
 - In the **Art Complex**, take the south covered walk to the red stair. Climb toward the courtyard, turn around on the landing and continue up to the **Art Lecture Hall**. The same upper walkway serves two studios.
 - From **Life & Physical Science**, follow the central path to the stairs on the west side. Cross the bridge to the lab wing. The next flight starts on the east side of the bridge.
@@ -72,7 +72,7 @@ The [campus map](https://www.smc.edu/about/campuses/documents/SMC-Main-Map4-26C.
 
 The [three-floor diagrams](https://www.smc.edu/student-support/ssc/documents/StudentServicesFloorPlans-3D.pdf) and [SSC room directory](https://www.smc.edu/student-support/ssc/Floor-Plans.php) informed the layout. Where listings differ, the reconstruction follows the current [Career Services location](https://www.smc.edu/student-support/career-services/contact-us/), [Scholars Program office](https://www.smc.edu/student-support/academic-support/counseling/special-support-programs/scholars/) and [IEC location](https://www.smc.edu/admission-aid/apply/international-students/contact-location.php). The terrace and office access shown in the game are for exploration. Check with SMC for actual building access.
 
-The MSB layout is based on [SMC’s three-level floor plan](https://www.smc.edu/about/campuses/documents/251-math-science-map.pdf). The simulator models selected rooms. Furnishings, measurements, HSS room labels and circulation are approximations. The scoreboards show a fixed game state.
+Campus buildings, both garages, the pools, Corsair Field and its grandstand, Johan’s Fountain and the palm walk are positioned against OpenStreetMap outlines and recent aerial imagery. Most line up within a few meters. Outlines are simplified in places, and heights are estimates. The surrounding homes use real footprints with invented heights, roofs and colors. The MSB layout is based on [SMC’s three-level floor plan](https://www.smc.edu/about/campuses/documents/251-math-science-map.pdf). The simulator models selected rooms. Furnishings, measurements, HSS room labels and circulation are approximations. The scoreboards show a fixed game state.
 
 ## Architectural references
 
