@@ -348,6 +348,11 @@ const touch=document.documentElement.classList.contains('touch')
 rand(81)
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(54,1,.06,950),renderer=new T.WebGLRenderer({canvas:$('world'),antialias:true,powerPreference:'high-performance'})
 const floatTargets=renderer.extensions.has('EXT_color_buffer_float')||renderer.extensions.has('EXT_color_buffer_half_float')
+// Fade the perimeter of the moving 120 m sun map. Otherwise the square
+// cutoff visibly advances over the ground every time the camera recentres.
+T.ShaderChunk.shadowmap_pars_fragment=T.ShaderChunk.shadowmap_pars_fragment.replace(
+ 'return mix( 1.0, shadow, shadowIntensity );',
+ 'vec2 edge = abs(shadowCoord.xy - 0.5); return mix(1.0, shadow, shadowIntensity * (1.0 - smoothstep(0.32, 0.5, max(edge.x, edge.y))));')
 renderer.shadowMap.enabled=!touch;renderer.shadowMap.type=T.PCFSoftShadowMap
 renderer.toneMapping=T.ACESFilmicToneMapping
 const standard=(color,params)=>new T.MeshStandardMaterial({color,...params})
@@ -421,10 +426,10 @@ function msbEdge(x,z){
  for(let i=1;i<msbOutline.length;i++){
  const a=msbOutline[i-1],b=msbOutline[i],u=b[0]-a[0],v=b[1]-a[1],l=u*u+v*v
  if(!l)continue
- const t=clamp(((x-a[0])*u+(z-a[1])*v)/l,0,1),q=Math.hypot(x-a[0]-t*u,z-a[1]-t*v)
+ const t=clamp(((x-a[0])*u+(z-a[1])*v)/l,0,1),q=(x-a[0]-t*u)**2+(z-a[1]-t*v)**2
  if(q<d){d=q;nx=-v/Math.sqrt(l);nz=u/Math.sqrt(l)}
  if(a[1]>z!==b[1]>z&&x<a[0]+(z-a[1])*u/v)inside=!inside}
- return {d:inside?-d:d,nx,nz}}
+ return {d:(inside?-1:1)*Math.sqrt(d),nx,nz}}
 function msbGrade(x,z){
  if(x<58||x>200||z<78||z>187)return 0
  const d=Math.min(msbEdge(x,z).d,Math.hypot(x-planetarium.x,z-planetarium.z)-planetarium.r)
@@ -481,6 +486,8 @@ function gardenBeds(){
  for(let i=0;i<n;i++){
  const x=x0+r()*(x1-x0),z=z0+r()*(z1-z0),s=crossings(pts,z),q=r()
  if(s.length<2||x<s[0]+.4||x>s[1]-.4||msbEdge(x,z).d<.5)continue
+ // Leave the corridor from the Cayton walk to the MSB steps clear.
+ if(x>86&&x<105&&Math.abs(z-88.65+(x-86.55)*Math.tan(.4))<3.25)continue
  const y=terraceY(x,z)+.03
  if(q<.5)put(leaf,m.foliage,x,y+.28,z,.5+r()*.45,.36+r()*.3,.5+r()*.4,r()*6,0,0,[0x6d7f45,0x8a8a58,0x566b3a,0x7c8f63][i&3])
  else for(let j=0;j<5;j++)put(leaf,m.foliage,x+(r()-.5)*.6,y+.3,z+(r()-.5)*.6,.5+r()*.25,.03,.04,r()*6,0,.7+r()*.7,[0x8f9152,0xa39a5f,0x7c7f4a][j%3])}}
@@ -740,45 +747,63 @@ function put(g,col,x,y,z,w,h,d,ry=0,rx=0,rz=0,tint){
  return matrix
 }
 const box=(...a)=>put(cube,...a),cyl=(c,x,y,z,r,h)=>put(round,c,x,y,z,r,h,r),blue=0x064599,navy=0x153650,gold=0xffbb14,white=0xfffdf5,steel=0x425563
-// Refresh distance eligibility after six metres as before. Camera motion
-// only tests eligible objects, without touching the rest of the campus.
+// Keep a small exit margin for details near a distance boundary. The
+// shortlist changes with translation, independently of camera rotation.
 surfaces()
 const localBatches=[],activeBatches=[],lastSelection=new V(Infinity,0,0)
 const view=new T.Frustum(),viewMatrix=new T.Matrix4(),lastView=new T.Matrix4()
 let lastShadowPass=false
 function selectDetail(point){
- const refresh=point.distanceToSquared(lastSelection)>=36
+ const moved=point.distanceToSquared(lastSelection)
+ const refresh=moved>=16
  if(refresh){
  const scale=(touch?[.74,1,1.43]:[.96,1.48,2.25])[quality]
  lastSelection.copy(point)
  activeBatches.length=0
  for(const batch of localBatches){
- const {mesh,matrices,ranges,maxRange,near}=batch
+ const {mesh,bounds,ranges,maxRange,near,retained}=batch
  const sphere=mesh.boundingSphere
  const dx=point.x-sphere.center.x,dz=point.z-sphere.center.z
  mesh.visible=false
- if(dx*dx+dz*dz>(sphere.radius+maxRange*scale)**2)continue
+ if(dx*dx+dz*dz>(sphere.radius+maxRange*scale+6)**2){
+ if(batch.count){retained.fill(0);batch.count=0}
+ continue}
  let count=0
  for(let i=0;i<ranges.length;i++){
- const x=matrices[i*16+12]-point.x,z=matrices[i*16+14]-point.z
- if(x*x+z*z<=ranges[i]*scale*scale)near[count++]=i
+ const x=bounds[i*4]-point.x,z=bounds[i*4+2]-point.z
+ const limit=ranges[i]*scale+(moved<400?retained[i]:0)
+ if(x*x+z*z<=limit*limit){near[count++]=i;retained[i]=6}
+ else retained[i]=0
  }
- if(count){batch.count=count;activeBatches.push(batch)}
+ batch.count=count
+ if(count)activeBatches.push(batch)
  }
  }
  // An offscreen object can cast a visible shadow. Supply every eligible
  // caster on shadow refresh frames and restore the camera set afterwards.
  const shadows=renderer.shadowMap.enabled&&renderer.shadowMap.needsUpdate
+ // Three r170 increments the upload cache key *between* projecting the
+ // scene and drawing shadows. A shadow caster then shares its cache key
+ // with the next projection. Force a fresh key before changing instance
+ // order, or the new count draws against the previous GPU matrices.
+ if(lastShadowPass&&T.REVISION==='170')renderer.info.render.frame++
  if(!refresh&&shadows===lastShadowPass&&lastView.equals(viewMatrix))return
+ // Match the shadow camera before packing. Submitting every nearby
+ // object on a refresh also sent it through the normal colour pass.
+ if(shadows){
+ sun.updateMatrixWorld();sun.target.updateMatrixWorld()
+ sun.shadow.updateMatrices(sun)}
+ const light=sun.shadow.getFrustum()
  lastView.copy(viewMatrix);lastShadowPass=shadows
  for(const {mesh,near,packed,count,bounds,matrices,colors} of activeBatches){
- const cast=shadows&&mesh.castShadow
+ const cast=shadows&&mesh.castShadow&&light.intersectsSphere(mesh.boundingSphere)
  if(!cast&&!view.intersectsSphere(mesh.boundingSphere)){mesh.visible=false;continue}
  const target=mesh.instanceMatrix.array
  let n=0,first=count,end=0
  for(let j=0;j<count;j++){
  const i=near[j],k=i*4
- if(!cast&&!inView(bounds[k],bounds[k+1],bounds[k+2],bounds[k+3]))continue
+ const x=bounds[k],y=bounds[k+1],z=bounds[k+2],r=bounds[k+3]
+ if(!inView(view,x,y,z,r)&&!(cast&&inView(light,x,y,z,r)))continue
  if(packed[n]!==i){
  packed[n]=i
  first=Math.min(first,n);end=n+1
@@ -794,9 +819,9 @@ function selectDetail(point){
  }
  }
 }
-function inView(x,y,z,r){
+function inView(frustum,x,y,z,r){
  for(let i=0;i<6;i++){
- const p=view.planes[i],v=p.normal
+ const p=frustum.planes[i],v=p.normal
  if(v.x*x+v.y*y+v.z*z+p.constant < -r)return false
  }
  return true
@@ -830,15 +855,21 @@ async function flush(){
  center.toArray(bounds,4*i)
  const size=matrix.getMaxScaleOnAxis()
  padding=Math.max(padding,wind*size+.01)
- bounds[4*i+3]=(g.boundingSphere.radius+wind)*size+.01
- const range=g===blade?32:g===feather?67:size<.45?26:size<1?39:size<2?52:size<5?82:size<9?115:185+size
+ // Bound thin rails and wide flat slabs by their transformed diagonal.
+ const e=matrix.elements
+ bounds[4*i+3]=g===cube?.5*Math.hypot(e[0],e[1],e[2],e[4],e[5],e[6],e[8],e[9],e[10])+.01:(g.boundingSphere.radius+wind)*size+.01
+ // Imported/custom geometries may already be metres across at scale 1.
+ const span=Math.max(size,g.boundingSphere.radius*size*.9)
+ const range=g===blade?32:g===feather?67:span<.45?26:span<1?39:span<2?52:span<5?82:span<9?115:185+span
  maxRange=Math.max(maxRange,range)
- return range*range})
+ return range})
  mesh.boundingSphere.radius+=padding
  const near=new Uint32Array(items.length),packed=new Int32Array(items.length).fill(-1)
- localBatches.push({mesh,ranges,maxRange,bounds,near,packed,count:0,matrices:mesh.instanceMatrix.array.slice(),colors:mesh.instanceColor?.array.slice()})
+ mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ if(mesh.instanceColor)mesh.instanceColor.setUsage(T.DynamicDrawUsage)
+ localBatches.push({mesh,ranges,maxRange,bounds,near,packed,retained:new Uint8Array(items.length),count:0,matrices:mesh.instanceMatrix.array.slice(),colors:mesh.instanceColor?.array.slice()})
  }
- mesh.receiveShadow=true;mesh.castShadow=mat!==softShadow&&mat!==m.path&&mat!==m.pavers&&mat!==m.paving&&mat!==m.grass;scene.add(mesh)}
+ mesh.receiveShadow=true;mesh.castShadow=!mat.transparent&&mat!==m.path&&mat!==m.pavers&&mat!==m.paving&&mat!==m.grass;scene.add(mesh)}
  batches.clear()
 }
 const signs=new Map()
@@ -1257,6 +1288,7 @@ function libraryInside(){
  stair.part(glazing,u,2.92,6,.068,1.02,12.81,0,-Math.atan2(H,12))
  stair.part(aluminum,u,3.41,6,.085,.083,12.89,0,-Math.atan2(H,12))}}
  staircase(20,87,-1);staircase(-8,102,1)
+ U.part(0xe0b43f,20,.008,74.91,3.74,.015,.15)
  // Grey exposed bays and suspended light bars above both levels.
  wall(plaster,9,94,48,78,.27,2*H)
  for(let r of [L,U]){
@@ -1362,7 +1394,16 @@ function libraryInside(){
  part(white,x,1.28,76.6,2.36,.044,1.03)
  part(ink,x,1.31,76.6,.46,.025,.31)}
  wall(cement,12.25,81,1.24,10.49,1.02)
- part(0x665544,12.25,1.04,81,1.15,.05,10.17)
+ // Gravel, ceramic pots and small succulents beside the Commons descent.
+ part(0xc9b695,12.25,1.04,81,1.15,.05,10.17)
+ for(let j=0;j<8;j++){
+ const x=12.25+.26*Math.cos(j*4),z=76.5+j*1.29
+ cyl(j%2?0x966046:0xddd1bd,x,base+1.18,z,.199,.26)
+ cyl(0x554738,x,base+1.32,z,.18,.03)
+ for(let i=0;i<6;i++){
+ const t=i*tau/6
+ put(leaf,m.foliage,x+.12*Math.sin(t),base+1.46,z+.12*Math.cos(t),.066,.24,.062,t,.75,0,i%2?0x68824d:0x79946c)}
+ put(ball,0x958e81,24.5-x,base+1.1,z+.2,.13,.086,.16)}
  for(let i=0;i<34;i++){
  const x=12.25+.28*Math.sin(i*2),z=76.21+i*.286
  put(leaf,m.foliage,x,base+1.21,z,.25,.18+.31*(i%3)/3,.33,i,0,0,[0x49864a,0x91a657,0x6b853c,0xbb986a][i%4])}
@@ -2054,6 +2095,7 @@ function clockLawn(){
  groundWalk([[130.5,60],[129.5,68],[129.8,77],[131.6,86],[132.6,94],[131,101.5],[126.6,108.6],[120.8,115.2],[115,120.6],[111.5,124]],3.5)
  groundWalk([[96,74],[101,79.5],[108,81],[118,80.6],[130,79.4]],3.3)
  groundWalk([[97,77],[104.5,83.5],[108.8,91],[111.2,99],[111.4,107],[109.8,114.5],[107,120]],3.1)
+ groundWalk([[92.91,85.96],[97,84.23],[102.6,81.86]],3.86)
  groundWalk([[62,84],[67,78.4],[75,75],[86,73],[97,73.5]],3.3)
  groundWalk([[86,74],[89.5,82],[94.6,91],[100.4,100.5],[105,108]],2.8)
  groundWalk([[132.6,97],[137,106],[141,117],[147,128],[160,131.5],[172,134]],3)
@@ -2074,40 +2116,54 @@ function msbApproach(){
  c.fillRect(i*16,j*64+(i%2)*32,16,64)
  c.strokeStyle='#948370';c.strokeRect(i*16,j*64+(i%2)*32,16,64)}
  })})
- for(let i=1;i<msbWalk.length;i++){
- const [x,z,y]=msbWalk[i-1],[X,Z,Y]=msbWalk[i]
- const len=Math.hypot(X-x,Z-z),a=Math.atan2(X-x,Z-z),slope=Math.atan2(Y-y,len)
- const f=room((x+X)/2,(z+Z)/2,a,(y+Y)/2)
- // Overlap slightly at bends. Pitch the surface; use shallow walkable
- // strips below it so the same grade works from either direction.
- const run=Math.hypot(len,Y-y)
- f.part(brick,0,-.05,0,4.8, .1,run+.91,0,-slope)
- const n=Math.ceil(len/.43)
+ // One connected strip with running-bond pavers. Shared cross sections
+ // keep bends watertight without coplanar overlaps or drifting mortar lines.
+ const steps=5,curve=new T.CatmullRomCurve3(msbWalk.map(([x,z,y])=>new V(x,y,z)))
+ const rows=curve.getPoints((msbWalk.length-1)*steps)
+ for(let i=0;i<rows.length-1;i++){
+ const j=Math.floor(i/steps),t=i%steps/steps
+ rows[i].y=T.MathUtils.lerp(msbWalk[j][2],msbWalk[j+1][2],t)
+ if(j===3)rows[i].set(60,.865,88+7*t)}
+ const road=[],uv=[],index=[],curb=[],tex=[],faces=[]
+ let length=0
+ rows.forEach((p,i)=>{
+ const prev=rows[Math.max(0,i-1)],next=rows[Math.min(rows.length-1,i+1)]
+ const normal=new V(next.z-prev.z,0,prev.x-next.x).normalize()
+ if(i===3*steps||i===4*steps)normal.set(1,0,0)
+ const section=Math.ceil(i/steps)
+ length+=p.distanceTo(prev)
+ for(const side of [-1,1]){
+ const edge=p.clone().addScaledVector(normal,2.4*side)
+ road.push(edge.x,p.y,edge.z);uv.push((side+1)/2,length/3.2)
+ // Duplicate the edges at right angles for crisp concrete shading.
+ const profile=[[2.21,0],[2.21,p.y+.17],[2.65,p.y+.17],[2.65,0]]
+ for(let j=0;j<3;j++){
+ const k=curb.length/3
+ for(const [offset,y] of [profile[j],profile[j+1]]){
+ curb.push(p.x+normal.x*offset*side,y,p.z+normal.z*offset*side);tex.push(offset,length)}
+ if(i&&!(side<0&&section===4))faces.push(k-12,k,k-11,k-11,k,k+1)}
+ }
+ if(!i)return
+ const k=i*2
+ index.push(k-2,k,k-1,k-1,k,k+1)
+ const dx=p.x-prev.x,dz=p.z-prev.z,dy=p.y-prev.y,len=Math.hypot(dx,dz)
+ const mid=prev.clone().lerp(p,.5),f=room(mid.x,mid.z,Math.atan2(dx,dz),mid.y)
+ const n=Math.ceil(len/.45)
  for(let j=0;j<n;j++){
- const t=(j+.5)/n,h=y+t*(Y-y)
- f.col(0,(t-.5)*len,4.8,len/n+.52,h,-(y+Y)/2,true)}
- for(let side of [-1,1]){
- if(side<0&&i===4)continue
- const u=side*2.43
- f.part(limestone,u,-.53,0,.44,1.28,run+.47,0,-slope)
- f.part(0xe1dacb,u,.13,0,.49,.08,run+.51,0,-slope)
- for(let j=0;j<5;j++){
- const t=(j+.5)/5,v=(t-.5)*len,h=(t-.5)*(Y-y)
- f.part(graphite,u-.17*side,h+.18,v,.12,.025,.19)
- if(side>0&&i<=7){
- f.part(aluminum,u,h+.58,v,.043,.92,.043)
- for(let k=-2;k<=2;k++)f.part(0x7d8482,u,h+.59,v+k*.18,.019,.83,.018)
- }
- }
- if(side>0&&i<=7){
- for(let h of [.23,1.05])f.part(aluminum,u,h,0,.067,.061,run+.32,0,-slope)
- f.col(u,0,.1,len,1.2)
- }
- }
- }
+ const t=(j+.5)/n
+ f.col(0,(t-.5)*len,4.8,len/n+.24,prev.y+t*dy,-mid.y,true)}
+ if(section!==4)f.part(graphite,-2.27,.182,0,.12,.025,.19)
+ if(section<=7){
+ f.part(aluminum,2.43,.58,0,.043,.92,.043)
+ for(let j=-2;j<=2;j++)if(j)f.part(0x7d8482,2.43,.59+j*dy/5,j*len/5,.019,.83,.018)
+ for(const h of [.23,1.05])f.part(aluminum,2.43,h,0,.067,.061,p.distanceTo(prev)+.08,0,-Math.atan2(dy,len))
+ f.col(2.43,0,.1,len,1.2)}
+ })
+ drapeMesh(road,uv,index,brick)
+ drapeMesh(curb,tex,faces,standard(0xd9cebd,{side:T.DoubleSide}))
  // Short transverse stair and landings on the library axis.
  const base=room(0,0,0,.865)
- base.floor(limestone,57.12,91.5,1.36,7.07,.865)
+ base.floor(limestone,57.02,91.5,1.16,7,.865)
  room(54.18,91.5,pi/2,.065).flight(0,0,6.98,2.3,.8,5,true)
  for(const s of [-1,1]){
  const z=91.5+s*4.04
@@ -2205,7 +2261,7 @@ function scienceCourt(){
  shellParts.get(key).list.push(g)}
  function raiseShell(){
  for(const {mat,cast,list} of shellParts.values()){
- const mesh=new T.Mesh(mergeGeometries(list),mat);mesh.castShadow=cast;mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;scene.add(mesh);list.forEach(g=>g.dispose())}
+ const mesh=new T.Mesh(mergeGeometries(list),mat);mesh.castShadow=cast&&!mat.transparent;mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;scene.add(mesh);list.forEach(g=>g.dispose())}
  shellParts.clear()}
  function surface3(pos,uv,index,mat,cast=true){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
@@ -2264,7 +2320,7 @@ function scienceCourt(){
  band(fineOutline,y-SLAB,y+H-SLAB-.05,skin,{t:.12,top0:-.04,top1:-.42,scale:1/24,shift:k*.37,skip:p=>near(p,open),solid:true,base:y})
  band(inset(fineOutline,.16),y,y+H-SLAB,standard(plaster),{t:.06,skip:p=>near(p,open)})
  }else band(fineOutline,y-SLAB,y+.75,standard(0xc9cfcf,{metalness:.25,roughness:.5}),{t:.3,top0:-.05,top1:-.05})
- band(fineOutline,y-SLAB-.02,y-SLAB+.3,standard(0x525b63),{t:.3,top0:-.1,top1:-.1})
+ band(fineOutline,y-SLAB-.02,y-SLAB+.3,standard(0x525b63),{t:.3,top0:-.1,top1:-.1,skip:p=>k<3&&near(p,open)})
  // The stacked white ribbons around the open court.
  band(fineCourt,y-SLAB-.16,y+1.22,shell,{t:.2,skip:p=>near(p,courtGap[k]??[]),solid:k<3,base:y})}
 
@@ -2347,10 +2403,15 @@ function scienceCourt(){
  // Exterior stair at the Cayton end. Two flights climb the same way with an
  // outer return walk, inside the plan's 13 by 7 metre stair enclosure.
  const A=.4,N=siteFrame(83.1,107.7,A),run=8.6,start=10.6
+ // Carry the first landing out over the sloping site. Tie the lower
+ // end into the clock lawn at grade, with the approach facing the stair.
+ const entry=room(83.1,107.7,A,level(0))
+ entry.floor(shell,12.3,-16.2,3.4,4,msbRise+.025)
+ room(...N.at(17.5,-16.2),A-pi/2,.065-constructionY).flight(0,0,3.86,3.5,msbRise+.025,7,true)
  for(let i=0;i<2;i++){
  const [x,z]=N.at(start,-16.2);room(x,z,A-pi/2,level(i)).flight(0,0,3.4,run,H)
  const r=room(83.1,107.7,A,level(i+1))
- r.floor(shell,0,-15.6,4,5.3);r.floor(shell,5.3,-19.3,14.6,2.5);r.floor(shell,12.3,-16.2,3.5,4)
+ r.floor(shell,0,-15.07,4,6.36);r.floor(shell,5.3,-19.3,14.6,2.5);r.floor(shell,12.3,-16.2,3.5,4)
  r.wall(shell,5.3,-20.5,14.6,.14,1.25);r.wall(shell,-2,-17.1,.14,7,1.25);r.wall(shell,14,-17.4,.14,6.3,1.25);r.wall(shell,12.3,-14.3,3.5,.14,1.25)
  r.wall(steel,6.3,-18.1,8.5,.09,1.04)
  const [X,Z]=N.at(0,-20.6);sign('MSB   /   0'+(i+2),X,level(i+1)+.65,Z,3,.54,A+pi,'#29445b')}
@@ -2388,6 +2449,7 @@ function scienceCourt(){
  for(let i=2;i<fineOutline.length;i+=touch?2:1){
  const [x,z]=fineOutline[i],e=msbEdge(x,z);if(z>141||x<90&&z<96||x>108&&x<120)continue
  for(const d of [1.5,2.6,3.6]){const X=x-e.nx*d+green()-.5,Z=z-e.nz*d+green()-.5,y=msbGrade(X,Z)-constructionY+.07
+ if(X<104&&Math.abs(Z-88.65+(X-86.55)*Math.tan(.4))<3.3)continue
  for(let j=0;j<6;j++)put(leaf,m.foliage,X+green()*.6,y+.32,Z+green()*.6,.5+green()*.25,.03,.04,green()*6,0,.7+green()*.7,[0x8f9152,0x6f7d47,0xa39a5f][j%3])}}
  // Planetarium drum beside Pearl Street. The aerial shows a flat roof, so the
  // star dome is only visible from the seats.
@@ -6585,7 +6647,7 @@ class NPCManager{
  }
  visible(a){
  const p=a.p
- a.draw=p.distanceToSquared(player.p)<6400&&p.distanceToSquared(camera.position)>=6.25&&inView(p.x,p.y+1,p.z,1.7)
+ a.draw=p.distanceToSquared(player.p)<6400&&p.distanceToSquared(camera.position)>=6.25&&inView(view,p.x,p.y+1,p.z,1.7)
  return a.draw
  }
  update(dt,t){
