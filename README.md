@@ -1,12 +1,18 @@
 # SMC Simulator
 
-Explore a stylized, unofficial reconstruction of Santa Monica College’s main campus. The buildings and paths are approximate. Use the [official SMC maps](https://www.smc.edu/about/campuses/) for navigation.
+Explore an unofficial 3D reconstruction of Santa Monica College’s main campus. The buildings and paths are approximate. Use the [official SMC maps](https://www.smc.edu/about/campuses/) for navigation.
 
 [Play online](https://smc-simulator.vercel.app/) in a browser with WebGL 2. Choose **Play** to start on the Quad or **Travel** to pick a destination.
 
 [Three campus walks](https://smc-simulator.vercel.app/campus-guide.html) · [Project case study](https://jaydenkusuma.com/projects/smc-simulator)
 
 ![SMC Simulator on the Santa Monica College Quad](share.jpg)
+
+## Terrain and architecture
+
+The [MSB approach](https://smc-simulator.vercel.app/#msb), open court, stairs and labs share a raised base. The rise of 1.155 game meters is an estimate taken from the modeled incline. Changing `msbRise` requires checking the approach, planting beds and entrances against the new height. The site is not a survey or a LiDAR scan.
+
+The [June 2026 campus aerial](https://www.smc.edu/about/campuses/aerial-images/documents/main/2026-Main-Campus-web.pdf) shows the curved walk by the fig, the two domes and the curved seating near Pearl Street. The [MSB floor plans](https://www.smc.edu/about/campuses/documents/251-math-science-map.pdf) and [Yazdani Studio photographs](https://yazdanistudio.com/portfolio/santa-monica-college-math-science-building) informed the massing and interior circulation. The [planetarium](https://www.smc.edu/community/planetarium/directions.php) is on the Pearl Street side in MSB 126.
 
 ## Around Cayton
 
