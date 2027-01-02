@@ -94,6 +94,7 @@ progress{accent-color:var(--gold);margin-left:12px;vertical-align:middle}
 #zone{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #touchButtons{display:flex;gap:8px;pointer-events:auto}
 #touchButtons button{width:46px;height:46px;border-radius:50%;display:grid;place-content:center}
+@media(max-width:540px){#touchButtons{gap:4px}#touchButtons button{width:40px;height:42px}.zone{padding:0 8px;font-size:13px;height:42px}.zone svg{display:none}}
 #touchButtons button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
 .radar{top:calc(var(--top) + 55px);left:var(--left);padding:5px;overflow:hidden}
 #map{width:clamp(128px,14vw,196px);display:block;border-radius:1px;cursor:pointer;touch-action:manipulation}
@@ -231,12 +232,14 @@ header{position:sticky;z-index:1;top:0;padding:15px 0 10px;background:#fffdf8}
 <footer><span><a href="/campus-guide.html">Campus guide</a> <a href="https://jaydenkusuma.com/projects/smc-simulator">Made by Jayden Kusuma</a></span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer>
 </main>
 <div id="hud" hidden><div class="top"><div class="glass zone"><svg><use href="#pin"/></svg><span id="zone"></span></div><div id="touchButtons">
+<button class="glass" id="scoot" title="Veo scooter (V)" aria-label="Veo scooter" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.6"/><circle cx="19" cy="18" r="2.6"/><path d="M5 15h3l1 3h4l4-7M19 18 15 4h-4"/></svg></button>
+<button class="glass" id="fly" title="Fly or land (B)" aria-label="Flying car" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 15v-4l3-6h12l3 6v4H3Zm0-5h18M6 13h2m8 0h2M4 18h16M8 21h8"/></svg></button>
 <button class="glass" id="view" aria-label="First-person view" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg></button>
 <button class="glass" id="options" aria-label="Settings and chat"><svg viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button>
 </div>
 </div>
 <div class="glass radar"><canvas id="map" width="520" height="400"></canvas><button id="directory">Fast travel</button></div>
-<div class="glass" id="hints"><kbd>WASD</kbd> Move <kbd>Shift</kbd> Sprint <kbd>Space</kbd> Jump <kbd>Drag</kbd> Look <kbd>Scroll</kbd> Zoom <kbd>F</kbd> View</div>
+<div class="glass" id="hints"><kbd>WASD</kbd> Move <kbd>Shift</kbd> Sprint <kbd>Space</kbd> <span id="jumpText">Jump</span> <kbd>Drag</kbd> Look <kbd>Scroll</kbd> Zoom <kbd>F</kbd> View <kbd>V</kbd> Veo <kbd>B</kbd> Fly</div>
 <div id="stick" aria-label="Drag to move, push to the edge to run" role="group">
  <svg viewBox="0 0 100 100"><path d="M44 11l6-5 6 5 M44 18l6-5 6 5 M44 89l6 5 6-5 M11 44l-5 6 5 6 M89 44l5 6-5 6"/></svg><i></i>
 </div>
@@ -252,9 +255,9 @@ header{position:sticky;z-index:1;top:0;padding:15px 0 10px;background:#fffdf8}
 <div id="route"><select id="destination" aria-label="Destination at selected landmark"></select><span id="detail" role="status"></span><button id="go">Go →</button></div></dialog>
 <dialog id="preferences" aria-labelledby="optionsTitle">
 <button class="dismiss" aria-label="Close settings">×</button><h2 id="optionsTitle">Settings</h2>
-<p class="touchOnly">Drag the stick to walk. Push to the edge to sprint. Swipe to look, pinch to zoom and tap the arrow to jump.</p>
-<div class="desktopOnly instructions"><div>Move <kbd>W A S D</kbd></div><div>Sprint <kbd>Shift</kbd></div><div>Jump <kbd>Space</kbd></div><div>Look / zoom <kbd>Drag / scroll</kbd></div><div>Switch view <kbd>F</kbd></div><div>Fast travel <kbd>M</kbd></div><div>Elevator <kbd>E</kbd></div></div>
-<details id="padHelp"><summary>Controller</summary><p>Move and look with the sticks. Hold RT to sprint. A jumps, Y switches view and X calls the elevator. View opens fast travel. Menu opens settings.</p></details>
+<p class="touchOnly">Drag the stick to walk. Push to the edge to sprint. Swipe to look, pinch to zoom and tap the arrow to jump. Tap the scooter or car to ride. Tap the arrow in flight to boost. Tap the vehicle again to dismount or land.</p>
+<div class="desktopOnly instructions"><div>Move <kbd>W A S D</kbd></div><div>Sprint <kbd>Shift</kbd></div><div>Jump <kbd>Space</kbd></div><div>Look / zoom <kbd>Drag / scroll</kbd></div><div>Switch view <kbd>F</kbd></div><div>Fast travel <kbd>M</kbd></div><div>Elevator <kbd>E</kbd></div><div>Veo scooter <kbd>V</kbd></div><div>Fly / land <kbd>B</kbd></div><div>Boost in flight <kbd>Space</kbd></div></div>
+<details id="padHelp"><summary>Controller</summary><p>Move and look with the sticks. Hold RT to sprint. A jumps, Y switches view and X calls the elevator. LB toggles the scooter and RB toggles flight. View opens fast travel. Menu opens settings.</p></details>
 <div class="row">Graphics<button id="quality"></button></div>
 <label class="row" for="time">Time of day<input type="range" id="time" min="12" max="22" step=".05" value="15.75"><output id="hour"></output></label>
 <label class="row" for="lookSpeed">Camera sensitivity<input id="lookSpeed" type="range" min=".4" max="2" step=".1" value="1"></label>
@@ -346,7 +349,11 @@ async function initialize(boot){
 const $=s=>document.getElementById(s),V=T.Vector3,pi=Math.PI,tau=2*pi,clamp=T.MathUtils.clamp,rand=T.MathUtils.seededRandom
 const touch=document.documentElement.classList.contains('touch')
 rand(81)
-const scene=new T.Scene(),camera=new T.PerspectiveCamera(54,1,.06,950),renderer=new T.WebGLRenderer({canvas:$('world'),antialias:true,powerPreference:'high-performance'})
+// On desktop Macs resolve a completed frame in a texture and present it
+// with FXAA, avoiding multisampled default framebuffer tile resolves.
+const macDisplay=!touch&&navigator.platform.startsWith('Mac')
+const displayContext=macDisplay?$('world').getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'}):null
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(54,1,.06,950),renderer=new T.WebGLRenderer({canvas:$('world'),context:displayContext,antialias:!macDisplay,powerPreference:'high-performance'})
 const floatTargets=renderer.extensions.has('EXT_color_buffer_float')||renderer.extensions.has('EXT_color_buffer_half_float')
 // Fade the perimeter of the moving 120 m sun map. Otherwise the square
 // cutoff visibly advances over the ground every time the camera recentres.
@@ -841,6 +848,7 @@ async function flush(){
  await stage('instances','Preparing the scene…',.77)
  lastYield=performance.now()
  }
+ if(!items.length)continue
  const mesh=new T.InstancedMesh(g,mat,items.length)
  items.forEach(([matrix,t],i)=>{mesh.setMatrixAt(i,matrix);if(t!==undefined)mesh.setColorAt(i,tint.set(t))})
  {
@@ -4399,7 +4407,20 @@ function scienceComplex(){
  portal.label('P3',-5.64,1.79,.39,.62,.52,'#1f5788','white')
  // The broad first stair lands on the north bridge, beside the through walk.
  room(155.8,8.99,0,.07).flight(0,0,3.7,11.21,H,28)
- // Continuous undercroft paving and narrow metal benches beside planting.
+ // IMG_4970 and IMG_4971. Waste station inside the shaded passage,
+ // punched metal seats on slender frames alongside the planted bays.
+ for(const [z,color] of [[-5.6,0x275b91],[-4.68,0x2e3338]]){
+ cyl(color,163.76,.56,z,.357,.99)
+ cyl(graphite,163.76,1.067,z,.38,.087)
+ cyl(0x10181f,163.76,1.117,z,.246,.022)
+ box(0xe4e3d9,163.399,.778,z,.017,.245,.244)
+ block(163.76,z,.75,.76,1.12)}
+ const punched=standard(0xc4c8c6,{metalness:.42,roughness:.38,map:paint(128,512,c=>{
+ c.fillStyle='#dededb';c.fillRect(0,0,128,512)
+ c.fillStyle='#373b3f'
+ for(let i=0;i<16;i++)for(let j=0;j<64;j++){
+ c.beginPath();c.arc(4+i*8,4+j*8,2.45,0,tau);c.fill()}
+ })})
  box(m.path,159,.064,4.26,12,.046,8.5)
  for(let z of [13,21,28,35,48,55,62]){
  box(0x514437,162.8,.11,z,1.25,.12,4.49)
@@ -4417,9 +4438,12 @@ function scienceComplex(){
  for(let i=0;i<4;i++)box(steel,163.12,y+.2+i*.21,z,.054,.047,6.96)}
  for(const d of [-1,1])box(graphite,163.19,9.54,z+d*1.64,.15,9.39,.11)
  if(z<20||z>50){
- box(limestone,161.4,.21,z,1.53,.31,3.35)
- for(let i=0;i<9;i++)box(aluminum,160.76+i*.157,.42,z,.128,.092,3.42)
- block(161.4,z,1.53,3.35,.48)}}
+ box(punched,161.4,.504,z,.706,.054,3.24)
+ for(const side of [-1,1]){
+ box(aluminum,161.4+side*.35,.466,z,.039,.087,3.25)
+ for(const end of [-1,1])box(steel,161.4+side*.255,.268,z+end*1.226,.065,.42,.074)
+ box(steel,161.4,.094,z+side*1.226,.615,.061,.09)}
+ block(161.4,z,.74,3.25,.53)}}
  place('Life & Physical Science','Lecture halls, laboratories and central passage',153,-13.2,pi-.5)
  stop('Science • Bridge','Elevated walk between laboratories and lecture rooms',159,4.87,40,0)
 }
@@ -5342,6 +5366,29 @@ function planted(x,z,w,d,count=20){
  shade(X,Z,1.8,1.6)
  }
 }
+// Use the final, relocated walk centre lines. Check the plant's spread
+// as well as its stem so the tilted leaves do not cross the paving edge.
+function clearWalks(){
+ const edges=[]
+ for(const {points,w} of pavementLines)for(let i=1;i<points.length;i++){
+ const [x,z]=points[i-1],[X,Z]=points[i],dx=X-x,dz=Z-z
+ edges.push({x,z,dx,dz,len:dx*dx+dz*dz||1,r:w/2})}
+ for(const batch of batches.values()){
+ const {g,mat}=batch
+ if(!((g===leaf||g===blade)&&mat===m.foliage||g===canopySpray&&mat===leaves))continue
+ batch.items=batch.items.filter(([matrix])=>{
+ const e=matrix.elements,x=e[12],y=e[13],z=e[14]
+ if(y<0||y>2.2)return true
+ const spread=matrix.getMaxScaleOnAxis()
+ if(spread>1.5||y>groundAt(x,z,y)+1.05)return true
+ const pad=Math.min(.85,spread*(g===blade?.68:.82))
+ for(const edge of edges){
+ const u=x-edge.x,v=z-edge.z,t=clamp((u*edge.dx+v*edge.dz)/edge.len,0,1)
+ if((u-t*edge.dx)**2+(v-t*edge.dz)**2<(edge.r+pad)**2)return false}
+ return !nearby(x,z).some(b=>b.walk&&b.y<y+.3&&b.h>y-.7&&b.d<.75&&overlaps(b,x,z,pad))
+ })
+ }
+}
 function planting(){
  for(const b of solids.slice()){
  if(b.y!==0||b.w>2||b.h<2||b.d>2)continue
@@ -5786,7 +5833,7 @@ class CampusBuilder{
  await stage('quad','Building campus…',.67)
  this.quad()
  await stage('paths','Building campus…',.69)
- this.details();planting();bakeGround()
+ this.details();planting();clearWalks();bakeGround()
  await stage('batches','Preparing the scene…',.74)
  await flush()
  }
@@ -6050,14 +6097,19 @@ const env=new EnvironmentSystem()
 await stage('people','Preparing the scene…',.87)
 let quality=1,playing=false,composer,bloom,fxaa
 // Avoid full-scene reflection probes and offscreen postprocessing on phones.
-function enableEffects(){
- if(touch||!floatTargets||composer)return
+let reflectionsReady=false
+function enableEffects(high){
+ if(touch||!floatTargets)return
+ if(high&&!reflectionsReady){
+ reflectionsReady=true
  for(const {mesh,matrices,colors,packed} of localBatches){
  packed.fill(-1)
  mesh.count=matrices.length/16;mesh.visible=true
  mesh.instanceMatrix.array.set(matrices);mesh.instanceMatrix.clearUpdateRanges();mesh.instanceMatrix.needsUpdate=true
  if(colors){mesh.instanceColor.array.set(colors);mesh.instanceColor.clearUpdateRanges();mesh.instanceColor.needsUpdate=true}}
  campusReflections()
+ }
+ if(composer)return
  composer=new EffectComposer(renderer)
  composer.setPixelRatio(1) // resize() passes physical pixels, including Retina scaling
  bloom=new UnrealBloomPass(new T.Vector2(500,300),.17,.42,.93)
@@ -6114,7 +6166,7 @@ function resize(){
 }
 function setQuality(q){
  quality=q;resolution=1;seconds=samples=fastWindows=heldRate=0;probe=null
- if(q===2)enableEffects()
+ if(q===2||macDisplay&&q===1)enableEffects(q===2)
  lastSelection.x=Infinity
  $('quality').textContent=['Performance','Balanced','High'][q]+' ▾'
  renderer.shadowMap.enabled=q>0
@@ -6153,14 +6205,18 @@ class Student{
  bodyBatch.get(g).push([o,col,this]);return o}
  const b=this.torso=joint(this.root,0,.932,0)
  piece(b,pants,0,.013,0,.354,.247,.244)
- piece(b,top,0,.272,0,.462,.604,.293,fabric)
+ piece(b,i?top:0x194977,0,.272,0,.478,.604,.306,fabric)
  piece(b,skin,0,.58,-.018,.125,.186,.136)
  piece(b,top,0,.528,.057,.382,.157,.256)
  piece(b,top,0,.488,.121,.312,.159,.193)
- const head=joint(b,0,.724,-.037)
+ const head=joint(b,0,.731,-.026);head.scale.set(1.09,1.04,1.055)
  piece(head,skin,0,0,0,.194,.258,.225)
  piece(head,skin,0,-.055,-.044,.161,.143,.153)
- piece(head,skin,0,-.02,-.112,.037,.063,.049)
+ piece(head,skin,0,-.02,-.11,.035,.052,.037)
+ piece(head,0x774537,0,-.065,-.119,.057,.008,.009)
+ if(i%3===0){
+ piece(head,0x203a53,0,.088,.003,.23,.125,.248)
+ piece(head,0x244968,0,.055,-.123,.216,.022,.146).rotation.x=-.09}
  piece(head,hair,0,.059,.012,.211,.194,.232)
  piece(head,hair,0,-.001,.069,.188,.182,.134)
  piece(head,hair,-.024,.111,-.041,.183,.107,.167).rotation.z=.16
@@ -6182,21 +6238,21 @@ class Student{
  piece(b,0x282c2d,a*.166,.362,-.111,.056,.381,.064).rotation.z=a*.085
  piece(b,0x292d2e,a*.16,.521,0,.068,.058,.263)
  piece(b,0x292a29,a*.166,.166,.023,.065,.047,.263)}
- piece(head,0x302621,a*.039,.002,-.104,.023,.009,.014)
+ piece(head,0x302621,a*.039,-.001,-.105,.021,.015,.017)
  piece(head,hair,a*.041,.022,-.104,.044,.009,.013)
  piece(head,skin,a*.097,-.012,0,.031,.069,.039)
- const arm=joint(b,a*.218,.445,0),leg=joint(this.root,a*.093,.934,0)
+ const arm=joint(b,a*.233,.441,0),leg=joint(this.root,a*.095,.919,0)
  arm.rotation.z=a*.086
- piece(arm,top,0,-.115,0,.154,.397,.171,fabric)
+ piece(arm,i?top:0x194977,0,-.115,0,.154,.397,.171,fabric)
  const elbow=joint(arm,0,-.292,0)
- piece(elbow,top,0,-.117,0,.133,.321,.133,denimLeg)
+ piece(elbow,i?top:0x194977,0,-.117,0,.133,.321,.133,denimLeg)
  piece(elbow,skin,0,-.321,-.012,.078,.175,.094)
  piece(leg,pants,0,-.165,0,.181,.533,.217,denimLeg)
  const knee=joint(leg,0,-.421,0)
- piece(knee,pants,0,-.184,0,.128,.465,.164,denimLeg)
+ piece(knee,pants,0,-.184,0,.15,.479,.173,denimLeg)
  const foot=joint(knee,0,-.416,0)
- piece(foot,0xe7dfd2,0,-.015,-.052,.116,.139,.276,pack)
- piece(foot,0xaca693,0,-.066,-.054,.121,.043,.287,pack)
+ piece(foot,0xe7dfd2,0,-.015,-.052,.136,.139,.276,pack)
+ piece(foot,0xaca693,0,-.066,-.054,.14,.043,.287,pack)
  piece(foot,0x3b424a,0,.007,.065,.082,.062,.037)
  this.limbs.push({leg,knee,foot,arm,elbow,a})
  }
@@ -6207,23 +6263,29 @@ class Student{
  }
  say(msg){this.text.textContent=msg;this.text.hidden=false;this.until=performance.now()+4700}
  animate(dt,t,speed,jump=false){
- const run=clamp((speed-2.75)/4.05,0,1),power=Math.min(1,speed/1.8)
- this.phase+=dt*(6.4+Math.min(2.75,speed)*.91+run*3.86)
- const wave=Math.sin(this.phase)*power,step=Math.cos(this.phase)
- const bounce=power*(.027+.041*run)*step*step
- this.torso.position.y=.93+.005*Math.sin(t*2.6)+bounce
- this.torso.position.x=.017*wave
- this.torso.rotation.x=jump?-.17:-.052*power-run*.12
- this.torso.rotation.y=.1*wave
+ // Each foot plants for half a stride. Solve the knee against the
+ // desired ankle position so the sole stays level through stance.
+ const riding=this.ride===1
+ const run=clamp((speed-2.75)/4.05,0,1)
+ this.pace=T.MathUtils.damp(this.pace||0,riding?0:Math.min(1,speed/1.35),16,dt)
+ const power=riding?0:this.pace
+ this.phase=(this.phase+dt*(4.7+Math.min(2.75,speed)*1.48+run*4.6)*power)%tau
+ const wave=Math.sin(this.phase)*power
+ const hip=riding?1.045:.909-.051*wave*wave+.012*run*power
+ this.torso.position.set(.014*wave,hip+.014+.003*Math.sin(t*2.6),0)
+ this.torso.rotation.set(riding?-.13:jump?-.12:-.043*power-.11*run,.078*wave,.018*wave)
  for(const {leg,knee,foot,arm,elbow,a} of this.limbs){
- const flex=Math.max(0,a*step)*power
- const bend=.085+flex*(.75+run*.69)
- leg.position.y=.934+bounce
- leg.rotation.x=jump?.41+a*.47:a*wave*(.41+run*.3)+bend*.42
- knee.rotation.x=jump?-.91:-bend
- foot.rotation.x=jump?-.22:-leg.rotation.x-knee.rotation.x-.64*flex
- arm.rotation.x=jump?-1.95:-wave*a*(.34+run*.41)-.11
- elbow.rotation.x=.23+power*.28+run*.78
+ const swing=Math.max(0,Math.cos(this.phase)*a)*power
+ const stride=riding?a*.146:jump?a*.164:a*wave*(.279+run*.13)
+ const drop=riding?.806:jump?.608+.079*a:hip-.089-swing*(.126+run*.14)
+ const bend=2*Math.acos(clamp(Math.hypot(drop,stride)/.837,0,1))
+ leg.position.set(a*(riding?.043:.095),hip,0)
+ leg.rotation.x=Math.atan2(stride,drop)+bend*.5
+ knee.rotation.x=-bend
+ foot.rotation.x=-leg.rotation.x+bend-.26*swing
+ arm.rotation.z=a*(riding?-.032:.086)
+ arm.rotation.x=riding?.21:jump?-.67-a*.36:-wave*a*(.36+run*.31)-.11
+ elbow.rotation.x=riding?1.02:jump?.78:.24+power*.2+run*.73
  }
  this.root.updateMatrixWorld()
  }
@@ -6295,7 +6357,9 @@ function stopStick(){
 function resetInput(){
  keys.clear();lookPointers.clear();stopStick()
 }
-function jump(){if(player.grounded){player.vy=7.2;player.grounded=false}}
+function jump(){
+ if(player.ride===2){player.boost=1;return}
+ if(player.grounded){player.vy=7.2;player.grounded=false}}
 function toggleView(){
  player.firstPerson=!player.firstPerson
  $('view').setAttribute('aria-pressed',String(player.firstPerson))
@@ -6535,6 +6599,8 @@ function pollPad(dt){
  if(down(9)){$('options').click();return}
  if(down(8)){$('directory').click();return}
  if(down(2)&&nearLift(player.p)){chooseLevel();return}
+ if(down(4))$('scoot').click()
+ if(down(5))$('fly').click()
  if(down(3))toggleView()
  if(down(0))jump()
  const axis=i=>Math.sign(pad.axes[i]||0)*Math.max(0,(Math.abs(pad.axes[i]||0)-.16)/.84)
@@ -6542,9 +6608,139 @@ function pollPad(dt){
  const rate=dt*2.6*+$('lookSpeed').value
  player.goal-=axis(2)*rate;player.tilt=clamp(player.tilt+axis(3)*rate,-1.12,1.22)
 }
+// Each vehicle uses one vertex-coloured body and a separate set of lights.
+function vehicle(car){
+ const root=new T.Group(),shell=[],lights=[]
+ function part(color,x,y,z,w,h,d,rx=0,ry=0,rz=0,shape=cube,lit=false){
+ const g=shape.index?shape.toNonIndexed():shape.clone()
+ g.scale(w,h,d).applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz,'YXZ'))).translate(x,y,z)
+ const tint=new T.Color(color),rgb=new Float32Array(g.attributes.position.count*3)
+ for(let i=0;i<rgb.length;i+=3)tint.toArray(rgb,i)
+ g.setAttribute('color',new T.BufferAttribute(rgb,3));(lit?lights:shell).push(g)}
+ const rubber=0x171d22,alloy=0xbac1c5,mint=0x12d7af,orange=0xed5420,cream=0xffedc3,glass=0x143447
+ const lamp=(c,x,y,z,w,h,d)=>part(c,x,y,z,w,h,d,0,0,0,cube,true)
+ if(!car){
+ part(rubber,0,.117,.055,.207,.068,.828,0,0,0,pack)
+ part(mint,0,.086,.055,.2,.04,.8)
+ part(mint,0,.55,-.414,.067,.98,.072,.105)
+ part(rubber,0,1.055,-.366,.553,.04,.046,0,0,0,pack)
+ part(rubber,0,1.035,-.364,.139,.087,.116,0,0,0,pack)
+ lamp(0xe5fdff,0,1.036,-.427,.088,.047,.01)
+ lamp(0xff3520,0,.281,.548,.115,.034,.011)
+ for(const s of [-1,1]){
+ part(rubber,0,.141,s*.486,.142,.086,.142,0,0,pi/2,round)
+ part(alloy,0,.141,s*.486,.087,.091,.087,0,0,pi/2,round)
+ part(mint,0,.141,s*.486,.056,.096,.056,0,0,pi/2,round)
+ part(rubber,0,.286,s*.486,.133,.035,.188,0,0,0,pack)
+ part(mint,s*.066,.208,-.469,.022,.214,.043,.2)
+ part(mint,s*.067,.154,.406,.022,.046,.217)
+ part(mint,s*.166,1.06,-.365,.034,.052,.057)
+ }
+ const badge=new T.Mesh(letter,new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:paint(96,256,c=>{
+ c.translate(48,128);c.rotate(-pi/2);c.textAlign='center';c.fillStyle='#102c2a';c.font='bold 93px Arial';c.fillText('veo',0,30)})}))
+ badge.position.set(0,.68,-.438);badge.rotation.set(-.105,pi,0);badge.scale.set(.067,.24,1);root.add(badge)
+ }else{
+ // A twin-fan, short-tail electric sport coupe in sunset orange.
+ part(rubber,0,.31,0,1.85,.28,4.05,0,0,0,pack)
+ part(orange,0,.58,0,1.94,.51,4.14,0,0,0,pack)
+ part(orange,0,.73,-1.27,1.82,.21,1.61,-.109,0,0,pack)
+ part(glass,0,.978,.06,1.62,.68,2.57,0,0,0,pack)
+ part(orange,0,1.298,.14,1.41,.116,1.45,0,0,0,pack)
+ part(cream,0,1.36,.14,.226,.014,1.29)
+ part(cream,0,.849,-1.6,.225,.022,.89,-.109)
+ part(rubber,0,.598,2.045,1.69,.29,.079,0,0,0,pack)
+ part(cream,0,.548,2.09,.467,.154,.023)
+ part(rubber,0,.891,1.937,1.98,.065,.281,.12)
+ for(let i=-3;i<=3;i++)part(0x253337,0,1.136-.062*i,1.04+i*.098,1.51,.036,.113,.14)
+ for(const s of [-1,1]){
+ part(cream,s*.966,.58,0,.026,.087,3.32)
+ part(orange,s*.805,1.044,.2,.048,.48,.127,.12)
+ part(orange,s*.762,1.045,.935,.07,.62,.097,.91)
+ part(orange,s*.763,1.024,-.897,.063,.763,.081,-.94)
+ part(alloy,s*.988,.923,-.675,.218,.095,.166,0,0,0,pack)
+ part(0x293744,s*.743,.792,1.925,.1,.218,.137)
+ for(let j=0;j<3;j++)lamp(0xff3512,s*(.437+.149*j),.63,2.09,.104,.124,.022)
+ lamp(0xfff9cb,s*.598,.592,-2.039,.435,.118,.056)
+ for(const end of [-1,1]){
+ const x=s*1.011,z=end*1.278
+ part(rubber,x,.362,z,.427,.272,.427,0,0,0,round)
+ part(alloy,x,.496,z,.368,.037,.368,0,0,0,round)
+ part(rubber,x,.523,z,.312,.028,.312,0,0,0,round)
+ for(let j=0;j<6;j++)part(alloy,x,.542,z,.567,.016,.026,0,j*pi/6)
+ part(0x43eeff,x,.218,z,.342,.053,.342,0,0,0,round,true)
+ }
+ const x=s*.64
+ part(0x151f2b,x,.315,1.99,.186,.389,.186,pi/2,0,0,round)
+ part(0x4edfff,x,.315,2.192,.151,.024,.151,pi/2,0,0,round,true)
+ part(0xe1ffff,x,.315,2.208,.095,.023,.095,pi/2,0,0,round,true)
+ }
+ const plate=new T.Mesh(letter,new T.MeshBasicMaterial({map:paint(256,80,c=>{
+ c.fillStyle='#fff6cf';c.fillRect(0,0,256,80);c.fillStyle='#142a47';c.textAlign='center';c.font='bold 53px monospace';c.fillText('L8 4 LAB',128,58)})}))
+ plate.position.set(0,.546,2.105);plate.scale.set(.457,.148,1);root.add(plate)
+ }
+ for(const list of [shell,lights]){
+ const mesh=new T.Mesh(mergeGeometries(list),list===shell?standard(0xffffff,{vertexColors:true,metalness:.29,roughness:.36}):new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}))
+ mesh.receiveShadow=list===shell;root.add(mesh);list.forEach(g=>g.dispose())}
+ root.visible=false;scene.add(root);return root
+}
+const scooter=vehicle(false),coupe=vehicle(true),launchSite=new V()
+const exhaust=new T.InstancedMesh(new T.ConeGeometry(.143,1,12).rotateX(pi/2),new T.MeshBasicMaterial({color:0x52e7ff,transparent:true,opacity:.79,depthWrite:false,toneMapped:false}),2)
+exhaust.frustumCulled=false;coupe.add(exhaust)
+function setRide(mode,travel=false){
+ const a=player
+ if(a.ride===2){
+ if(!travel){
+ const {x,z}=a.p,y=groundAt(x,z,0)
+ // Drop on clear outdoor ground, never through a roof or into the garage.
+ const overRoof=footprints.some(b=>{
+ const dx=x-b.x,dz=z-b.z,c=Math.cos(b.angle||0),s=Math.sin(b.angle||0)
+ return Math.abs(dx*c-dz*s)<b.w/2+.6&&Math.abs(dx*s+dz*c)<b.d/2+.6})
+ if(!overRoof&&y>=0&&openSpot(x,z,.65,y)&&!nearby(x,z).some(b=>b.h>y+1.85&&overlaps(b,x,z,.7)))a.p.y=y
+ else{a.p.copy(launchSite);a.say("No landing spot. Back to launch!")}
+ a.pitch=a.tilt=a.savedTilt
+ }
+ a.firstPerson=a.savedView
+ $('view').setAttribute('aria-pressed',String(a.firstPerson))
+ }
+ if(mode===2){
+ launchSite.copy(a.p);a.savedTilt=a.tilt;a.savedView=a.firstPerson
+ a.firstPerson=false;$('view').setAttribute('aria-pressed','false')
+ a.pitch=a.tilt=.31;a.p.y=Math.max(29,a.p.y+8)
+ a.root.rotation.y=a.yaw
+ }
+ a.ride=mode;a.grounded=false;a.vy=0;a.boost=0
+ $('jumpText').textContent=mode===2?'Boost':'Jump'
+ $('jump').setAttribute('aria-label',mode===2?'Boost':'Jump')
+ scooter.visible=mode===1;coupe.visible=mode===2
+ $('scoot').setAttribute('aria-pressed',String(mode===1));$('fly').setAttribute('aria-pressed',String(mode===2))
+ if(!travel){a.distance=a.zoom;document.activeElement?.blur()}
+}
+function fly(a,v,speed,dt,t){
+ const p=a.p
+ a.boost=Math.max(0,a.boost-dt)
+ if(a.boost&&!speed)v.set(-Math.sin(a.yaw),0,-Math.cos(a.yaw))
+ p.addScaledVector(v,dt*(speed*5.2+32*a.boost))
+ const plume=.04+(.15*speed+2.7*a.boost)*(.94+.06*Math.sin(36*t))
+ for(let j=0;j<2;j++){
+ dummy.position.set(j?.64:-.64,.315,2.21+plume/2)
+ dummy.rotation.set(0,0,0);dummy.scale.set(1,1,plume);dummy.updateMatrix()
+ exhaust.setMatrixAt(j,dummy.matrix)}
+ exhaust.instanceMatrix.needsUpdate=true
+ p.x=clamp(p.x,-200,213);p.z=clamp(p.z,-171,181)
+ const turn=Math.sin(a.goal-a.yaw)
+ p.y=T.MathUtils.damp(p.y,32+Math.sin(t*2.37)*.18,2,dt)
+ coupe.position.copy(p);coupe.visible=!a.firstPerson
+ coupe.rotation.set(-speed*.012+.018*Math.sin(t*2.37),a.root.rotation.y,turn*.33,'YXZ')
+ a.distance=a.firstPerson?.12:Math.max(7.4,4.6/camera.aspect,a.zoom)
+ const aim=p.clone();aim.y+=a.firstPerson?1.17:.74
+ camera.position.copy(aim).addScaledVector(new V(0,Math.sin(a.pitch),Math.cos(a.pitch)).applyAxisAngle(up,a.yaw),a.distance)
+ camera.lookAt(aim);camera.updateMatrixWorld()
+}
+
 class PlayerController extends Student{
- constructor(){super('',0);this.zoom=3.5;this.distance=5;this.travel(places[0])}
+ constructor(){super('',0);this.ride=0;this.zoom=3.5;this.distance=5;this.travel(places[0])}
  travel(a){
+ if(this.ride)setRide(0,true)
  this.p.set(a.x,a.level??groundAt(a.x,a.z,0),a.z);this.yaw=this.goal=a.yaw;this.pitch=this.tilt=({'Health Services':-.028,'Cayton • Courtyard':-.034,'Bodega Supply Center':-.058,'Bodega':-.05,'MSB • Tutoring':.14,'MSB • Science Labs':.08,'MSB • Level 2':.1,'MSB • Level 3':.1,'Library • Exit Ramp':.18,'Library • Atrium':.14,'Library • Reading Gallery':.16,'Cayton • Cafeteria':.19,'Library Commons • Computers':.19,'Main Quad':.048,'Proud to Be SMC':.084,'Microforest':.26,'Pico Gateway':.24,'Pico Pickup':.17,'SSC Fountain':.24,'Cashier’s Office':.085,'Quad Waterfall':.19,'Johan’s Fountain':.19,'Parking Roundabout':.24,'Clock Tower':-.19,'Cayton Center':-.135,'SSC • Roof Terrace':.38,'SSC • Mezzanine':.15,'Art • Stair':-.21,'Art • Lecture Hall':.09,'Cayton • Terrace':.06,'Media Center & IT':-.19,'Core Performance Center':-.19,'Campus Store':.038,'Life & Physical Science':-.23,'Math and Science':-.063,'Moreton Bay Fig':-.212,'Humanities & Social Sciences':-.21,'HSS • Courtyard':-.21,'P3 • Midway Turn':-.11,'Field Walk':-.10,'SMC Library':-.17,'SMC Planetarium':-.16,'Student Services Center':-.18,'Corsair Gym':-.14,'Business':-.17,'Theatre Arts':-.175,'Drescher Hall':-.19})[a.name]??-.04;this.root.rotation.y=a.yaw;this.grounded=false;this.vy=0;this.distance=this.zoom;resetInput()
  }
  move(dx,dz,dt){
@@ -6581,9 +6777,13 @@ class PlayerController extends Student{
  const speed=Math.min(1,Math.hypot(x,z))*(gamepad.run||pressed('ShiftLeft','ShiftRight')?6.8:2.75+4.05*motion.sprint)
  let v=new V(x,0,z).normalize().applyAxisAngle(up,this.yaw)
  if(speed){let d=Math.atan2(-v.x,-v.z)-this.root.rotation.y;this.root.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*ease}
- const steps=Math.max(1,Math.ceil(dt/.012))
- if(speed||!this.grounded||this.vy)for(let i=0;i<steps;i++)this.move(v.x*speed*dt/steps,v.z*speed*dt/steps,dt/steps)
- this.animate(dt,t,speed,!this.grounded)
+ if(this.ride===2){fly(this,v,speed,dt,t);return}
+ const beforeX=this.p.x,beforeZ=this.p.z
+ const velocity=this.ride===1?speed*2.24:speed
+ const steps=Math.max(1,Math.ceil(dt/.012),Math.ceil(velocity*dt/.075))
+ if(speed||!this.grounded||this.vy)for(let i=0;i<steps;i++)this.move(v.x*velocity*dt/steps,v.z*velocity*dt/steps,dt/steps)
+ if(this.ride===1){scooter.position.copy(this.p);scooter.rotation.y=this.root.rotation.y}
+ this.animate(dt,t,Math.hypot(this.p.x-beforeX,this.p.z-beforeZ)/Math.max(.001,dt),!this.grounded)
  const target=this.p.clone();target.y+=playing?(this.firstPerson?1.64:1.27):1.24
  const pitch=playing?this.pitch:-.026
  const arm=new V(0,Math.sin(pitch),Math.cos(pitch)).applyAxisAngle(up,this.yaw)
@@ -6603,6 +6803,8 @@ class PlayerController extends Student{
  }
 }
 const player=new PlayerController()
+ $('scoot').onclick=()=>setRide(player.ride===1?0:1)
+ $('fly').onclick=()=>setRide(player.ride===2?0:2)
 const contact=new T.Mesh(new T.PlaneGeometry(1.14,.81),new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:paint(128,128,c=>{let g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#10141d99');g.addColorStop(1,'#10141d00');c.fillStyle=g;c.fillRect(0,0,128,128)})}))
 contact.rotation.x=-pi/2;scene.add(contact)
 // A small projected silhouette keeps the moving character grounded without
@@ -6647,7 +6849,7 @@ class NPCManager{
  }
  visible(a){
  const p=a.p
- a.draw=p.distanceToSquared(player.p)<6400&&p.distanceToSquared(camera.position)>=6.25&&inView(view,p.x,p.y+1,p.z,1.7)
+ a.draw=p.distanceToSquared(player.p)<(a.draw?6400:5476)&&p.distanceToSquared(camera.position)>=.56&&inView(view,p.x,p.y+1,p.z,1.7)
  return a.draw
  }
  update(dt,t){
@@ -6655,9 +6857,11 @@ class NPCManager{
  for(let a of this.list){
  const [x,z]=a.route[a.index],v=new V(x,.07,z).sub(a.p)
  if(v.length()<.15)a.index=(a.index+1)%a.route.length
- else{a.p.addScaledVector(v.normalize(),dt*a.speed);a.root.rotation.y=Math.atan2(-v.x,-v.z)}
+ else{a.p.addScaledVector(v.normalize(),dt*a.speed)
+ const turn=Math.atan2(-v.x,-v.z)-a.root.rotation.y
+ a.root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-11*dt))}
  if(this.visible(a))a.animate(dt,t,a.speed)
- else a.phase+=dt*8
+ else a.phase+=dt*(4.7+a.speed*1.48)
  if(t>a.next){a.next=t+26+rand()*25;a.say(['Heading to CS 81','Studying on 2nd floor Library','Meet at Cayton patio?','Coffee after class?','See you at the Quad!'][Math.floor(rand()*5)])}
  }}
 }
@@ -6690,6 +6894,7 @@ class UIManager{
  // macOS never sends keyup for a letter released under Command.
  if(e.metaKey||e.ctrlKey||e.altKey){keys.clear();return}
  if(e.target===chat){if(e.code==='Enter'){if(chat.value.trim())player.say(chat.value.trim());chat.value='';chat.blur()}if(e.code==='Escape')chat.blur();return}
+ if(!e.repeat&&['KeyV','KeyB'].includes(e.code)){ $(e.code==='KeyV'?'scoot':'fly').click();return}
  if(e.code==='KeyE'&&!e.repeat&&nearLift(player.p)){chooseLevel();return}
  if(['Enter','Space'].includes(e.code)&&e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return
  if(e.code==='Enter'){e.preventDefault();$('options').click();chat.focus();return}
@@ -6778,6 +6983,7 @@ class UIManager{
  }
  if(Math.abs((p.x-62)*Math.cos(.24)-(p.z-12)*Math.sin(.24))<13.5&&
  Math.abs((p.x-62)*Math.sin(.24)+(p.z-12)*Math.cos(.24))<11.6)zone='Campus Store'
+ if(player.ride===2)zone=innerWidth<385?'SMC Air':'SMC Air  ·  '+Math.round(p.y)+' m'
  if($('zone').textContent!==zone)$('zone').textContent=zone
  for(let a of actors){
  if(!a.text.hidden&&performance.now()>a.until)a.text.hidden=true
@@ -6797,7 +7003,7 @@ function frame(){
  try{renderFrame()}catch(error){boot.fail(error)}
 }
 function drawScene(){
- if(quality===2&&composer)composer.render()
+ if(composer&&(quality===2||macDisplay&&quality===1))composer.render()
  else renderer.render(scene,camera)
 }
 function renderFrame(){
@@ -6829,7 +7035,7 @@ function renderFrame(){
  viewMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
  view.setFromProjectionMatrix(viewMatrix)
  npcs.update(dt,t);env.update(t,player.p);castStudentShadow()
- player.draw=player.distance>=1.6
+ player.draw=player.ride!==2&&player.distance>=1.6
  for(const parts of bodyBatch.values()){
  let i=0
  for(const [o,col,a] of parts)if(a.draw){
